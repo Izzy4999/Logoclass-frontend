@@ -33,3 +33,6 @@ export interface UpdateUserDto {
   avatar?: string;
   roleId?: string;
 }
+
+/** Users list status filter; empty string means any status. */
+export type UserStatusFilter = "" | "active" | "inactive";

@@ -1,71 +1,67 @@
 /** @type {import('tailwindcss').Config} */
+
+const token = (name) => `hsl(var(--${name}) / <alpha-value>)`;
+const pair = (name) => ({ DEFAULT: token(name), foreground: token(`${name}-foreground`) });
+
 export default {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "sans-serif"],
+        sans: ["Schibsted Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Literata", "Georgia", "serif"],
       },
       colors: {
+        // Legacy scale used by pages not yet rebuilt; remapped onto ink-teal.
         brand: {
-          50: "#EFF6FF",
-          100: "#DBEAFE",
-          200: "#BFDBFE",
-          300: "#93C5FD",
-          400: "#60A5FA",
-          500: "#3B82F6",
-          600: "#2563EB",
-          700: "#1D4ED8",
-          800: "#1E40AF",
-          900: "#1E3A8A",
+          50: "#EEF3F7",
+          100: "#DCE7EF",
+          200: "#B9CFDE",
+          300: "#8FB0C6",
+          400: "#5F8BA8",
+          500: "#3B6C8C",
+          600: "#235574",
+          700: "#16405A",
+          800: "#123549",
+          900: "#0F2A3D",
         },
-        primary: {
-          DEFAULT: "#1E40AF",
-          foreground: "#FFFFFF",
-        },
-        secondary: {
-          DEFAULT: "#3B82F6",
-          foreground: "#FFFFFF",
-        },
-        cta: {
-          DEFAULT: "#22C55E",
-          foreground: "#FFFFFF",
-        },
-        // shadcn/ui compatible semantic tokens
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
+        primary: pair("primary"),
+        secondary: pair("secondary"),
+        cta: pair("success"),
+        success: pair("success"),
+        warning: pair("warning"),
+        destructive: pair("destructive"),
+        muted: pair("muted"),
+        accent: pair("accent"),
+        popover: pair("popover"),
+        card: pair("card"),
+        ink: { DEFAULT: token("ink"), 2: token("ink-2"), foreground: token("ink-foreground"), muted: token("ink-muted") },
+        foil: token("foil"),
+        // Fixed white for controls sitting on the ink shell; never theme-mapped.
+        paper: { DEFAULT: "#FFFFFF", ink: "#0F2A3D" },
+        border: token("border"),
+        input: token("input"),
+        ring: token("ring"),
+        background: token("background"),
+        foreground: token("foreground"),
       },
       fontSize: {
         "2xs": ["0.6875rem", { lineHeight: "1rem" }],
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        panel: "var(--radius)",
+        lg: "calc(var(--radius) - 4px)",
+        md: "calc(var(--radius) - 6px)",
+        sm: "calc(var(--radius) - 8px)",
+      },
+      boxShadow: {
+        panel: "var(--shadow-panel)",
+        lift: "var(--shadow-lift)",
+        button: "var(--shadow-button)",
+      },
+      transitionTimingFunction: {
+        "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
       },
     },
   },
