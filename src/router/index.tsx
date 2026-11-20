@@ -1,9 +1,10 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { ProtectedRoute, GuestRoute, ForcePasswordChangeRoute, SuperAdminRoute, PermissionRoute } from "./guards";
+import { ProtectedRoute, GuestRoute, ForcePasswordChangeRoute, SuperAdminRoute, PermissionRoute, FeatureRoute } from "./guards";
 import AppShell from "@/components/layout/AppShell";
 import AuthLayout from "@/components/layout/AuthLayout";
 import RouteError from "@/components/shared/RouteError";
 import { L } from "./lazy";
+import { FEATURE } from "@/lib/features";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -48,9 +49,19 @@ export const router = createBrowserRouter([
         children: [
           { path: "/dashboard", element: L(() => import("@/pages/shared/Dashboard")) },
           { path: "/profile", element: L(() => import("@/pages/shared/Profile")) },
-          { path: "/messages", element: L(() => import("@/pages/shared/Messages")) },
-          { path: "/messages/:id", element: <Navigate to="/messages" replace /> },
-          { path: "/notifications", element: L(() => import("@/pages/shared/Notifications")) },
+          {
+            element: <FeatureRoute feature={FEATURE.MESSAGING} />,
+            children: [
+              { path: "/messages", element: L(() => import("@/pages/shared/Messages")) },
+              { path: "/messages/:id", element: <Navigate to="/messages" replace /> },
+            ],
+          },
+          {
+            element: <FeatureRoute feature={FEATURE.NOTIFICATIONS} />,
+            children: [
+              { path: "/notifications", element: L(() => import("@/pages/shared/Notifications")) },
+            ],
+          },
 
           // Super Admin
           {
@@ -104,10 +115,15 @@ export const router = createBrowserRouter([
           { path: "/lessons/:id/edit", element: L(() => import("@/pages/shared/LessonForm")) },
 
           // Live Classes
-          { path: "/live-classes", element: L(() => import("@/pages/shared/LiveClassesPage")) },
-          { path: "/live-classes/new", element: L(() => import("@/pages/shared/LiveClassForm")) },
-          { path: "/live-classes/:id/edit", element: L(() => import("@/pages/shared/LiveClassForm")) },
-          { path: "/live-classes/:id/room", element: L(() => import("@/pages/shared/LiveClassRoom")) },
+          {
+            element: <FeatureRoute feature={FEATURE.LIVE_CLASSES} />,
+            children: [
+              { path: "/live-classes", element: L(() => import("@/pages/shared/LiveClassesPage")) },
+              { path: "/live-classes/new", element: L(() => import("@/pages/shared/LiveClassForm")) },
+              { path: "/live-classes/:id/edit", element: L(() => import("@/pages/shared/LiveClassForm")) },
+              { path: "/live-classes/:id/room", element: L(() => import("@/pages/shared/LiveClassRoom")) },
+            ],
+          },
 
           // Assignments
           { path: "/assignments", element: L(() => import("@/pages/shared/AssignmentsPage")) },
@@ -116,10 +132,15 @@ export const router = createBrowserRouter([
           { path: "/assignments/:id/edit", element: L(() => import("@/pages/shared/AssignmentForm")) },
 
           // Quizzes
-          { path: "/quizzes", element: L(() => import("@/pages/shared/QuizzesPage")) },
-          { path: "/quizzes/new", element: L(() => import("@/pages/shared/QuizForm")) },
-          { path: "/quizzes/:id/edit", element: L(() => import("@/pages/shared/QuizForm")) },
-          { path: "/quizzes/:id/attempt", element: L(() => import("@/pages/student/QuizAttempt")) },
+          {
+            element: <FeatureRoute feature={FEATURE.QUIZZES} />,
+            children: [
+              { path: "/quizzes", element: L(() => import("@/pages/shared/QuizzesPage")) },
+              { path: "/quizzes/new", element: L(() => import("@/pages/shared/QuizForm")) },
+              { path: "/quizzes/:id/edit", element: L(() => import("@/pages/shared/QuizForm")) },
+              { path: "/quizzes/:id/attempt", element: L(() => import("@/pages/student/QuizAttempt")) },
+            ],
+          },
 
           // Exams
           { path: "/exams", element: L(() => import("@/pages/shared/ExamsPage")) },
@@ -134,9 +155,14 @@ export const router = createBrowserRouter([
           { path: "/announcements", element: L(() => import("@/pages/shared/AnnouncementsPage")) },
 
           // Payments
-          { path: "/fees", element: L(() => import("@/pages/shared/FeesPage")) },
-          { path: "/payments", element: L(() => import("@/pages/shared/PaymentsPage")) },
-          { path: "/payments/callback", element: L(() => import("@/pages/shared/PaymentCallback")) },
+          {
+            element: <FeatureRoute feature={FEATURE.PAYMENTS} />,
+            children: [
+              { path: "/fees", element: L(() => import("@/pages/shared/FeesPage")) },
+              { path: "/payments", element: L(() => import("@/pages/shared/PaymentsPage")) },
+              { path: "/payments/callback", element: L(() => import("@/pages/shared/PaymentCallback")) },
+            ],
+          },
 
           // Timetable
           { path: "/timetable", element: L(() => import("@/pages/shared/TimetablePage")) },

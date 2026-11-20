@@ -12,6 +12,7 @@ import { tenantsApi } from "@/api/tenants";
 import { usersApi } from "@/api/users";
 import { formatDate } from "@/lib/utils";
 import type { TenantFeature } from "@/types/tenant";
+import { TenantFeaturePanel } from "@/components/super/TenantFeaturePanel";
 
 type TenantStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "DISABLED";
 
@@ -163,21 +164,7 @@ export default function TenantDetail() {
             </div>
           </div>
 
-          {features.length > 0 && (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-              <h3 className="font-semibold text-foreground mb-4">Feature Flags</h3>
-              <div className="space-y-2">
-                {features.map((f) => (
-                  <div key={f.feature} className="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
-                    <span className="text-sm capitalize">{f.feature.replace(/_/g, " ").toLowerCase()}</span>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${f.enabled ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>
-                      {f.enabled ? "Enabled" : "Disabled"}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <TenantFeaturePanel tenantId={tenant.id} features={features} />
         </motion.div>
       )}
 

@@ -1,6 +1,9 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/stores/authStore";
 import { API_BASE_URL as BASE_URL } from "@/lib/api-url";
+import { isFeatureDisabledError, notifyFeatureDisabled } from "@/lib/features";
+import type { ApiResponse } from "@/types/api";
+import type { User } from "@/types/user";
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -77,6 +80,15 @@ apiClient.interceptors.response.use(
       } finally {
         isRefreshing = false;
       }
+    }
+
+    if (isFeatureDisabledError(error)) {
+      notifyFeatureDisabled();
+      // The menu and route guards read features from the stored user; refresh it so they stop offering the feature.
+      apiClient
+        .get<ApiResponse<User>>("/auth/me")
+        .then((res) => useAuthStore.getState().updateUser(res.data.data))
+        .catch((refreshError: unknown) => console.error("Could not refresh the user's features", refreshError));
     }
 
     return Promise.reject(error);

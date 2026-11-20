@@ -1,7 +1,11 @@
+import type { FEATURE } from "@/lib/features";
+
 export type TenantStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "DISABLED";
 
+export type FeatureKey = (typeof FEATURE)[keyof typeof FEATURE];
+
 export interface TenantFeature {
-  feature: string;
+  feature: FeatureKey;
   enabled: boolean;
 }
 
