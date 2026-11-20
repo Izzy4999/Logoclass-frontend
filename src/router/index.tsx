@@ -188,12 +188,24 @@ export const router = createBrowserRouter([
 
           // Payments
           {
-            element: <FeatureRoute feature={FEATURE.PAYMENTS} />,
+            element: <FeatureRoute feature={FEATURE.FEE_INVOICING} />,
             children: [
-              { path: "/fees", element: L(() => import("@/pages/shared/FeesPage")) },
-              { path: "/payments", element: L(() => import("@/pages/shared/PaymentsPage")) },
-              { path: "/payments/callback", element: L(() => import("@/pages/shared/PaymentCallback")) },
+              { path: "/my-fees", element: L(() => import("@/pages/student/MyFees")) },
+              { path: "/my-fees/receipts/:id", element: L(() => import("@/pages/shared/ReceiptPage")) },
+              {
+                element: <PermissionRoute permissions={["MANAGE_PAYMENTS"]} />,
+                children: [
+                  { path: "/fees", element: L(() => import("@/pages/shared/FeesPage")) },
+                  { path: "/invoices", element: L(() => import("@/pages/admin/InvoicesPage")) },
+                  { path: "/payments", element: L(() => import("@/pages/shared/PaymentsPage")) },
+                  { path: "/receipts/:id", element: L(() => import("@/pages/shared/ReceiptPage")) },
+                ],
+              },
             ],
+          },
+          {
+            element: <FeatureRoute feature={FEATURE.PAYMENTS} />,
+            children: [{ path: "/payments/callback", element: L(() => import("@/pages/shared/PaymentCallback")) }],
           },
 
           // Timetable

@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { attendanceApi } from "@/api/attendance";
 import { assignmentsApi } from "@/api/assignments";
 import { paymentsApi } from "@/api/payments";
+import { formatMinor } from "@/lib/money";
 import { announcementsApi } from "@/api/announcements";
 import { notificationsApi } from "@/api/notifications";
 import PageHeader from "@/components/shared/PageHeader";
@@ -155,7 +156,7 @@ export default function ParentDashboard() {
                     <span className={`h-2 w-2 rounded-full flex-shrink-0 ${STATUS_DOT[record.status] ?? "bg-slate-400"}`} />
                     <div>
                       <p className="text-sm font-medium text-foreground">
-                        {(record as any).class?.name ?? "Class session"}
+                        {(record as { class?: { name: string } }).class?.name ?? "Class session"}
                       </p>
                       <p className="text-xs text-muted-foreground">{formatDate(record.date)}</p>
                     </div>
@@ -316,11 +317,9 @@ export default function ParentDashboard() {
                     <p className="text-xs text-muted-foreground">{pay.paidAt ? formatDate(pay.paidAt) : "Pending"}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                    {pay.amount && (
-                      <span className="text-sm font-semibold text-foreground">
-                        ₦{Number(pay.amount).toLocaleString()}
-                      </span>
-                    )}
+                    <span className="text-sm font-semibold text-foreground tabular-nums">
+                      {formatMinor(pay.amountMinor, pay.currency)}
+                    </span>
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                       pay.status === "PAID"    ? "bg-green-100 text-green-700" :
                       pay.status === "PENDING" ? "bg-yellow-100 text-yellow-700" :

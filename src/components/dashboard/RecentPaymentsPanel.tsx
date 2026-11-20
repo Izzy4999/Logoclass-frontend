@@ -6,18 +6,19 @@ import { Badge } from "@/components/ui/Badge";
 import { Panel, PanelHeader } from "@/components/ui/Panel";
 import { RowSkeleton } from "@/components/ui/Skeleton";
 import { StatusSeal } from "@/components/ui/StatusSeal";
-import { formatDate, formatNaira } from "@/lib/utils";
-import type { Payment } from "@/types/payment";
+import { formatMinor } from "@/lib/money";
+import { formatDate } from "@/lib/utils";
+import type { PaymentListItem } from "@/types/payment";
 
 interface RecentPaymentsPanelProps {
-  payments: Payment[] | undefined;
+  payments: PaymentListItem[] | undefined;
   isLoading: boolean;
   isError: boolean;
 }
 
 const PAYMENT_DATE_FORMAT = "d MMM";
 
-const PaymentState = ({ status }: { status: Payment["status"] }) => {
+const PaymentState = ({ status }: { status: PaymentListItem["status"] }) => {
   if (status === "PAID") return <StatusSeal state="sealed" label="Paid" size="sm" />;
   if (status === "PENDING") return <StatusSeal state="pending" label="Awaiting payment" size="sm" />;
   return <Badge tone={status === "FAILED" ? "danger" : "neutral"}>{status === "FAILED" ? "Failed" : "Refunded"}</Badge>;
@@ -50,15 +51,13 @@ export const RecentPaymentsPanel = ({ payments, isLoading, isError }: RecentPaym
             {payments.map((payment) => (
               <tr key={payment.id} className="border-b border-border last:border-0">
                 <td className="py-3 pr-3">
-                  <span className="block font-medium">
-                    {payment.user ? `${payment.user.firstName} ${payment.user.lastName}` : payment.reference}
-                  </span>
-                  {payment.user && <span className="block text-xs text-muted-foreground">{payment.reference}</span>}
+                  <span className="block font-medium">{payment.student.firstName} {payment.student.lastName}</span>
+                  <span className="block text-xs text-muted-foreground">Invoice #{payment.invoiceNumber}</span>
                 </td>
                 <td className="hidden py-3 text-muted-foreground sm:table-cell">
                   {payment.paidAt ? formatDate(payment.paidAt, PAYMENT_DATE_FORMAT) : "Not paid"}
                 </td>
-                <td className="py-3 text-right font-medium tabular-nums">{formatNaira(payment.amount)}</td>
+                <td className="py-3 text-right font-medium tabular-nums">{formatMinor(payment.amountMinor, payment.currency)}</td>
                 <td className="py-3 text-right">
                   <PaymentState status={payment.status} />
                 </td>

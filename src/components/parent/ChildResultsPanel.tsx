@@ -2,8 +2,12 @@ import { Award } from "lucide-react";
 
 import EmptyState from "@/components/shared/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { FeeLockedReportCard } from "@/components/results/FeeLockedReportCard";
 import { ReportCardDetail } from "@/components/results/ReportCardDetail";
+import { Button } from "@/components/ui/Button";
 import { useChildReportCards, useDownloadChildReportCard } from "@/hooks/useChildReportCards";
+import { useParentPortalSelection } from "@/hooks/useParentPortalSelection";
+import { FEES_PORTAL_TAB } from "@/lib/guardians";
 import { reportCardFileName } from "@/lib/results";
 import type { ParentChild } from "@/types/guardian";
 import type { ReportCard } from "@/types/result";
@@ -15,6 +19,7 @@ interface ChildResultsPanelProps {
 export const ChildResultsPanel = ({ child }: ChildResultsPanelProps) => {
   const { data: cards, isLoading, isError } = useChildReportCards(child.studentId);
   const download = useDownloadChildReportCard(child.studentId);
+  const { select } = useParentPortalSelection([child]);
   const downloadCard = (card: ReportCard): void =>
     download.mutate({ reportId: card.id, fileName: `${child.firstName} ${child.lastName} ${reportCardFileName(card)}` });
 
@@ -26,9 +31,17 @@ export const ChildResultsPanel = ({ child }: ChildResultsPanelProps) => {
 
   return (
     <div className="space-y-6">
-      {cards.map((card) => (
-        <ReportCardDetail key={card.id} card={card} onDownload={downloadCard} isDownloading={download.isPending} />
-      ))}
+      {cards.map((card) =>
+        card.feeLock ? (
+          <FeeLockedReportCard
+            key={card.id}
+            card={card}
+            payAction={<Button onClick={() => select({ tab: FEES_PORTAL_TAB })}>See {child.firstName}'s fees</Button>}
+          />
+        ) : (
+          <ReportCardDetail key={card.id} card={card} onDownload={downloadCard} isDownloading={download.isPending} />
+        ),
+      )}
     </div>
   );
 };

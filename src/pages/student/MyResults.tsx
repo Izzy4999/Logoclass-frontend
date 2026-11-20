@@ -1,11 +1,15 @@
+import { Link } from "react-router-dom";
 import { Award } from "lucide-react";
 
 import PageHeader from "@/components/shared/PageHeader";
 import EmptyState from "@/components/shared/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { FeeLockedReportCard } from "@/components/results/FeeLockedReportCard";
 import { ReportCardDetail } from "@/components/results/ReportCardDetail";
+import { Button } from "@/components/ui/Button";
 import { useDownloadReportCards } from "@/hooks/useDownloadReportCards";
 import { useMyReportCards } from "@/hooks/useMyReportCards";
+import { FEES_ROUTE } from "@/lib/fees";
 import { reportCardFileName } from "@/lib/results";
 import type { ReportCard } from "@/types/result";
 
@@ -22,7 +26,17 @@ const MyResultsPage = () => {
       {cards && cards.length === 0 && (
         <EmptyState icon={Award} title="No results yet" description="Your report card appears here once your school publishes it." />
       )}
-      {cards?.map((card) => <ReportCardDetail key={card.id} card={card} onDownload={download} isDownloading={one.isPending} />)}
+      {cards?.map((card) =>
+        card.feeLock ? (
+          <FeeLockedReportCard
+            key={card.id}
+            card={card}
+            payAction={<Button asChild><Link to={FEES_ROUTE.MINE}>See my fees</Link></Button>}
+          />
+        ) : (
+          <ReportCardDetail key={card.id} card={card} onDownload={download} isDownloading={one.isPending} />
+        ),
+      )}
     </div>
   );
 };

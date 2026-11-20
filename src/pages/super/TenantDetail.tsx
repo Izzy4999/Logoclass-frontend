@@ -13,6 +13,7 @@ import { usersApi } from "@/api/users";
 import { formatDate } from "@/lib/utils";
 import type { TenantFeature } from "@/types/tenant";
 import { TenantFeaturePanel } from "@/components/super/TenantFeaturePanel";
+import { PaymentCollectionPanel } from "@/components/super/PaymentCollectionPanel";
 
 type TenantStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "DISABLED";
 
@@ -165,6 +166,7 @@ export default function TenantDetail() {
           </div>
 
           <TenantFeaturePanel tenantId={tenant.id} features={features} />
+          <PaymentCollectionPanel tenantId={tenant.id} />
         </motion.div>
       )}
 

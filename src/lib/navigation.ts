@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
-  Calendar, UserCheck, Megaphone, CreditCard, Wallet, ScrollText, Settings, MessageSquare, Bell,
+  Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers,
 } from "lucide-react";
 
@@ -62,8 +62,9 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
     items: [
       { label: "Users", path: "/users", icon: Users, permission: "MANAGE_USERS" },
       { label: "Roles", path: "/roles", icon: Shield, permission: "MANAGE_ROLES" },
-      { label: "Fees", path: "/fees", icon: CreditCard, permission: "MANAGE_PAYMENTS", feature: FEATURE.PAYMENTS },
-      { label: "Payments", path: "/payments", icon: Wallet, permission: "MANAGE_PAYMENTS", feature: FEATURE.PAYMENTS },
+      { label: "Fees", path: "/fees", icon: CreditCard, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
+      { label: "Invoices", path: "/invoices", icon: Receipt, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
+      { label: "Payments", path: "/payments", icon: Wallet, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
       { label: "Action logs", path: "/action-logs", icon: ScrollText, permission: "VIEW_ACTION_LOGS" },
       { label: "Settings", path: "/settings", icon: Settings, permission: "MANAGE_TENANT_SETTINGS" },
     ],
@@ -108,7 +109,7 @@ export const STUDENT_NAV: NavGroup[] = [
     title: NAV_GROUP.SCHOOL_OFFICE,
     items: [
       { label: "Attendance", path: "/attendance", icon: UserCheck, alwaysShow: true },
-      { label: "Fees", path: "/fees", icon: CreditCard, alwaysShow: true, feature: FEATURE.PAYMENTS },
+      { label: "Fees", path: "/my-fees", icon: CreditCard, alwaysShow: true, feature: FEATURE.FEE_INVOICING },
     ],
   },
 ];
@@ -120,7 +121,7 @@ export const PARENT_NAV: NavGroup[] = [
     items: [
       { label: "Attendance", path: "/attendance", icon: UserCheck, alwaysShow: true },
       { label: "Results", path: RESULTS_ROUTE.MINE, icon: Award, alwaysShow: true, feature: FEATURE.RESULTS },
-      { label: "Fees", path: "/fees", icon: CreditCard, alwaysShow: true, feature: FEATURE.PAYMENTS },
+      { label: "Fees", path: "/my-fees", icon: CreditCard, alwaysShow: true, feature: FEATURE.FEE_INVOICING },
     ],
   },
 ];
