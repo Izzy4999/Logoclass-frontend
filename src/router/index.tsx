@@ -102,6 +102,13 @@ export const router = createBrowserRouter([
               { path: "/academic-years", element: L(() => import("@/pages/admin/AcademicYears")) },
               { path: "/enrollments", element: L(() => import("@/pages/admin/Enrollments")) },
               { path: "/course-enrollments", element: L(() => import("@/pages/admin/CourseEnrollments")) },
+              { path: "/academic-setup", element: L(() => import("@/pages/admin/AcademicSetup")) },
+            ],
+          },
+          {
+            element: <PermissionRoute permissions={["MANAGE_LESSONS"]} />,
+            children: [
+              { path: "/curriculum", element: L(() => import("@/pages/admin/Curriculum")) },
             ],
           },
 

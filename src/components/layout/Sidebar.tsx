@@ -8,11 +8,14 @@ import {
   ClipboardList, PenTool, FileText, Calendar, UserCheck, Megaphone,
   CreditCard, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, ChevronLeft, ChevronRight, LogOut, BarChart2, CalendarDays,
+  GitBranch, ListTree,
 } from "lucide-react";
 import { LogoMark, LogoFull } from "@/components/Logo";
 import type { Permission } from "@/types/role";
 import { FEATURE, userHasFeature } from "@/lib/features";
 import type { FeatureKey } from "@/types/tenant";
+import { useSchoolLabels } from "@/hooks/useSchoolLabels";
+import type { SchoolLabels } from "@/types/academic";
 
 const navContainerVariants = {
   hidden: { opacity: 0 },
@@ -34,13 +37,15 @@ interface NavItem {
   feature?: FeatureKey;
 }
 
-const ADMIN_ITEMS: NavItem[] = [
+const adminItems = (labels: SchoolLabels): NavItem[] => [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard, alwaysShow: true },
   { label: "Users", path: "/users", icon: Users, permission: "MANAGE_USERS" },
   { label: "Roles", path: "/roles", icon: Shield, permission: "MANAGE_ROLES" },
-  { label: "Classes", path: "/classes", icon: School, permission: "MANAGE_CLASSES" },
-  { label: "Grade Levels", path: "/grade-levels", icon: BookOpen, permission: "MANAGE_CLASSES" },
-  { label: "Subjects", path: "/subjects", icon: FileText, permission: "MANAGE_CLASSES" },
+  { label: "Academic Setup", path: "/academic-setup", icon: GitBranch, permission: "MANAGE_CLASSES" },
+  { label: labels.class.plural, path: "/classes", icon: School, permission: "MANAGE_CLASSES" },
+  { label: labels.level.plural, path: "/grade-levels", icon: BookOpen, permission: "MANAGE_CLASSES" },
+  { label: labels.subject.plural, path: "/subjects", icon: FileText, permission: "MANAGE_CLASSES" },
+  { label: "Curriculum", path: "/curriculum", icon: ListTree, permission: "MANAGE_LESSONS" },
   { label: "Academic Years", path: "/academic-years", icon: Calendar, permission: "MANAGE_CLASSES" },
   { label: "Enrollments", path: "/enrollments", icon: UserCheck, permission: "MANAGE_CLASSES" },
   { label: "Lessons", path: "/lessons", icon: BookOpen, permission: "MANAGE_LESSONS" },
@@ -62,6 +67,7 @@ const TEACHER_ITEMS: NavItem[] = [
   { label: "Dashboard",    path: "/dashboard",    icon: LayoutDashboard, alwaysShow: true },
   { label: "Timetable",    path: "/timetable",    icon: CalendarDays,    alwaysShow: true },
   { label: "Lessons",      path: "/lessons",      icon: BookOpen,        permission: "MANAGE_LESSONS" },
+  { label: "Curriculum",   path: "/curriculum",   icon: ListTree,        permission: "MANAGE_LESSONS" },
   { label: "Live Classes", path: "/live-classes", icon: Video,           permission: "MANAGE_LIVE_CLASSES", feature: FEATURE.LIVE_CLASSES },
   { label: "Assignments",  path: "/assignments",  icon: ClipboardList,   permission: "MANAGE_ASSIGNMENTS" },
   { label: "Quizzes",      path: "/quizzes",      icon: PenTool,         permission: "MANAGE_QUIZZES", feature: FEATURE.QUIZZES },
@@ -106,6 +112,7 @@ const SHARED_ITEMS: NavItem[] = [
 export default function Sidebar() {
   const { user, isSuperAdmin, isStudent, isParent, isTeacher, can, logout } = useAuth();
   const { sidebarCollapsed, toggleSidebar } = useUiStore();
+  const { labels } = useSchoolLabels();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -118,7 +125,7 @@ export default function Sidebar() {
     if (isStudent)    return STUDENT_ITEMS;
     if (isParent)     return PARENT_ITEMS;
     if (isTeacher)    return TEACHER_ITEMS;
-    return ADMIN_ITEMS;
+    return adminItems(labels);
   };
 
   const navItems = getNavItems().filter(

@@ -1,172 +1,78 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Plus, Edit2, Trash2, Loader2, GraduationCap } from "lucide-react";
-import PageHeader from "@/components/shared/PageHeader";
-import LoadingSpinner from "@/components/shared/LoadingSpinner";
-import Modal from "@/components/shared/Modal";
+import { GraduationCap, Plus } from "lucide-react";
+
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
-import { gradeLevelsApi } from "@/api/classes";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import PageHeader from "@/components/shared/PageHeader";
+import { GradeLevelFormModal } from "@/components/academic/GradeLevelFormModal";
+import { RecordActions } from "@/components/academic/RecordActions";
+import { RecordsEmpty } from "@/components/academic/RecordsEmpty";
+import { RecordTable } from "@/components/academic/RecordTable";
+import { useGradeLevelMutations } from "@/hooks/useAcademicRecordMutations";
+import { useGradeLevels } from "@/hooks/useGradeLevels";
+import { useSchoolLabels } from "@/hooks/useSchoolLabels";
+import { PRIMARY_BUTTON } from "@/lib/form-styles";
 import type { GradeLevel } from "@/types/class";
 
-const gradeLevelSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  description: z.string().optional(),
-});
-type GradeLevelForm = z.infer<typeof gradeLevelSchema>;
+type FormState = { open: false } | { open: true; level: GradeLevel | null };
 
-export default function GradeLevels() {
-  const qc = useQueryClient();
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editTarget, setEditTarget] = useState<GradeLevel | null>(null);
+const GradeLevelsPage = () => {
+  const { labels } = useSchoolLabels();
+  const { data: levels, isLoading, isError } = useGradeLevels();
+  const { remove } = useGradeLevelMutations();
+  const [form, setForm] = useState<FormState>({ open: false });
   const [deleteTarget, setDeleteTarget] = useState<GradeLevel | null>(null);
-  const [serverError, setServerError] = useState("");
-
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<GradeLevelForm>({
-    resolver: zodResolver(gradeLevelSchema),
-  });
-
-  const { data, isLoading } = useQuery({
-    queryKey: ["grade-levels"],
-    queryFn: () => gradeLevelsApi.list({ limit: 100 }),
-  });
-
-  const gradeLevels: GradeLevel[] = data?.data?.data ?? [];
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["grade-levels"] });
-
-  const createMut = useMutation({
-    mutationFn: (data: GradeLevelForm) => gradeLevelsApi.create({
-      name: data.name,
-      description: data.description || undefined,
-    }),
-    onSuccess: () => { setCreateOpen(false); reset(); setServerError(""); invalidate(); },
-    onError: (e: unknown) => setServerError((e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "Failed to create"),
-  });
-
-  const editMut = useMutation({
-    mutationFn: (data: GradeLevelForm) => gradeLevelsApi.update(editTarget!.id, {
-      name: data.name,
-      description: data.description || undefined,
-    }),
-    onSuccess: () => { setEditTarget(null); reset(); setServerError(""); invalidate(); },
-    onError: (e: unknown) => setServerError((e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "Failed to update"),
-  });
-
-  const deleteMut = useMutation({
-    mutationFn: () => gradeLevelsApi.delete(deleteTarget!.id),
-    onSuccess: () => { setDeleteTarget(null); invalidate(); },
-  });
-
-  const openEdit = (g: GradeLevel) => {
-    setEditTarget(g);
-    reset({ name: g.name, description: g.description ?? "" });
-    setServerError("");
-  };
-
-  const GradeForm = ({ isEdit }: { isEdit?: boolean }) => (
-    <form onSubmit={handleSubmit((data: GradeLevelForm) => isEdit ? editMut.mutate(data) : createMut.mutate(data))} className="space-y-3">
-      {serverError && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg">{serverError}</p>}
-      <div>
-        <label className="text-xs font-medium text-muted-foreground">Name *</label>
-        <input {...register("name")}
-          placeholder="e.g. JSS 1"
-          className={`mt-1 w-full px-3 py-2 text-sm border rounded-lg outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary ${errors.name ? "border-destructive" : "border-slate-200"}`} />
-        {errors.name && <p className="text-xs text-destructive mt-1">{errors.name.message}</p>}
-      </div>
-      <div>
-        <label className="text-xs font-medium text-muted-foreground">Description (optional)</label>
-        <textarea {...register("description")} rows={2}
-          className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none" />
-      </div>
-      <div className="flex justify-end gap-2 pt-2">
-        <button type="button" onClick={() => isEdit ? setEditTarget(null) : setCreateOpen(false)}
-          className="px-3 py-1.5 text-sm border border-slate-200 rounded-lg text-muted-foreground hover:bg-slate-50">Cancel</button>
-        <button
-          type="submit"
-          disabled={createMut.isPending || editMut.isPending}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50">
-          {(createMut.isPending || editMut.isPending) && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {isEdit ? "Save changes" : "Create"}
-        </button>
-      </div>
-    </form>
-  );
+  const { level, class: klass } = labels;
 
   return (
     <div>
       <PageHeader
-        title="Grade Levels"
-        description="Manage academic grade levels"
+        title={level.plural}
+        description={`${level.plural} in promotion order`}
         action={
-          <button onClick={() => { setCreateOpen(true); reset({ name: "", description: "" }); setServerError(""); }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary/90">
-            <Plus className="h-4 w-4" /> New Grade Level
+          <button type="button" onClick={() => setForm({ open: true, level: null })} className={PRIMARY_BUTTON}>
+            <Plus className="h-4 w-4" /> New {level.singular}
           </button>
         }
       />
 
-      {isLoading ? <LoadingSpinner /> : gradeLevels.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-12 flex flex-col items-center gap-3">
-          <div className="h-14 w-14 rounded-full bg-blue-50 flex items-center justify-center">
-            <GraduationCap className="h-7 w-7 text-primary" />
-          </div>
-          <p className="font-semibold text-foreground">No grade levels yet</p>
-          <p className="text-sm text-muted-foreground">Add grade levels to organise your school's structure.</p>
-        </div>
+      {isLoading ? (
+        <LoadingSpinner />
+      ) : isError ? (
+        <RecordsEmpty icon={GraduationCap} title={`Could not load ${level.plural.toLowerCase()}`} description="Check your connection and refresh the page." />
+      ) : !levels || levels.length === 0 ? (
+        <RecordsEmpty icon={GraduationCap} title={`No ${level.plural.toLowerCase()} yet`} description={`Add ${level.plural.toLowerCase()}, or apply a template in Academic setup. Academies can skip this.`} />
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr>
-                {["Order", "Name", "Description", "Actions"].map(h => (
-                  <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {[...gradeLevels].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(g => (
-                <tr key={g.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 w-16">
-                    <span className="h-7 w-7 inline-flex items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">{g.order}</span>
-                  </td>
-                  <td className="px-4 py-3 font-medium">{g.name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{g.description ?? "—"}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => openEdit(g)} className="p-1.5 rounded text-muted-foreground hover:bg-slate-100">
-                        <Edit2 className="h-3.5 w-3.5" />
-                      </button>
-                      <button onClick={() => setDeleteTarget(g)} className="p-1.5 rounded text-red-500 hover:bg-red-50">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RecordTable headings={["Order", "Name", labels.units[0] ?? "Section", "Description", klass.plural, "Actions"]}>
+          {levels.map((row) => (
+            <tr key={row.id} className="hover:bg-slate-50">
+              <td className="px-4 py-3 w-16">
+                <span className="h-7 w-7 inline-flex items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">{row.order}</span>
+              </td>
+              <td className="px-4 py-3 font-medium">{row.name}</td>
+              <td className="px-4 py-3 text-muted-foreground">{row.unit?.name ?? "—"}</td>
+              <td className="px-4 py-3 text-muted-foreground">{row.description ?? "—"}</td>
+              <td className="px-4 py-3 text-muted-foreground tabular-nums">{row.classCount ?? 0}</td>
+              <td className="px-4 py-3">
+                <RecordActions name={row.name} onEdit={() => setForm({ open: true, level: row })} onDelete={() => setDeleteTarget(row)} />
+              </td>
+            </tr>
+          ))}
+        </RecordTable>
       )}
 
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="New Grade Level">
-        <GradeForm />
-      </Modal>
-
-      <Modal open={!!editTarget} onClose={() => setEditTarget(null)} title="Edit Grade Level">
-        <GradeForm isEdit />
-      </Modal>
-
+      <GradeLevelFormModal open={form.open} level={form.open ? form.level : null} onClose={() => setForm({ open: false })} />
       <ConfirmDialog
-        open={!!deleteTarget}
+        open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
-        onConfirm={() => deleteMut.mutate()}
-        loading={deleteMut.isPending}
-        title="Delete Grade Level"
-        message={`Delete "${deleteTarget?.name}"? All associated classes may be affected.`}
+        onConfirm={() => deleteTarget && remove.mutate(deleteTarget.id, { onSettled: () => setDeleteTarget(null) })}
+        loading={remove.isPending}
+        title={`Delete ${level.singular.toLowerCase()}`}
+        message={`Delete "${deleteTarget?.name}"? A ${level.singular.toLowerCase()} that still has ${klass.plural.toLowerCase()} is kept.`}
         confirmLabel="Delete"
       />
     </div>
   );
-}
+};
+
+export default GradeLevelsPage;

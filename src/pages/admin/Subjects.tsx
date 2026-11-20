@@ -1,209 +1,96 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Plus, Edit2, Trash2, Loader2, BookOpen } from "lucide-react";
-import PageHeader from "@/components/shared/PageHeader";
-import LoadingSpinner from "@/components/shared/LoadingSpinner";
-import Modal from "@/components/shared/Modal";
+import { BookOpen, Plus } from "lucide-react";
+
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
-import { subjectsApi, gradeLevelsApi } from "@/api/classes";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import PageHeader from "@/components/shared/PageHeader";
+import { LevelAndUnitFilters } from "@/components/academic/LevelAndUnitFilters";
+import { PaginationBar } from "@/components/academic/PaginationBar";
+import { RecordActions } from "@/components/academic/RecordActions";
+import { RecordsEmpty } from "@/components/academic/RecordsEmpty";
+import { RecordTable } from "@/components/academic/RecordTable";
+import { SubjectFormModal } from "@/components/academic/SubjectFormModal";
+import { useSubjectMutations } from "@/hooks/useAcademicRecordMutations";
+import { useSchoolLabels } from "@/hooks/useSchoolLabels";
+import { useSubjectsPage } from "@/hooks/useSubjectsPage";
+import { SUBJECT_CATEGORY, SUBJECT_CATEGORY_OPTIONS } from "@/lib/academic";
+import { PRIMARY_BUTTON } from "@/lib/form-styles";
+import { cn } from "@/lib/utils";
 import type { Subject } from "@/types/class";
 
-const subjectSchema = z.object({
-  name: z.string().min(1, "Subject name is required"),
-  code: z.string().optional(),
-  description: z.string().optional(),
-  gradeLevelId: z.string().optional(),
-});
-type SubjectFormData = z.infer<typeof subjectSchema>;
+type FormState = { open: false } | { open: true; subject: Subject | null };
 
-export default function Subjects() {
-  const qc = useQueryClient();
-  const [gradeFilter, setGradeFilter] = useState("");
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editTarget, setEditTarget] = useState<Subject | null>(null);
+const categoryLabel = (subject: Subject): string =>
+  SUBJECT_CATEGORY_OPTIONS.find((option) => option.value === subject.category)?.label ?? subject.category;
+
+const SubjectsPage = () => {
+  const { labels } = useSchoolLabels();
+  const [filters, setFilters] = useState({ page: 1, gradeLevelId: "", unitId: "" });
+  const { data, isLoading, isError } = useSubjectsPage(filters);
+  const { remove } = useSubjectMutations();
+  const [form, setForm] = useState<FormState>({ open: false });
   const [deleteTarget, setDeleteTarget] = useState<Subject | null>(null);
-  const [serverError, setServerError] = useState("");
-
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<SubjectFormData>({
-    resolver: zodResolver(subjectSchema),
-  });
-
-  const { data, isLoading } = useQuery({
-    queryKey: ["subjects", gradeFilter],
-    queryFn: () => subjectsApi.list({ limit: 100, gradeLevelId: gradeFilter || undefined }),
-  });
-
-  const { data: gradesData } = useQuery({
-    queryKey: ["grade-levels-all"],
-    queryFn: () => gradeLevelsApi.list({ limit: 100 }),
-  });
-
-  const subjects: Subject[] = data?.data?.data ?? [];
-  const grades = gradesData?.data?.data ?? [];
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["subjects"] });
-
-  const createMut = useMutation({
-    mutationFn: (data: SubjectFormData) => subjectsApi.create({
-      name: data.name, code: data.code || undefined,
-      description: data.description || undefined,
-      gradeLevelId: data.gradeLevelId || undefined,
-    }),
-    onSuccess: () => { setCreateOpen(false); reset(); setServerError(""); invalidate(); },
-    onError: (e: unknown) => setServerError((e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "Failed to create"),
-  });
-
-  const editMut = useMutation({
-    mutationFn: (data: SubjectFormData) => subjectsApi.update(editTarget!.id, {
-      name: data.name, code: data.code || undefined,
-      description: data.description || undefined,
-    }),
-    onSuccess: () => { setEditTarget(null); reset(); setServerError(""); invalidate(); },
-    onError: (e: unknown) => setServerError((e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "Failed to update"),
-  });
-
-  const deleteMut = useMutation({
-    mutationFn: () => subjectsApi.delete(deleteTarget!.id),
-    onSuccess: () => { setDeleteTarget(null); invalidate(); },
-  });
-
-  const openEdit = (s: Subject) => {
-    setEditTarget(s);
-    reset({ name: s.name, code: s.code ?? "", description: s.description ?? "", gradeLevelId: s.gradeLevel?.id ?? "" });
-    setServerError("");
-  };
-
-  const SubjectForm = ({ isEdit }: { isEdit?: boolean }) => (
-    <form onSubmit={handleSubmit((data) => isEdit ? editMut.mutate(data) : createMut.mutate(data))} className="space-y-3">
-      {serverError && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg">{serverError}</p>}
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="text-xs font-medium text-muted-foreground">Name *</label>
-          <input {...register("name")}
-            placeholder="e.g. Mathematics"
-            className={`mt-1 w-full px-3 py-2 text-sm border rounded-lg outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary ${errors.name ? "border-destructive" : "border-slate-200"}`} />
-          {errors.name && <p className="text-xs text-destructive mt-1">{errors.name.message}</p>}
-        </div>
-        <div>
-          <label className="text-xs font-medium text-muted-foreground">Code (optional)</label>
-          <input {...register("code")}
-            placeholder="e.g. MTH101"
-            className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
-        </div>
-      </div>
-      <div>
-        <label className="text-xs font-medium text-muted-foreground">Grade Level (optional)</label>
-        <select {...register("gradeLevelId")}
-          className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 bg-white">
-          <option value="">— All grades —</option>
-          {grades.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-        </select>
-      </div>
-      <div>
-        <label className="text-xs font-medium text-muted-foreground">Description (optional)</label>
-        <textarea {...register("description")} rows={2}
-          className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none" />
-      </div>
-      <div className="flex justify-end gap-2 pt-2">
-        <button type="button" onClick={() => isEdit ? setEditTarget(null) : setCreateOpen(false)}
-          className="px-3 py-1.5 text-sm border border-slate-200 rounded-lg text-muted-foreground hover:bg-slate-50">Cancel</button>
-        <button
-          type="submit"
-          disabled={createMut.isPending || editMut.isPending}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50">
-          {(createMut.isPending || editMut.isPending) && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {isEdit ? "Save changes" : "Create"}
-        </button>
-      </div>
-    </form>
-  );
+  const { subject, level } = labels;
 
   return (
     <div>
       <PageHeader
-        title="Subjects"
-        description="Manage all subjects offered in the school"
+        title={subject.plural}
+        description={`${subject.plural} offered, who owns them and how they count`}
         action={
-          <button onClick={() => { setCreateOpen(true); reset({ name: "", code: "", description: "", gradeLevelId: "" }); setServerError(""); }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary/90">
-            <Plus className="h-4 w-4" /> New Subject
+          <button type="button" onClick={() => setForm({ open: true, subject: null })} className={PRIMARY_BUTTON}>
+            <Plus className="h-4 w-4" /> New {subject.singular}
           </button>
         }
       />
 
-      <div className="mb-5">
-        <select value={gradeFilter} onChange={e => setGradeFilter(e.target.value)}
-          className="px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 bg-white">
-          <option value="">All grade levels</option>
-          {grades.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-        </select>
-      </div>
+      <LevelAndUnitFilters gradeLevelId={filters.gradeLevelId} unitId={filters.unitId} onChange={(next) => setFilters({ ...next, page: 1 })} />
 
-      {isLoading ? <LoadingSpinner /> : subjects.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-12 flex flex-col items-center gap-3">
-          <div className="h-14 w-14 rounded-full bg-blue-50 flex items-center justify-center">
-            <BookOpen className="h-7 w-7 text-primary" />
-          </div>
-          <p className="font-semibold text-foreground">No subjects found</p>
-          <p className="text-sm text-muted-foreground">Add subjects to assign to classes and teachers.</p>
-        </div>
+      {isLoading ? (
+        <LoadingSpinner />
+      ) : isError ? (
+        <RecordsEmpty icon={BookOpen} title={`Could not load ${subject.plural.toLowerCase()}`} description="Check your connection and refresh the page." />
+      ) : !data || data.items.length === 0 ? (
+        <RecordsEmpty icon={BookOpen} title={`No ${subject.plural.toLowerCase()} found`} description={`Add ${subject.plural.toLowerCase()} to assign to ${labels.class.plural.toLowerCase()} and teachers.`} />
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr>
-                {["Name", "Code", "Grade Level", "Description", "Actions"].map(h => (
-                  <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">{h}</th>
-                ))}
+        <>
+          <RecordTable headings={["Name", "Code", level.singular, "Owned by", "Type", "Credits", "Actions"]}>
+            {data.items.map((row) => (
+              <tr key={row.id} className="hover:bg-slate-50">
+                <td className="px-4 py-3 font-medium">{row.name}</td>
+                <td className="px-4 py-3">
+                  {row.code ? <span className="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">{row.code}</span> : "—"}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">{row.gradeLevel?.name ?? `All ${level.plural.toLowerCase()}`}</td>
+                <td className="px-4 py-3 text-muted-foreground">{row.unit?.name ?? "—"}</td>
+                <td className="px-4 py-3">
+                  <span className={cn("text-xs font-medium px-2 py-0.5 rounded", row.category === SUBJECT_CATEGORY.CORE ? "bg-primary/10 text-primary" : "bg-amber-50 text-amber-700")}>
+                    {categoryLabel(row)}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-muted-foreground tabular-nums">{row.creditUnits ?? 0}</td>
+                <td className="px-4 py-3">
+                  <RecordActions name={row.name} onEdit={() => setForm({ open: true, subject: row })} onDelete={() => setDeleteTarget(row)} />
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {subjects.map(s => (
-                <tr key={s.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-medium">{s.name}</td>
-                  <td className="px-4 py-3">
-                    {s.code ? (
-                      <span className="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">{s.code}</span>
-                    ) : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">{s.gradeLevel?.name ?? "All grades"}</td>
-                  <td className="px-4 py-3 text-muted-foreground max-w-xs truncate">{s.description ?? "—"}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => openEdit(s)} className="p-1.5 rounded text-muted-foreground hover:bg-slate-100">
-                        <Edit2 className="h-3.5 w-3.5" />
-                      </button>
-                      <button onClick={() => setDeleteTarget(s)} className="p-1.5 rounded text-red-500 hover:bg-red-50">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </RecordTable>
+          <PaginationBar meta={data.meta} onPageChange={(page) => setFilters({ ...filters, page })} />
+        </>
       )}
 
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="New Subject">
-        <SubjectForm />
-      </Modal>
-
-      <Modal open={!!editTarget} onClose={() => setEditTarget(null)} title="Edit Subject">
-        <SubjectForm isEdit />
-      </Modal>
-
+      <SubjectFormModal open={form.open} subject={form.open ? form.subject : null} onClose={() => setForm({ open: false })} />
       <ConfirmDialog
-        open={!!deleteTarget}
+        open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
-        onConfirm={() => deleteMut.mutate()}
-        loading={deleteMut.isPending}
-        title="Delete Subject"
-        message={`Delete subject "${deleteTarget?.name}"? This cannot be undone.`}
+        onConfirm={() => deleteTarget && remove.mutate(deleteTarget.id, { onSettled: () => setDeleteTarget(null) })}
+        loading={remove.isPending}
+        title={`Delete ${subject.singular.toLowerCase()}`}
+        message={`Delete "${deleteTarget?.name}"? This cannot be undone.`}
         confirmLabel="Delete"
       />
     </div>
   );
-}
+};
+
+export default SubjectsPage;
