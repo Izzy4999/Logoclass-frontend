@@ -21,6 +21,9 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 });
 
 // ── Response interceptor: handle 401 + token refresh ─────────────────────────
+// A refused sign-in is a wrong password, not an expired session: show its error instead of refreshing.
+const SIGN_IN_PATH = "/auth/login";
+
 let isRefreshing = false;
 let failedQueue: Array<{
   resolve: (value: string) => void;
@@ -45,7 +48,9 @@ apiClient.interceptors.response.use(
       _retry?: boolean;
     };
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isSignIn = originalRequest.url?.startsWith(SIGN_IN_PATH) ?? false;
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isSignIn) {
       const { setAccessToken, logout } = useAuthStore.getState();
 
       if (isRefreshing) {
