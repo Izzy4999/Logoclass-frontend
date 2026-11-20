@@ -1,4 +1,5 @@
 import type { FEATURE } from "@/lib/features";
+import type { InstitutionType, SchoolLabels } from "@/types/academic";
 
 export type TenantStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "DISABLED";
 
@@ -19,6 +20,9 @@ export interface Tenant {
   timezone: string;
   language: string;
   status: TenantStatus;
+  /** Present on /tenants/me; the login payload leaves it out. */
+  institutionType?: InstitutionType;
+  labels?: SchoolLabels;
   features?: TenantFeature[];
   createdAt?: string;
   updatedAt?: string;
@@ -31,4 +35,5 @@ export interface UpdateTenantDto {
   website?: string;
   timezone?: string;
   language?: string;
+  labels?: SchoolLabels;
 }
