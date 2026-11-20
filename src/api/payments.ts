@@ -1,56 +1,82 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
-import type { Fee, FeeAssignment, Payment, PaymentConfig } from "@/types/payment";
+import type {
+  Checkout,
+  CollectionMode,
+  CreateInvoicesInput,
+  Fee,
+  FeeGateOverride,
+  FeeInput,
+  FeeSettings,
+  Invoice,
+  InvoiceStatus,
+  OwnKeysInput,
+  PaymentCollection,
+  PaymentListItem,
+  PaymentStatus,
+  Receipt,
+  RecordPaymentInput,
+  SchoolCollectionStatus,
+  SettlementAccountInput,
+} from "@/types/payment";
+
+export interface InvoiceListParams extends PaginationParams {
+  studentId?: string;
+  termId?: string;
+  status?: InvoiceStatus;
+}
+
+export const feesApi = {
+  list: (params?: PaginationParams & { termId?: string }) =>
+    apiClient.get<PaginatedResponse<Fee>>("/fees", { params }),
+  create: (input: FeeInput) => apiClient.post<ApiResponse<Fee>>("/fees", input),
+  update: (id: string, input: Partial<FeeInput>) => apiClient.patch<ApiResponse<Fee>>(`/fees/${id}`, input),
+  remove: (id: string) => apiClient.delete<ApiResponse<{ message: string }>>(`/fees/${id}`),
+};
+
+export const invoicesApi = {
+  list: (params: InvoiceListParams) => apiClient.get<PaginatedResponse<Invoice>>("/invoices", { params }),
+  get: (id: string) => apiClient.get<ApiResponse<Invoice>>(`/invoices/${id}`),
+  create: (input: CreateInvoicesInput) => apiClient.post<ApiResponse<Invoice[]>>("/invoices", input),
+  issue: (id: string) => apiClient.post<ApiResponse<Invoice>>(`/invoices/${id}/issue`),
+  void: (id: string, reason: string) => apiClient.post<ApiResponse<Invoice>>(`/invoices/${id}/void`, { reason }),
+  removeDraft: (id: string) => apiClient.delete<ApiResponse<{ id: string }>>(`/invoices/${id}`),
+  recordPayment: (id: string, input: RecordPaymentInput) =>
+    apiClient.post<ApiResponse<Invoice>>(`/invoices/${id}/payments`, input),
+  reversePayment: (paymentId: string, reason: string) =>
+    apiClient.post<ApiResponse<Invoice>>(`/payments/${paymentId}/reverse`, { reason }),
+  receipt: (id: string) => apiClient.get<ApiResponse<Receipt>>(`/receipts/${id}`),
+  mine: () => apiClient.get<ApiResponse<Invoice[]>>("/invoices/mine"),
+  myReceipt: (id: string) => apiClient.get<ApiResponse<Receipt>>(`/invoices/mine/receipts/${id}`),
+};
+
+export const feeGateApi = {
+  settings: () => apiClient.get<ApiResponse<FeeSettings>>("/fee-settings"),
+  saveSettings: (input: FeeSettings) => apiClient.put<ApiResponse<FeeSettings>>("/fee-settings", input),
+  overrides: (termId?: string) =>
+    apiClient.get<ApiResponse<FeeGateOverride[]>>("/fee-gate-overrides", { params: { termId } }),
+  override: (input: { studentId: string; termId: string; reason: string }) =>
+    apiClient.post<ApiResponse<FeeGateOverride>>("/fee-gate-overrides", input),
+  removeOverride: (id: string) => apiClient.delete<ApiResponse<{ id: string }>>(`/fee-gate-overrides/${id}`),
+};
 
 export const paymentsApi = {
-  // Config
-  getConfig: () =>
-    apiClient.get<ApiResponse<PaymentConfig>>("/payments/config"),
+  collectionStatus: () => apiClient.get<ApiResponse<SchoolCollectionStatus>>("/payments/config"),
+  list: (params?: PaginationParams & { status?: PaymentStatus }) =>
+    apiClient.get<PaginatedResponse<PaymentListItem>>("/payments", { params }),
+  initiate: (input: { invoiceId: string; callbackUrl: string; amountMinor?: number }) =>
+    apiClient.post<ApiResponse<Checkout>>("/payments/initiate", input),
+  verify: (reference: string) => apiClient.post<ApiResponse<Invoice>>(`/payments/verify/${encodeURIComponent(reference)}`),
+};
 
-  saveConfig: (dto: { provider: string; publicKey?: string; secretKey: string }) =>
-    apiClient.put<ApiResponse<PaymentConfig>>("/payments/config", dto),
+const collection = (tenantId: string): string => `/tenants/${tenantId}/payment-collection`;
 
-  deleteConfig: () =>
-    apiClient.delete<ApiResponse<{ message: string }>>("/payments/config"),
-
-  // Fees
-  listFees: (params?: PaginationParams & { gradeLevelId?: string; academicYearId?: string; termId?: string; category?: string; isActive?: boolean }) =>
-    apiClient.get<PaginatedResponse<Fee>>("/fees", { params }),
-
-  createFee: (dto: Partial<Fee>) =>
-    apiClient.post<ApiResponse<Fee>>("/fees", dto),
-
-  getFee: (id: string) =>
-    apiClient.get<ApiResponse<Fee>>(`/fees/${id}`),
-
-  updateFee: (id: string, dto: Partial<Fee>) =>
-    apiClient.patch<ApiResponse<Fee>>(`/fees/${id}`, dto),
-
-  deleteFee: (id: string) =>
-    apiClient.delete<ApiResponse<{ message: string }>>(`/fees/${id}`),
-
-  assignFee: (id: string, dto: { studentIds: string[]; amountOverride?: number; dueDate?: string }) =>
-    apiClient.post<ApiResponse<{ assignmentCount: number }>>(`/fees/${id}/assign`, dto),
-
-  listAssignments: (feeId: string, params?: PaginationParams) =>
-    apiClient.get<PaginatedResponse<FeeAssignment>>(`/fees/${feeId}/assignments`, { params }),
-
-  // Payments
-  list: (params?: PaginationParams & { status?: string }) =>
-    apiClient.get<PaginatedResponse<Payment>>("/payments", { params }),
-
-  getMyFees: () =>
-    apiClient.get<ApiResponse<FeeAssignment[]>>("/payments/my-fees"),
-
-  initiate: (feeAssignmentId: string) =>
-    apiClient.post<ApiResponse<Payment>>("/payments/initiate", { feeAssignmentId }),
-
-  verify: (reference: string) =>
-    apiClient.post<ApiResponse<Payment>>(`/payments/verify/${reference}`),
-
-  record: (dto: { feeAssignmentId: string; method: string; reference: string; amount: number }) =>
-    apiClient.post<ApiResponse<Payment>>("/payments/record", dto),
-
-  getById: (id: string) =>
-    apiClient.get<ApiResponse<Payment>>(`/payments/${id}`),
+export const paymentCollectionApi = {
+  get: (tenantId: string) => apiClient.get<ApiResponse<PaymentCollection>>(collection(tenantId)),
+  saveOwnKeys: (tenantId: string, input: OwnKeysInput) =>
+    apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/own-keys`, input),
+  saveSettlementAccount: (tenantId: string, input: SettlementAccountInput) =>
+    apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/settlement-account`, input),
+  setMode: (tenantId: string, mode: CollectionMode) =>
+    apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/mode`, { mode }),
 };

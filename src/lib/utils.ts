@@ -18,16 +18,6 @@ export function formatRelative(date: string | Date) {
   return formatDistanceToNow(new Date(date), { addSuffix: true });
 }
 
-/** Amount is in kobo — divides by 100 and formats */
-export function formatMoney(amountKobo: number, currency = "NGN") {
-  const amount = amountKobo / 100;
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 0,
-  }).format(amount);
-}
-
 export function getInitials(firstName: string, lastName: string) {
   return `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
 }
@@ -52,9 +42,3 @@ export function formatCount(value: number): string {
   return countFormatter.format(value);
 }
 
-const nairaFormatter = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 0 });
-
-/** Payments and fees come from the API in whole naira (not kobo). */
-export function formatNaira(amount: number): string {
-  return nairaFormatter.format(amount);
-}

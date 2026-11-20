@@ -1,5 +1,4 @@
 import type { AttendanceStatus, AttendanceType } from "./attendance";
-import type { PaymentStatus } from "./payment";
 
 export type GuardianRelationship = "MOTHER" | "FATHER" | "GUARDIAN" | "OTHER";
 export type GuardianLinkStatus = "PENDING" | "ACTIVE";
@@ -72,22 +71,6 @@ export interface ChildAttendanceSummary {
   excused: number;
   total: number;
   presentPercent: number;
-}
-
-export interface ChildFee {
-  id: string;
-  fee: {
-    id: string;
-    name: string;
-    category: string;
-    academicYear: { id: string; name: string } | null;
-    term: { id: string; name: string } | null;
-  };
-  effectiveAmount: number;
-  currency: string;
-  dueDate: string | null;
-  status: PaymentStatus;
-  paidAt: string | null;
 }
 
 export type PortalTab = "attendance" | "results" | "fees";

@@ -1,3 +1,4 @@
+import type { FeeLock } from "./payment";
 export type ScoreStatus = "SCORED" | "ABSENT" | "EXEMPT";
 export type ResultSheetStatus = "DRAFT" | "APPROVED" | "PUBLISHED";
 
@@ -143,4 +144,6 @@ export interface ReportCard {
   principalComment: string | null;
   gradeScale: { grade: string; minScore: string; remark: string | null }[];
   publishedAt: string | null;
+  /** Set when the school gates report cards on fees and this term's are unpaid; the results are then withheld. */
+  feeLock: FeeLock | null;
 }

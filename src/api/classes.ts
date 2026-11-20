@@ -90,7 +90,7 @@ export const academicYearsApi = {
 };
 
 export const enrollmentsApi = {
-  list: (params?: PaginationParams & { academicYearId?: string; gradeLevelId?: string; classId?: string; studentId?: string; status?: string }) =>
+  list: (params?: PaginationParams & { academicYearId?: string; gradeLevelId?: string; classId?: string; classSectionId?: string; studentId?: string; status?: string }) =>
     apiClient.get<PaginatedResponse<StudentEnrollment>>("/enrollments", { params }),
 
   create: (dto: { studentId: string; gradeLevelId: string; classSectionId?: string; academicYearId: string }) =>

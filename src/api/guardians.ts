@@ -1,11 +1,11 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
+import type { Checkout, Invoice, Receipt } from "@/types/payment";
 import type { ReportCard } from "@/types/result";
 import type {
   AcceptInviteInput,
   ChildAttendanceRow,
   ChildAttendanceSummary,
-  ChildFee,
   Guardian,
   GuardianInput,
   GuardianInvitePreview,
@@ -49,5 +49,14 @@ export const parentPortalApi = {
   reportCardPdf: (studentId: string, reportId: string) =>
     apiClient.get<Blob>(`${child(studentId)}/report-cards/${reportId}/pdf`, { responseType: "blob" }),
 
-  fees: (studentId: string) => apiClient.get<ApiResponse<ChildFee[]>>(`${child(studentId)}/fees`),
+  fees: (studentId: string) => apiClient.get<ApiResponse<Invoice[]>>(`${child(studentId)}/fees`),
+
+  receipt: (studentId: string, receiptId: string) =>
+    apiClient.get<ApiResponse<Receipt>>(`${child(studentId)}/receipts/${receiptId}`),
+
+  pay: (studentId: string, invoiceId: string, input: { callbackUrl: string; amountMinor?: number }) =>
+    apiClient.post<ApiResponse<Checkout>>(`${child(studentId)}/invoices/${invoiceId}/pay`, input),
+
+  verifyPayment: (studentId: string, reference: string) =>
+    apiClient.post<ApiResponse<Invoice>>(`${child(studentId)}/payments/verify/${encodeURIComponent(reference)}`),
 };

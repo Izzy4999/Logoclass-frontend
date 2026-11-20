@@ -1,6 +1,5 @@
 import type { AttendanceStatus } from "@/types/attendance";
 import type { GuardianLinkStatus, GuardianRelationship, PortalTab } from "@/types/guardian";
-import type { PaymentStatus } from "@/types/payment";
 
 export const GUARDIAN_QUERY_KEY = {
   forStudent: (studentId: string) => ["guardians", studentId] as const,
@@ -15,7 +14,11 @@ export const GUARDIAN_QUERY_KEY = {
 export const GUARDIAN_INVITE_ROUTE = "/guardian-invite";
 
 /** Search params that hold the parent portal's selection, so a link or refresh keeps it. */
-export const PORTAL_PARAM = { CHILD: "child", TAB: "tab" } as const;
+/** A parent account's portal is its dashboard. */
+export const PARENT_PORTAL_PATH = "/dashboard";
+export const FEES_PORTAL_TAB: PortalTab = "fees";
+
+export const PORTAL_PARAM = { CHILD: "child", TAB: "tab", RECEIPT: "receipt" } as const;
 
 export const PORTAL_TABS: { key: PortalTab; label: string }[] = [
   { key: "attendance", label: "Attendance" },
@@ -60,20 +63,3 @@ export const ATTENDANCE_STATUS_STYLE: Record<AttendanceStatus, string> = {
   EXCUSED: "bg-sky-50 text-sky-800",
 };
 
-export const FEE_STATUS_LABEL: Record<PaymentStatus, string> = {
-  PENDING: "Unpaid",
-  PAID: "Paid",
-  FAILED: "Payment failed",
-  REFUNDED: "Refunded",
-};
-
-export const FEE_STATUS_STYLE: Record<PaymentStatus, string> = {
-  PENDING: "bg-amber-50 text-amber-800",
-  PAID: "bg-emerald-50 text-emerald-800",
-  FAILED: "bg-red-50 text-red-700",
-  REFUNDED: "bg-slate-100 text-slate-700",
-};
-
-/** Fee amounts from the fees module are in whole currency units (not kobo). */
-export const formatFeeAmount = (amount: number, currency: string): string =>
-  new Intl.NumberFormat("en-NG", { style: "currency", currency, minimumFractionDigits: 0 }).format(amount);
