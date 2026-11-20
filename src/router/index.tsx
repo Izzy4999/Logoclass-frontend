@@ -184,6 +184,8 @@ export const router = createBrowserRouter([
           { path: "/exams/new", element: L(() => import("@/pages/shared/ExamForm")) },
           { path: "/exams/:id/edit", element: L(() => import("@/pages/shared/ExamForm")) },
           { path: "/exams/:id/room", element: L(() => import("@/pages/student/ExamRoom")) },
+          { path: "/exams/:id/attempts", element: L(() => import("@/pages/shared/ExamAttemptsPage")) },
+          { path: "/exams/:id/attempts/:attemptId", element: L(() => import("@/pages/shared/AttemptIntegrityPage")) },
 
           // Attendance
           { path: "/attendance", element: L(() => import("@/pages/shared/AttendancePage")) },

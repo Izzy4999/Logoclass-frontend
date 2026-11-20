@@ -9,8 +9,11 @@ import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { examsApi } from "@/api/exams";
 import { formatDateTime } from "@/lib/utils";
 import type { Exam } from "@/types/exam";
+import { MyExamsList } from "@/components/exams/MyExamsList";
+import { usePermissions } from "@/hooks/usePermissions";
+import { examAttemptsPath } from "@/lib/exam-monitoring";
 
-export default function ExamsPage() {
+const StaffExams = () => {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [deleteTarget, setDeleteTarget] = useState<Exam | null>(null);
@@ -81,9 +84,9 @@ export default function ExamsPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1">
-                      {(exam.status === "WAITING" || exam.status === "LIVE") && (
-                        <Link to={`${exam.id}/room`} className="inline-flex items-center px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700 mr-1">
-                          Enter Room
+                      {exam.status !== "DRAFT" && (
+                        <Link to={examAttemptsPath(exam.id)} className="inline-flex items-center px-2 py-1 text-xs font-medium rounded border border-input hover:bg-accent mr-1">
+                          Attempts
                         </Link>
                       )}
                       {(exam.status === "DRAFT" || exam.status === "SCHEDULED") && (
@@ -116,4 +119,17 @@ export default function ExamsPage() {
       />
     </div>
   );
-}
+};
+
+const ExamsPage = () => {
+  const { can } = usePermissions();
+  if (can("MANAGE_EXAMS")) return <StaffExams />;
+  return (
+    <div className="space-y-5">
+      <PageHeader title="My exams" description="Exams you are invited to sit." />
+      <MyExamsList />
+    </div>
+  );
+};
+
+export default ExamsPage;

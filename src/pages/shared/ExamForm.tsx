@@ -12,6 +12,7 @@ import { examsApi } from "@/api/exams";
 import { classesApi, academicYearsApi } from "@/api/classes";
 import type { ExamQuestion } from "@/types/exam";
 import type { ClassSection, Term, AcademicYear } from "@/types/class";
+import { MONITORING_SETTING_HINT } from "@/lib/exam-monitoring";
 
 const examSchema = z.object({
   classId: z.string().optional(),
@@ -27,6 +28,8 @@ const examSchema = z.object({
   randomiseQuestions: z.boolean(),
   randomiseOptions: z.boolean(),
   publishResults: z.boolean(),
+  monitored: z.boolean(),
+  questionsPerAttempt: z.number().int().min(1, "Draw at least one question").optional(),
 });
 type ExamFormData = z.infer<typeof examSchema>;
 
@@ -53,7 +56,7 @@ export default function ExamForm() {
     resolver: zodResolver(examSchema),
     defaultValues: {
       duration: 60, totalMarks: 0, roomOpenMinutesBefore: 10,
-      randomiseQuestions: false, randomiseOptions: false, publishResults: false,
+      randomiseQuestions: false, randomiseOptions: false, publishResults: false, monitored: false,
     },
   });
 
@@ -105,6 +108,8 @@ export default function ExamForm() {
         randomiseQuestions: exam.randomiseQuestions,
         randomiseOptions: exam.randomiseOptions,
         publishResults: exam.publishResults,
+        monitored: exam.monitored,
+        questionsPerAttempt: exam.questionsPerAttempt ?? undefined,
       });
     }
   }, [exam, reset]);
@@ -125,6 +130,8 @@ export default function ExamForm() {
         randomiseQuestions: data.randomiseQuestions,
         randomiseOptions: data.randomiseOptions,
         publishResults: data.publishResults,
+        monitored: data.monitored,
+        questionsPerAttempt: data.questionsPerAttempt,
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["exams"] });
@@ -148,6 +155,8 @@ export default function ExamForm() {
         randomiseQuestions: data.randomiseQuestions,
         randomiseOptions: data.randomiseOptions,
         publishResults: data.publishResults,
+        monitored: data.monitored,
+        questionsPerAttempt: data.questionsPerAttempt ?? null,
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["exams"] });
@@ -318,6 +327,28 @@ export default function ExamForm() {
               Auto-publish results
             </label>
           </div>
+
+          <fieldset className="space-y-3 rounded-lg border border-border p-4">
+            <legend className="px-1 text-sm font-medium">Home-exam monitoring</legend>
+            <label className="flex items-start gap-2 text-sm cursor-pointer">
+              <input type="checkbox" {...register("monitored")} className="mt-0.5 h-4 w-4 rounded border-slate-300" />
+              <span>
+                Log fullscreen exits, tab switches and the mouse leaving the window
+                <span className="block text-muted-foreground">{MONITORING_SETTING_HINT}</span>
+              </span>
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium">Questions per student</span>
+              <span className="block text-muted-foreground">Each student gets this many questions drawn from the exam's questions. Leave empty to give everyone every question.</span>
+              <input
+                type="number"
+                min={1}
+                {...register("questionsPerAttempt", { setValueAs: (value: string) => (value === "" ? undefined : Number(value)) })}
+                className={`mt-1 max-w-[160px] ${inputCls(!!errors.questionsPerAttempt)}`}
+              />
+              {errors.questionsPerAttempt && <span className="mt-1 block text-xs text-destructive">{errors.questionsPerAttempt.message}</span>}
+            </label>
+          </fieldset>
 
           <div className="flex items-center justify-between pt-2 border-t border-slate-100">
             {isEdit ? (
