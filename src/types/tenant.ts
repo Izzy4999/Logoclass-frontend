@@ -14,7 +14,11 @@ export interface Tenant {
   id: string;
   name: string;
   slug: string;
+  /** Six characters pupils type on the shared sign-in page; absent from the login payload. */
+  code?: string;
   logo: string | null;
+  brandPrimaryColor?: string | null;
+  brandSecondaryColor?: string | null;
   address: string | null;
   website: string | null;
   timezone: string;
@@ -36,4 +40,6 @@ export interface UpdateTenantDto {
   timezone?: string;
   language?: string;
   labels?: SchoolLabels;
+  brandPrimaryColor?: string | null;
+  brandSecondaryColor?: string | null;
 }

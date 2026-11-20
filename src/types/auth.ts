@@ -2,7 +2,6 @@ import type { User } from "./user";
 
 export interface LoginResponse {
   accessToken: string;
-  refreshToken: string;
   mustChangePassword: boolean;
   user: User;
 }
@@ -17,6 +16,8 @@ export interface JwtPayload {
 export interface LoginDto {
   email: string;
   password: string;
+  /** Slug of the school whose sign-in page this is; staff and pupils must belong to it. */
+  school?: string;
 }
 
 export interface RegisterDto {

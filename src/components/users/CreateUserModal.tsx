@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import type { z } from "zod";
 
 import Modal from "@/components/shared/Modal";
 import { Button } from "@/components/ui/Button";
@@ -16,11 +17,15 @@ interface CreateUserModalProps {
   onSubmit: (values: CreateUserForm, done: () => void) => void;
 }
 
+type CreateUserInput = z.input<typeof createUserSchema>;
+
 const LABEL = "text-sm font-medium text-foreground";
 const ERROR = "mt-1 text-xs font-medium text-destructive";
 
 export const CreateUserModal = ({ open, roles, isSaving, onClose, onSubmit }: CreateUserModalProps) => {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<CreateUserForm>({ resolver: zodResolver(createUserSchema) });
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<CreateUserInput, unknown, CreateUserForm>({
+    resolver: zodResolver(createUserSchema),
+  });
   const close = (): void => {
     reset();
     onClose();
@@ -51,6 +56,20 @@ export const CreateUserModal = ({ open, roles, isSaving, onClose, onSubmit }: Cr
             Phone <span className="font-normal text-muted-foreground">(optional)</span>
           </label>
           <input id="new-phone" type="tel" autoComplete="off" {...register("phone")} className={inputClass()} />
+        </div>
+        <div>
+          <label htmlFor="new-admission-number" className={LABEL}>
+            Admission number <span className="font-normal text-muted-foreground">(pupils; optional)</span>
+          </label>
+          <input
+            id="new-admission-number"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="e.g. GFA/2024/017"
+            {...register("admissionNumber")}
+            className={`${inputClass(Boolean(errors.admissionNumber))} font-mono uppercase placeholder:normal-case placeholder:font-sans`}
+          />
+          {errors.admissionNumber && <p className={ERROR}>{errors.admissionNumber.message}</p>}
         </div>
         <div>
           <label htmlFor="new-role" className={LABEL}>Role</label>
