@@ -1,6 +1,5 @@
 import { Download, Loader2 } from "lucide-react";
 
-import { useDownloadReportCards } from "@/hooks/useDownloadReportCards";
 import { useSchoolLabels } from "@/hooks/useSchoolLabels";
 import { CARD, SECONDARY_BUTTON } from "@/lib/form-styles";
 import { SCORE_CELL_CODE, ordinal } from "@/lib/results";
@@ -9,6 +8,9 @@ import type { ReportCard, ReportCardSubject } from "@/types/result";
 
 interface ReportCardDetailProps {
   card: ReportCard;
+  /** The caller's own download route: a student's, or a parent's for the selected child. */
+  onDownload: (card: ReportCard) => void;
+  isDownloading: boolean;
 }
 
 const scoreText = (component: ReportCardSubject["components"][number]): string => {
@@ -17,9 +19,8 @@ const scoreText = (component: ReportCardSubject["components"][number]): string =
   return SCORE_CELL_CODE[component.status];
 };
 
-export const ReportCardDetail = ({ card }: ReportCardDetailProps) => {
+export const ReportCardDetail = ({ card, onDownload, isDownloading }: ReportCardDetailProps) => {
   const { labels } = useSchoolLabels();
-  const { one } = useDownloadReportCards();
   const componentNames = [...new Set(card.subjects.flatMap((s) => s.components.map((c) => c.name)))];
 
   return (
@@ -89,10 +90,10 @@ export const ReportCardDetail = ({ card }: ReportCardDetailProps) => {
         <button
           type="button"
           className={SECONDARY_BUTTON}
-          disabled={one.isPending}
-          onClick={() => one.mutate({ reportId: card.id, fileName: `Report card ${card.termName} ${card.academicYearName}.pdf` })}
+          disabled={isDownloading}
+          onClick={() => onDownload(card)}
         >
-          {one.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+          {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
           Download PDF
         </button>
       </footer>

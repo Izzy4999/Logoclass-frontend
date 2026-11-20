@@ -66,3 +66,6 @@ export const ordinal = (n: number): string => {
   if (tens >= 11 && tens <= 13) return `${n}th`;
   return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 };
+
+export const reportCardFileName = (card: { termName: string; academicYearName: string }): string =>
+  `Report card ${card.termName} ${card.academicYearName}.pdf`;

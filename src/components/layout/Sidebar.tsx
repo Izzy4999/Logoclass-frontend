@@ -102,6 +102,11 @@ const PARENT_ITEMS: NavItem[] = [
   { label: "Fees", path: "/fees", icon: CreditCard, alwaysShow: true, feature: FEATURE.PAYMENTS },
 ];
 
+/** A parent account (no school of its own) reaches only its children's portal. */
+const PARENT_ACCOUNT_ITEMS: NavItem[] = [
+  { label: "My children", path: "/dashboard", icon: Users, alwaysShow: true },
+];
+
 const SUPER_ADMIN_ITEMS: NavItem[] = [
   { label: "Dashboard", path: "/super/dashboard", icon: LayoutDashboard, alwaysShow: true },
   { label: "Schools",   path: "/super/tenants",   icon: Building2,       alwaysShow: true },
@@ -127,6 +132,7 @@ export default function Sidebar() {
   };
 
   const getNavItems = (): NavItem[] => {
+    if (user?.isParent) return PARENT_ACCOUNT_ITEMS;
     if (isSuperAdmin) return SUPER_ADMIN_ITEMS;
     if (isStudent)    return STUDENT_ITEMS;
     if (isParent)     return PARENT_ITEMS;
@@ -191,7 +197,7 @@ export default function Sidebar() {
 
         {/* Divider + shared items */}
         <div className="pt-3 mt-3 border-t border-brand-800 space-y-0.5">
-          {SHARED_ITEMS.filter((item) => (!item.feature || userHasFeature(user, item.feature))).map((item) => (
+          {SHARED_ITEMS.filter((item) => !user?.isParent && (!item.feature || userHasFeature(user, item.feature))).map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
@@ -221,7 +227,7 @@ export default function Sidebar() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium truncate text-white">{user.firstName} {user.lastName}</p>
-              <p className="text-xs text-brand-300 truncate">{user.role?.name ?? "Super Admin"}</p>
+              <p className="text-xs text-brand-300 truncate">{user.role?.name ?? (user.isParent ? "Parent" : "Super Admin")}</p>
             </div>
           </div>
         )}

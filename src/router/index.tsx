@@ -6,6 +6,7 @@ import RouteError from "@/components/shared/RouteError";
 import { L } from "./lazy";
 import { FEATURE } from "@/lib/features";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
+import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -23,6 +24,13 @@ export const router = createBrowserRouter([
         ],
       },
     ],
+  },
+
+  // ─── Guardian invitation (signed in or not) ─────────────────────────────────
+  {
+    element: <AuthLayout />,
+    errorElement: <RouteError />,
+    children: [{ path: GUARDIAN_INVITE_ROUTE, element: L(() => import("@/pages/auth/GuardianInvite")) }],
   },
 
   // ─── Force password change ──────────────────────────────────────────────────

@@ -4,9 +4,15 @@ import PageHeader from "@/components/shared/PageHeader";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { usersApi } from "@/api/users";
 import { formatDate } from "@/lib/utils";
+import { StudentGuardiansPanel } from "@/components/guardians/StudentGuardiansPanel";
+import { useAuth } from "@/hooks/useAuth";
+import { FEATURE, userHasFeature } from "@/lib/features";
+
+const STUDENT_ROLE = "student";
 
 export default function UserDetail() {
   const { id } = useParams<{ id: string }>();
+  const { user: viewer } = useAuth();
 
   const { data, isLoading } = useQuery({
     queryKey: ["users", id],
@@ -86,6 +92,12 @@ export default function UserDetail() {
           </div>
         </div>
       </div>
+
+      {user.role?.name.toLowerCase().includes(STUDENT_ROLE) && userHasFeature(viewer, FEATURE.PARENT_PORTAL) && (
+        <div className="mt-6">
+          <StudentGuardiansPanel studentId={user.id} />
+        </div>
+      )}
     </div>
   );
 }
