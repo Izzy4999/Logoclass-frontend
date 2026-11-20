@@ -10,6 +10,8 @@ export interface User {
   avatar: string | null;
   isActive: boolean;
   isSuperAdmin: boolean;
+  /** A parent account: belongs to no school; reaches children through confirmed guardian links. */
+  isParent?: boolean;
   role: Pick<Role, "id" | "name" | "permissions"> | null;
   tenant: Tenant | null;
   createdAt: string;
