@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Building2, CreditCard, Save, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Building2, CreditCard, Save, Loader2, CheckCircle2, AlertCircle, Palette } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { tenantsApi } from "@/api/tenants";
 import { CollectionStatusNotice } from "@/components/fees/CollectionStatusNotice";
+import { SchoolBrandingPanel } from "@/components/school-identity/SchoolBrandingPanel";
 
-type Tab = "school" | "payment";
+type Tab = "school" | "signin" | "payment";
 
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -87,11 +88,12 @@ export default function Settings() {
 
   const tabs: { key: Tab; label: string; icon: React.ElementType }[] = [
     { key: "school",  label: "School Info", icon: Building2  },
+    { key: "signin",  label: "Sign-in page", icon: Palette   },
     { key: "payment", label: "Payment",     icon: CreditCard },
   ];
 
   return (
-    <div className="max-w-2xl">
+    <div className={tab === "signin" ? "max-w-4xl" : "max-w-2xl"}>
       <PageHeader title="Settings" description="Manage your school's configuration and integrations" />
 
       {/* Toast */}
@@ -156,6 +158,8 @@ export default function Settings() {
           />
         </div>
       )}
+
+      {tab === "signin" && <SchoolBrandingPanel />}
 
       {tab === "payment" && <CollectionStatusNotice />}
     </div>

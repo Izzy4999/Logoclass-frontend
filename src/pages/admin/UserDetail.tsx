@@ -5,6 +5,7 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { usersApi } from "@/api/users";
 import { formatDate } from "@/lib/utils";
 import { StudentGuardiansPanel } from "@/components/guardians/StudentGuardiansPanel";
+import { AdmissionNumberPanel } from "@/components/users/AdmissionNumberPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { FEATURE, userHasFeature } from "@/lib/features";
 
@@ -92,6 +93,12 @@ export default function UserDetail() {
           </div>
         </div>
       </div>
+
+      {user.role?.name.toLowerCase().includes(STUDENT_ROLE) && (
+        <div className="mt-6">
+          <AdmissionNumberPanel userId={user.id} admissionNumber={user.admissionNumber} />
+        </div>
+      )}
 
       {user.role?.name.toLowerCase().includes(STUDENT_ROLE) && userHasFeature(viewer, FEATURE.PARENT_PORTAL) && (
         <div className="mt-6">

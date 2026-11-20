@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/utils";
 import type { TenantFeature } from "@/types/tenant";
 import { TenantFeaturePanel } from "@/components/super/TenantFeaturePanel";
 import { PaymentCollectionPanel } from "@/components/super/PaymentCollectionPanel";
+import { SchoolAddressCard } from "@/components/school-identity/SchoolAddressCard";
 
 type TenantStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "DISABLED";
 
@@ -87,6 +88,10 @@ export default function TenantDetail() {
           </Link>
         }
       />
+
+      <div className="mb-6">
+        <SchoolAddressCard slug={tenant.slug} code={tenant.code} />
+      </div>
 
       {/* Status + action buttons */}
       <div className="flex flex-wrap items-center gap-3 mb-6">
