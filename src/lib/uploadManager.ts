@@ -25,7 +25,8 @@ import { toast } from "@/lib/toast";
 interface LessonPayload {
   /** null → create, string → update */
   lessonId: string | null;
-  gradeLevelId: string;
+  gradeLevelId?: string;
+  curriculumNodeId?: string;
   subjectId?: string;
   termId?: string;
   title: string;
@@ -200,6 +201,7 @@ class UploadManager {
         await lessonsApi.update(lessonPayload.lessonId, {
           title: lessonPayload.title,
           description: lessonPayload.description,
+          curriculumNodeId: lessonPayload.curriculumNodeId,
           subjectId: lessonPayload.subjectId,
           termId: lessonPayload.termId,
           isPublished: lessonPayload.isPublished,
@@ -209,6 +211,7 @@ class UploadManager {
         // Create
         await lessonsApi.create({
           gradeLevelId: lessonPayload.gradeLevelId,
+          curriculumNodeId: lessonPayload.curriculumNodeId,
           subjectId: lessonPayload.subjectId,
           termId: lessonPayload.termId,
           title: lessonPayload.title,

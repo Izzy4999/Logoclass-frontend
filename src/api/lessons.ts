@@ -1,33 +1,25 @@
 import apiClient from "./client";
-import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
-import type { Lesson, LessonAttachment, LessonProgress } from "@/types/lesson";
+import type { ApiResponse, PaginatedResponse } from "@/types/api";
+import type {
+  Lesson,
+  LessonAttachment,
+  LessonInput,
+  LessonListParams,
+  LessonProgress,
+  LessonUpdateInput,
+} from "@/types/lesson";
 
 export const lessonsApi = {
-  list: (params?: PaginationParams & { gradeLevelId?: string; subjectId?: string; termId?: string }) =>
+  list: (params?: LessonListParams) =>
     apiClient.get<PaginatedResponse<Lesson>>("/lessons", { params }),
 
-  create: (dto: {
-    gradeLevelId: string;
-    subjectId?: string;
-    termId?: string;
-    title: string;
-    description?: string;
-    isPublished?: boolean;
-    materialIds?: string[];
-  }) =>
+  create: (dto: LessonInput) =>
     apiClient.post<ApiResponse<Lesson>>("/lessons", dto),
 
   getById: (id: string) =>
     apiClient.get<ApiResponse<Lesson>>(`/lessons/${id}`),
 
-  update: (id: string, dto: Partial<{
-    title: string;
-    description: string;
-    subjectId: string;
-    termId: string;
-    isPublished: boolean;
-    materialIds: string[];
-  }>) =>
+  update: (id: string, dto: LessonUpdateInput) =>
     apiClient.patch<ApiResponse<Lesson>>(`/lessons/${id}`, dto),
 
   togglePublish: (id: string) =>
