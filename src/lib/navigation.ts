@@ -1,10 +1,11 @@
 import {
-  LayoutDashboard, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
+  LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers,
 } from "lucide-react";
 
 import { FEATURE } from "@/lib/features";
+import { IMPORT_ROUTE } from "@/lib/imports";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import type { SchoolLabels } from "@/types/academic";
 import type { NavGroup, NavItem } from "@/types/navigation";
@@ -61,6 +62,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
     title: NAV_GROUP.SCHOOL_OFFICE,
     items: [
       { label: "Users", path: "/users", icon: Users, permission: "MANAGE_USERS" },
+      { label: "Bulk import", path: IMPORT_ROUTE, icon: FileUp, permission: "MANAGE_USERS", feature: FEATURE.BULK_IMPORT },
       { label: "Roles", path: "/roles", icon: Shield, permission: "MANAGE_ROLES" },
       { label: "Fees", path: "/fees", icon: CreditCard, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
       { label: "Invoices", path: "/invoices", icon: Receipt, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },

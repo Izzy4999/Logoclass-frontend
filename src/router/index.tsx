@@ -7,6 +7,7 @@ import { L } from "./lazy";
 import { FEATURE } from "@/lib/features";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
+import { IMPORT_ROUTE } from "@/lib/imports";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -90,6 +91,10 @@ export const router = createBrowserRouter([
             children: [
               { path: "/users", element: L(() => import("@/pages/admin/Users")) },
               { path: "/users/:id", element: L(() => import("@/pages/admin/UserDetail")) },
+              {
+                element: <FeatureRoute feature={FEATURE.BULK_IMPORT} />,
+                children: [{ path: IMPORT_ROUTE, element: L(() => import("@/pages/admin/BulkImport")) }],
+              },
             ],
           },
 
