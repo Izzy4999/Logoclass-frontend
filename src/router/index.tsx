@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { ProtectedRoute, GuestRoute, ForcePasswordChangeRoute, SuperAdminRoute, PermissionRoute, FeatureRoute } from "./guards";
-import AppShell from "@/components/layout/AppShell";
-import AuthLayout from "@/components/layout/AuthLayout";
+import { AppShell } from "@/components/layout/AppShell";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 import RouteError from "@/components/shared/RouteError";
 import { L } from "./lazy";
 import { FEATURE } from "@/lib/features";

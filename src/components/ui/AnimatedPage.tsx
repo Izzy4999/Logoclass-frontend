@@ -1,9 +1,9 @@
 import { motion, useReducedMotion } from "framer-motion";
 
 const pageVariants = {
-  initial: { opacity: 0, y: 14 },
+  initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8 },
+  exit: { opacity: 0 },
 };
 
 const reducedVariants = {
@@ -12,7 +12,7 @@ const reducedVariants = {
   exit: { opacity: 0 },
 };
 
-const pageTransition = { duration: 0.22, ease: "easeOut" as const };
+const pageTransition = { duration: 0.24, ease: [0.16, 1, 0.3, 1] as const };
 const reducedTransition = { duration: 0.1, ease: "easeOut" as const };
 
 export default function AnimatedPage({ children }: { children: React.ReactNode }) {

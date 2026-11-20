@@ -10,21 +10,22 @@ interface EmptyStateProps {
   className?: string;
 }
 
+/** Empty reads as the pending mark: an unfilled dashed ring, waiting for its first record. */
 export default function EmptyState({
   icon: Icon = Inbox,
-  title = "No data found",
-  description = "Nothing to show here yet.",
+  title = "Nothing here yet",
+  description = "Records you add will be listed here.",
   action,
   className,
 }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center justify-center p-12 text-center", className)}>
-      <div className="rounded-full bg-muted p-4 mb-4">
-        <Icon className="h-8 w-8 text-primary/40" />
+    <div className={cn("flex flex-col items-center justify-center px-6 py-12 text-center", className)}>
+      <div className="mb-4 grid h-14 w-14 place-items-center rounded-full border-[1.5px] border-dashed border-muted-foreground/50">
+        <Icon className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
       </div>
-      <h3 className="text-lg font-semibold text-foreground mb-1">{title}</h3>
-      <p className="text-sm text-muted-foreground max-w-sm mb-4">{description}</p>
-      {action}
+      <h3 className="font-display text-lg font-semibold text-foreground">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

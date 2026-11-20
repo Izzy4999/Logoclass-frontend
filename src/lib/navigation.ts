@@ -1,0 +1,151 @@
+import {
+  LayoutDashboard, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
+  Calendar, UserCheck, Megaphone, CreditCard, Wallet, ScrollText, Settings, MessageSquare, Bell,
+  User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers,
+} from "lucide-react";
+
+import { FEATURE } from "@/lib/features";
+import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
+import type { SchoolLabels } from "@/types/academic";
+import type { NavGroup, NavItem } from "@/types/navigation";
+
+export const NAV_GROUP = {
+  OVERVIEW: "Overview",
+  ACADEMICS: "Academics",
+  TEACHING: "Teaching",
+  LEARNING: "Learning",
+  SCHOOL_OFFICE: "School office",
+  PLATFORM: "Platform",
+  ACCOUNT: "Account",
+} as const;
+
+const DASHBOARD: NavItem = { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard, alwaysShow: true };
+const TIMETABLE: NavItem = { label: "Timetable", path: "/timetable", icon: CalendarDays, alwaysShow: true };
+
+export const adminNav = (labels: SchoolLabels): NavGroup[] => [
+  {
+    title: NAV_GROUP.OVERVIEW,
+    items: [
+      DASHBOARD,
+      { label: "Announcements", path: "/announcements", icon: Megaphone, permission: "CREATE_ANNOUNCEMENT" },
+      { label: "Analytics", path: "/analytics", icon: BarChart2, alwaysShow: true },
+    ],
+  },
+  {
+    title: NAV_GROUP.ACADEMICS,
+    items: [
+      { label: "Academic setup", path: "/academic-setup", icon: GitBranch, permission: "MANAGE_CLASSES" },
+      { label: labels.class.plural, path: "/classes", icon: School, permission: "MANAGE_CLASSES" },
+      { label: labels.level.plural, path: "/grade-levels", icon: Layers, permission: "MANAGE_CLASSES" },
+      { label: labels.subject.plural, path: "/subjects", icon: FileText, permission: "MANAGE_CLASSES" },
+      { label: "Curriculum", path: "/curriculum", icon: ListTree, permission: "MANAGE_LESSONS" },
+      { label: "Academic years", path: "/academic-years", icon: Calendar, permission: "MANAGE_CLASSES" },
+      { label: "Enrolments", path: "/enrollments", icon: UserCheck, permission: "MANAGE_CLASSES" },
+      { label: "Timetable", path: "/timetable", icon: CalendarDays, permission: "MANAGE_TIMETABLE" },
+      { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
+      { label: "Results", path: RESULTS_ROUTE.ENTRY, icon: Award, anyPermission: RESULTS_STAFF_PERMISSIONS, feature: FEATURE.RESULTS },
+      { label: "Results setup", path: RESULTS_ROUTE.SETUP, icon: SlidersHorizontal, permission: "MANAGE_RESULTS", feature: FEATURE.RESULTS },
+    ],
+  },
+  {
+    title: NAV_GROUP.TEACHING,
+    items: [
+      { label: "Lessons", path: "/lessons", icon: BookOpen, permission: "MANAGE_LESSONS" },
+      { label: "Live classes", path: "/live-classes", icon: Video, permission: "MANAGE_LIVE_CLASSES", feature: FEATURE.LIVE_CLASSES },
+      { label: "Assignments", path: "/assignments", icon: ClipboardList, permission: "MANAGE_ASSIGNMENTS" },
+      { label: "Quizzes", path: "/quizzes", icon: PenTool, permission: "MANAGE_QUIZZES", feature: FEATURE.QUIZZES },
+      { label: "Exams", path: "/exams", icon: FileText, permission: "MANAGE_EXAMS" },
+    ],
+  },
+  {
+    title: NAV_GROUP.SCHOOL_OFFICE,
+    items: [
+      { label: "Users", path: "/users", icon: Users, permission: "MANAGE_USERS" },
+      { label: "Roles", path: "/roles", icon: Shield, permission: "MANAGE_ROLES" },
+      { label: "Fees", path: "/fees", icon: CreditCard, permission: "MANAGE_PAYMENTS", feature: FEATURE.PAYMENTS },
+      { label: "Payments", path: "/payments", icon: Wallet, permission: "MANAGE_PAYMENTS", feature: FEATURE.PAYMENTS },
+      { label: "Action logs", path: "/action-logs", icon: ScrollText, permission: "VIEW_ACTION_LOGS" },
+      { label: "Settings", path: "/settings", icon: Settings, permission: "MANAGE_TENANT_SETTINGS" },
+    ],
+  },
+];
+
+export const TEACHER_NAV: NavGroup[] = [
+  { title: NAV_GROUP.OVERVIEW, items: [DASHBOARD, TIMETABLE, { label: "Announcements", path: "/announcements", icon: Megaphone, permission: "CREATE_ANNOUNCEMENT" }] },
+  {
+    title: NAV_GROUP.TEACHING,
+    items: [
+      { label: "Lessons", path: "/lessons", icon: BookOpen, permission: "MANAGE_LESSONS" },
+      { label: "Curriculum", path: "/curriculum", icon: ListTree, permission: "MANAGE_LESSONS" },
+      { label: "Live classes", path: "/live-classes", icon: Video, permission: "MANAGE_LIVE_CLASSES", feature: FEATURE.LIVE_CLASSES },
+      { label: "Assignments", path: "/assignments", icon: ClipboardList, permission: "MANAGE_ASSIGNMENTS" },
+      { label: "Quizzes", path: "/quizzes", icon: PenTool, permission: "MANAGE_QUIZZES", feature: FEATURE.QUIZZES },
+      { label: "Exams", path: "/exams", icon: FileText, permission: "MANAGE_EXAMS" },
+    ],
+  },
+  {
+    title: NAV_GROUP.ACADEMICS,
+    items: [
+      { label: "Results", path: RESULTS_ROUTE.ENTRY, icon: Award, anyPermission: RESULTS_STAFF_PERMISSIONS, feature: FEATURE.RESULTS },
+      { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
+    ],
+  },
+];
+
+export const STUDENT_NAV: NavGroup[] = [
+  { title: NAV_GROUP.OVERVIEW, items: [DASHBOARD, TIMETABLE] },
+  {
+    title: NAV_GROUP.LEARNING,
+    items: [
+      { label: "Lessons", path: "/lessons", icon: BookOpen, alwaysShow: true },
+      { label: "Live classes", path: "/live-classes", icon: Video, alwaysShow: true, feature: FEATURE.LIVE_CLASSES },
+      { label: "Assignments", path: "/assignments", icon: ClipboardList, alwaysShow: true },
+      { label: "Quizzes", path: "/quizzes", icon: PenTool, alwaysShow: true, feature: FEATURE.QUIZZES },
+      { label: "Exams", path: "/exams", icon: FileText, alwaysShow: true },
+    ],
+  },
+  {
+    title: NAV_GROUP.SCHOOL_OFFICE,
+    items: [
+      { label: "Attendance", path: "/attendance", icon: UserCheck, alwaysShow: true },
+      { label: "Fees", path: "/fees", icon: CreditCard, alwaysShow: true, feature: FEATURE.PAYMENTS },
+    ],
+  },
+];
+
+export const PARENT_NAV: NavGroup[] = [
+  { title: NAV_GROUP.OVERVIEW, items: [DASHBOARD, TIMETABLE] },
+  {
+    title: NAV_GROUP.SCHOOL_OFFICE,
+    items: [
+      { label: "Attendance", path: "/attendance", icon: UserCheck, alwaysShow: true },
+      { label: "Results", path: RESULTS_ROUTE.MINE, icon: Award, alwaysShow: true, feature: FEATURE.RESULTS },
+      { label: "Fees", path: "/fees", icon: CreditCard, alwaysShow: true, feature: FEATURE.PAYMENTS },
+    ],
+  },
+];
+
+export const SUPER_ADMIN_NAV: NavGroup[] = [
+  {
+    title: NAV_GROUP.PLATFORM,
+    items: [
+      { label: "Dashboard", path: "/super/dashboard", icon: LayoutDashboard, alwaysShow: true },
+      { label: "Schools", path: "/super/tenants", icon: Building2, alwaysShow: true },
+      { label: "Users", path: "/super/users", icon: Users, alwaysShow: true },
+      { label: "Analytics", path: "/super/analytics", icon: BarChart2, alwaysShow: true },
+    ],
+  },
+];
+
+export const ACCOUNT_NAV: NavGroup = {
+  title: NAV_GROUP.ACCOUNT,
+  items: [
+    { label: "Messages", path: "/messages", icon: MessageSquare, alwaysShow: true, feature: FEATURE.MESSAGING, count: "unreadMessages" },
+    { label: "Notifications", path: "/notifications", icon: Bell, alwaysShow: true, feature: FEATURE.NOTIFICATIONS, count: "unreadNotifications" },
+    { label: "Profile", path: "/profile", icon: User, alwaysShow: true },
+  ],
+};
+
+/** Counts above this read as "99+" so the pill keeps its width. */
+export const NAV_COUNT_CAP = 99;
+export const COMMAND_SHORTCUT_KEY = "k";

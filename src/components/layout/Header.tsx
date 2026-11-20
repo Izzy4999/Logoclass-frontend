@@ -1,74 +1,81 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Bell, Search } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
-import { useUiStore } from "@/stores/uiStore";
-import { getInitials } from "@/lib/utils";
+import { Bell, Menu, Moon, Search, Sun } from "lucide-react";
 
-export default function Header() {
+import { useAuth } from "@/hooks/useAuth";
+import { useCurrentTerm } from "@/hooks/useCurrentTerm";
+import { useTheme } from "@/hooks/useTheme";
+import { NAV_COUNT_CAP } from "@/lib/navigation";
+import { THEME } from "@/lib/theme";
+import { formatDate, getInitials } from "@/lib/utils";
+import { useUiStore } from "@/stores/uiStore";
+
+const HEADER_DATE_FORMAT = "EEEE d MMMM";
+const SHELL_ICON_BUTTON =
+  "relative grid h-10 w-10 place-items-center rounded-lg text-ink-foreground hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foil/70";
+
+export const Header = () => {
   const { user } = useAuth();
-  const { unreadNotifications } = useUiStore();
+  const term = useCurrentTerm();
+  const { theme, toggleTheme } = useTheme();
+  const unreadNotifications = useUiStore((s) => s.unreadNotifications);
+  const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
+  const setCommandOpen = useUiStore((s) => s.setCommandOpen);
+  const ThemeIcon = theme === THEME.DARK ? Sun : Moon;
+  const dateLine = [formatDate(new Date(), HEADER_DATE_FORMAT), term?.name].filter(Boolean).join(" · ");
 
   return (
-    <motion.header
-      className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-200 h-14 flex items-center px-6 gap-4"
-      initial={{ opacity: 0, y: -14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-    >
-      {/* Search placeholder */}
-      <div className="flex-1 max-w-sm">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search..."
-            className="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-100 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition"
-          />
-        </div>
-      </div>
+    <header className="guilloche z-30 flex h-16 flex-shrink-0 items-center gap-2 px-3 text-ink-foreground sm:px-6 lg:px-8">
+      <button type="button" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation" className={`${SHELL_ICON_BUTTON} lg:hidden`}>
+        <Menu className="h-5 w-5" aria-hidden="true" />
+      </button>
 
-      <div className="flex items-center gap-3 ml-auto">
-        {/* Notifications */}
-        <Link
-          to="/notifications"
-          className="relative p-2 rounded-lg hover:bg-slate-100 transition-colors"
-          aria-label="Notifications"
+      <p className="hidden truncate text-sm text-ink-muted sm:block">{dateLine}</p>
+
+      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <button
+          type="button"
+          onClick={() => setCommandOpen(true)}
+          aria-label="Search pages"
+          aria-keyshortcuts="Meta+K Control+K"
+          className="flex h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm text-ink-foreground hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foil/70 md:w-72 md:border md:border-white/15 md:bg-white/[0.06] md:px-3.5"
         >
-          <Bell className="h-5 w-5 text-muted-foreground" />
+          <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+          <span className="hidden md:inline">Search pages…</span>
+          <kbd className="ml-auto hidden rounded border border-white/20 px-1.5 text-[11px] font-medium text-ink-muted md:inline">⌘K</kbd>
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === THEME.DARK ? "Switch to light theme" : "Switch to dark theme"}
+          className={SHELL_ICON_BUTTON}
+        >
+          <ThemeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+        </button>
+
+        <Link to="/notifications" aria-label={`Notifications, ${unreadNotifications} unread`} className={SHELL_ICON_BUTTON}>
+          <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
           {unreadNotifications > 0 && (
-            <motion.span
-              key={unreadNotifications}
-              initial={{ scale: 0.4, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              className="absolute top-1 right-1 h-4 w-4 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center"
-            >
-              {unreadNotifications > 9 ? "9+" : unreadNotifications}
-            </motion.span>
+            <span className="absolute right-1 top-1 min-w-[18px] rounded-full bg-destructive px-1 text-center text-[10px] font-semibold leading-[18px] tabular-nums text-destructive-foreground">
+              {unreadNotifications > NAV_COUNT_CAP ? `${NAV_COUNT_CAP}+` : unreadNotifications}
+            </span>
           )}
         </Link>
 
-        {/* Avatar */}
-        <Link to="/profile" className="flex items-center gap-2 hover:opacity-80 transition">
+        <Link
+          to="/profile"
+          aria-label="Your profile"
+          className="ml-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foil/70"
+        >
           {user?.avatar ? (
-            <img
-              src={user.avatar}
-              alt={user.firstName}
-              className="h-8 w-8 rounded-full object-cover border border-slate-200"
-            />
+            <img src={user.avatar} alt="" width={34} height={34} className="h-[34px] w-[34px] rounded-full object-cover shadow-[0_0_0_1px_hsl(var(--foil))]" />
           ) : (
-            <div className="h-8 w-8 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+            <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-paper text-xs font-semibold text-paper-ink shadow-[0_0_0_1px_hsl(var(--foil))]">
               {user ? getInitials(user.firstName, user.lastName) : "?"}
-            </div>
-          )}
-          {user && (
-            <span className="text-sm font-medium hidden sm:block">
-              {user.firstName}
             </span>
           )}
         </Link>
       </div>
-    </motion.header>
+    </header>
   );
-}
+};
