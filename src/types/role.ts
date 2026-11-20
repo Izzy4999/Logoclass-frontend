@@ -13,7 +13,13 @@ export type Permission =
   | "MARK_ATTENDANCE"
   | "VIEW_ACTION_LOGS"
   | "MANAGE_TENANT_SETTINGS"
-  | "MANAGE_TIMETABLE";
+  | "MANAGE_TIMETABLE"
+  | "ENTER_RESULTS"
+  | "VIEW_RESULTS"
+  | "MANAGE_RESULTS"
+  | "APPROVE_RESULTS"
+  | "PUBLISH_RESULTS"
+  | "CORRECT_RESULTS";
 
 export interface Role {
   id: string;

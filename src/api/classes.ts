@@ -116,7 +116,7 @@ export const courseEnrollmentsApi = {
   getById: (id: string) =>
     apiClient.get<ApiResponse<CourseEnrollment>>(`/course-enrollments/${id}`),
 
-  update: (id: string, dto: { score?: number; grade?: string; status?: string; isCarryover?: boolean }) =>
+  update: (id: string, dto: { status?: string; isCarryover?: boolean }) =>
     apiClient.patch<ApiResponse<CourseEnrollment>>(`/course-enrollments/${id}`, dto),
 
   delete: (id: string) =>
