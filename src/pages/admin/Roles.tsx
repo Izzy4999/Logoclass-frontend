@@ -16,6 +16,8 @@ const ALL_PERMISSIONS = [
   "MANAGE_LIVE_CLASSES", "MANAGE_ASSIGNMENTS", "MANAGE_QUIZZES",
   "MANAGE_EXAMS", "MARK_ATTENDANCE", "MANAGE_PAYMENTS", "CREATE_ANNOUNCEMENT",
   "VIEW_ACTION_LOGS", "MANAGE_TENANT_SETTINGS", "MANAGE_ENROLLMENTS",
+  "ENTER_RESULTS", "VIEW_RESULTS", "MANAGE_RESULTS", "APPROVE_RESULTS",
+  "PUBLISH_RESULTS", "CORRECT_RESULTS",
 ];
 
 const PERM_COLORS: Record<string, string> = {
@@ -33,6 +35,12 @@ const PERM_COLORS: Record<string, string> = {
   VIEW_ACTION_LOGS: "bg-slate-100 text-slate-700",
   MANAGE_TENANT_SETTINGS: "bg-violet-50 text-violet-700",
   MANAGE_ENROLLMENTS: "bg-lime-50 text-lime-700",
+  ENTER_RESULTS: "bg-sky-50 text-sky-700",
+  VIEW_RESULTS: "bg-sky-50 text-sky-700",
+  MANAGE_RESULTS: "bg-amber-50 text-amber-800",
+  APPROVE_RESULTS: "bg-amber-50 text-amber-800",
+  PUBLISH_RESULTS: "bg-emerald-50 text-emerald-700",
+  CORRECT_RESULTS: "bg-rose-50 text-rose-700",
 };
 
 const roleSchema = z.object({

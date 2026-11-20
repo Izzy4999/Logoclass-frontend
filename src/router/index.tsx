@@ -5,6 +5,7 @@ import AuthLayout from "@/components/layout/AuthLayout";
 import RouteError from "@/components/shared/RouteError";
 import { L } from "./lazy";
 import { FEATURE } from "@/lib/features";
+import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -109,6 +110,22 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permissions={["MANAGE_LESSONS"]} />,
             children: [
               { path: "/curriculum", element: L(() => import("@/pages/admin/Curriculum")) },
+            ],
+          },
+
+          // Results
+          {
+            element: <FeatureRoute feature={FEATURE.RESULTS} />,
+            children: [
+              { path: RESULTS_ROUTE.MINE, element: L(() => import("@/pages/student/MyResults")) },
+              {
+                element: <PermissionRoute permissions={RESULTS_STAFF_PERMISSIONS} />,
+                children: [{ path: RESULTS_ROUTE.ENTRY, element: L(() => import("@/pages/shared/ResultsPage")) }],
+              },
+              {
+                element: <PermissionRoute permissions={["MANAGE_RESULTS"]} />,
+                children: [{ path: RESULTS_ROUTE.SETUP, element: L(() => import("@/pages/admin/ResultsSetup")) }],
+              },
             ],
           },
 
