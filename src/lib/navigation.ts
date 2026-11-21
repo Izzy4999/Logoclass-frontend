@@ -1,9 +1,10 @@
 import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
-  User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers,
+  User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
 } from "lucide-react";
 
+import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
@@ -69,6 +70,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
       { label: "Payments", path: "/payments", icon: Wallet, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
       { label: "Action logs", path: "/action-logs", icon: ScrollText, permission: "VIEW_ACTION_LOGS" },
       { label: "Settings", path: "/settings", icon: Settings, permission: "MANAGE_TENANT_SETTINGS" },
+      { label: "Billing", path: BILLING_ROUTE, icon: Landmark, permission: "MANAGE_TENANT_SETTINGS" },
     ],
   },
 ];
@@ -141,6 +143,7 @@ export const SUPER_ADMIN_NAV: NavGroup[] = [
       { label: "Schools", path: "/super/tenants", icon: Building2, alwaysShow: true },
       { label: "Users", path: "/super/users", icon: Users, alwaysShow: true },
       { label: "Analytics", path: "/super/analytics", icon: BarChart2, alwaysShow: true },
+      { label: "Plans", path: PLANS_ROUTE, icon: CreditCard, alwaysShow: true },
     ],
   },
 ];

@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/utils";
 import type { TenantFeature } from "@/types/tenant";
 import { TenantFeaturePanel } from "@/components/super/TenantFeaturePanel";
 import { PaymentCollectionPanel } from "@/components/super/PaymentCollectionPanel";
+import { TenantBillingPanel } from "@/components/super/TenantBillingPanel";
 import { SchoolAddressCard } from "@/components/school-identity/SchoolAddressCard";
 
 type TenantStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "DISABLED";
@@ -172,6 +173,7 @@ export default function TenantDetail() {
 
           <TenantFeaturePanel tenantId={tenant.id} features={features} />
           <PaymentCollectionPanel tenantId={tenant.id} />
+          <TenantBillingPanel tenantId={tenant.id} />
         </motion.div>
       )}
 

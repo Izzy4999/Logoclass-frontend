@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/stores/authStore";
 import { API_BASE_URL as BASE_URL } from "@/lib/api-url";
+import { isBillingLockError, notifyBillingLock } from "@/lib/billing";
 import { isFeatureDisabledError, notifyFeatureDisabled } from "@/lib/features";
 import type { ApiResponse } from "@/types/api";
 import type { User } from "@/types/user";
@@ -86,6 +87,8 @@ apiClient.interceptors.response.use(
         isRefreshing = false;
       }
     }
+
+    if (isBillingLockError(error)) notifyBillingLock(error);
 
     if (isFeatureDisabledError(error)) {
       notifyFeatureDisabled();

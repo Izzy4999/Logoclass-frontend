@@ -8,7 +8,7 @@ const MAX_REASON = 500;
 const MAX_KEY = 200;
 
 /** A naira amount typed by staff, kept exact: at most two decimals, above zero. */
-const majorAmount = z
+export const majorAmount = z
   .string()
   .trim()
   .min(1, "Enter an amount")

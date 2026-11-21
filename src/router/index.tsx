@@ -5,6 +5,7 @@ import { AuthLayout } from "@/components/layout/AuthLayout";
 import RouteError from "@/components/shared/RouteError";
 import { L } from "./lazy";
 import { FEATURE } from "@/lib/features";
+import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
 import { IMPORT_ROUTE } from "@/lib/imports";
@@ -82,6 +83,7 @@ export const router = createBrowserRouter([
               { path: "/super/tenants/:id", element: L(() => import("@/pages/super/TenantDetail")) },
               { path: "/super/users", element: L(() => import("@/pages/super/Users")) },
               { path: "/super/analytics", element: L(() => import("@/pages/super/Analytics")) },
+              { path: PLANS_ROUTE, element: L(() => import("@/pages/super/Plans")) },
             ],
           },
 
@@ -229,6 +231,7 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permissions={["MANAGE_TENANT_SETTINGS"]} />,
             children: [
               { path: "/settings", element: L(() => import("@/pages/admin/Settings")) },
+              { path: BILLING_ROUTE, element: L(() => import("@/pages/admin/Billing")) },
             ],
           },
         ],
