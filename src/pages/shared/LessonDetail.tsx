@@ -4,6 +4,10 @@ import { Calendar, Clock, Video, PlayCircle, Users } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import EmptyState from "@/components/shared/EmptyState";
+import { LessonAiSourcesPanel } from "@/components/ai/LessonAiSourcesPanel";
+import { LessonPassageSearch } from "@/components/ai/LessonPassageSearch";
+import { useAuth } from "@/hooks/useAuth";
+import { FEATURE, userHasFeature } from "@/lib/features";
 import { lessonsApi } from "@/api/lessons";
 import { liveClassesApi } from "@/api/live-classes";
 import { formatDate } from "@/lib/utils";
@@ -28,6 +32,8 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function LessonDetail() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const showAi = userHasFeature(user, FEATURE.AI_STUDY_PACK);
 
   const { data, isLoading } = useQuery({
     queryKey: ["lessons", id],
@@ -123,6 +129,13 @@ export default function LessonDetail() {
           </div>
         )}
       </div>
+
+      {showAi && (
+        <>
+          <LessonPassageSearch lessonId={lesson.id} />
+          <LessonAiSourcesPanel lessonId={lesson.id} />
+        </>
+      )}
 
       {/* ── Live Sessions ────────────────────────────────────────────────── */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-6">

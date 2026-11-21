@@ -1,5 +1,6 @@
-import { Loader2, Video } from "lucide-react";
+import { Video } from "lucide-react";
 
+import { Switch } from "@/components/ui/Switch";
 import { useRecordingConsent } from "@/hooks/useRecordingConsent";
 import { formatDateTime } from "@/lib/utils";
 
@@ -24,25 +25,12 @@ export function RecordingConsentPanel({ consentAt }: { consentAt: string | null 
             <p className="mt-2 text-xs text-muted-foreground">Confirmed {formatDateTime(consentAt)}</p>
           )}
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isOn}
-          aria-labelledby="recording-consent-heading"
-          disabled={consent.isPending}
-          onClick={() => consent.mutate(!isOn)}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 ${
-            isOn ? "bg-primary" : "bg-slate-300"
-          }`}
-        >
-          {consent.isPending ? (
-            <Loader2 className="mx-auto h-3.5 w-3.5 animate-spin text-white" aria-hidden />
-          ) : (
-            <span
-              className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${isOn ? "translate-x-5" : "translate-x-0.5"}`}
-            />
-          )}
-        </button>
+        <Switch
+          checked={isOn}
+          pending={consent.isPending}
+          labelledBy="recording-consent-heading"
+          onChange={(next) => consent.mutate(next)}
+        />
       </div>
     </section>
   );
