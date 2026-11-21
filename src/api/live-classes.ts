@@ -1,6 +1,7 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
 import type { LiveClass } from "@/types/notification";
+import type { ClassRecording } from "@/types/recording";
 
 export const liveClassesApi = {
   list: (params?: PaginationParams & { classId?: string; lessonId?: string; status?: string }) =>
@@ -32,6 +33,9 @@ export const liveClassesApi = {
 
   sendMessage: (id: string, message: string) =>
     apiClient.post<ApiResponse<unknown>>(`/live-classes/${id}/messages`, { message }),
+
+  getRecording: (id: string) =>
+    apiClient.get<ApiResponse<ClassRecording>>(`/live-classes/${id}/recording`),
 
   getMessages: (id: string, params?: PaginationParams) =>
     apiClient.get<PaginatedResponse<unknown>>(`/live-classes/${id}/messages`, { params }),

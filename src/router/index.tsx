@@ -163,6 +163,12 @@ export const router = createBrowserRouter([
               { path: "/live-classes/:id/room", element: L(() => import("@/pages/shared/LiveClassRoom")) },
             ],
           },
+          {
+            element: <FeatureRoute feature={FEATURE.CLASS_RECORDING} />,
+            children: [
+              { path: "/live-classes/:id/recording", element: L(() => import("@/pages/shared/LiveClassRecordingPage")) },
+            ],
+          },
 
           // Assignments
           { path: "/assignments", element: L(() => import("@/pages/shared/AssignmentsPage")) },

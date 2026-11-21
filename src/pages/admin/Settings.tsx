@@ -6,6 +6,7 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { tenantsApi } from "@/api/tenants";
 import { CollectionStatusNotice } from "@/components/fees/CollectionStatusNotice";
 import { SchoolBrandingPanel } from "@/components/school-identity/SchoolBrandingPanel";
+import { RecordingConsentPanel } from "@/components/live-classes/RecordingConsentPanel";
 
 type Tab = "school" | "signin" | "payment";
 
@@ -158,6 +159,7 @@ export default function Settings() {
           />
         </div>
       )}
+      {tab === "school" && tenant && <RecordingConsentPanel consentAt={tenant.recordingConsentAt ?? null} />}
 
       {tab === "signin" && <SchoolBrandingPanel />}
 

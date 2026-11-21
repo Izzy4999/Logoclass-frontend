@@ -28,6 +28,8 @@ export interface Tenant {
   institutionType?: InstitutionType;
   labels?: SchoolLabels;
   features?: TenantFeature[];
+  /** When the school confirmed it holds consent to record classes; null means classes are not recorded. */
+  recordingConsentAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -42,4 +44,5 @@ export interface UpdateTenantDto {
   labels?: SchoolLabels;
   brandPrimaryColor?: string | null;
   brandSecondaryColor?: string | null;
+  recordingConsent?: boolean;
 }
