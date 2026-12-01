@@ -4,6 +4,7 @@ import { Calendar, Clock, Video, PlayCircle, Users } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import EmptyState from "@/components/shared/EmptyState";
+import { AskPanel } from "@/components/ai/ask/AskPanel";
 import { LessonAiSourcesPanel } from "@/components/ai/LessonAiSourcesPanel";
 import { LessonPassageSearch } from "@/components/ai/LessonPassageSearch";
 import { StudyPackPanel } from "@/components/ai/study-pack/StudyPackPanel";
@@ -35,6 +36,7 @@ export default function LessonDetail() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const showAi = userHasFeature(user, FEATURE.AI_STUDY_PACK);
+  const showAsk = userHasFeature(user, FEATURE.AI_STUDY_PARTNER);
 
   const { data, isLoading } = useQuery({
     queryKey: ["lessons", id],
@@ -130,6 +132,8 @@ export default function LessonDetail() {
           </div>
         )}
       </div>
+
+      {showAsk && <AskPanel lessonId={lesson.id} subject={lesson.subject ?? null} />}
 
       {showAi && (
         <>
