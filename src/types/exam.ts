@@ -1,3 +1,4 @@
+import type { AiHelpLevel } from "@/types/study-partner";
 export type ExamStatus = "DRAFT" | "SCHEDULED" | "WAITING" | "LIVE" | "GRADING" | "PUBLISHED" | "CANCELLED";
 
 export interface ExamQuestion {
@@ -19,6 +20,8 @@ export interface ExamParticipant {
 }
 
 export interface Exam {
+  /** Study partner help for questions matching this work; null = the school default. */
+  aiHelpLevel?: AiHelpLevel | null;
   id: string;
   classId: string | null;
   termId: string | null;

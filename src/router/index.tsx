@@ -6,6 +6,7 @@ import RouteError from "@/components/shared/RouteError";
 import { L } from "./lazy";
 import { FEATURE } from "@/lib/features";
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
+import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
 import { IMPORT_ROUTE } from "@/lib/imports";
@@ -194,6 +195,19 @@ export const router = createBrowserRouter([
           { path: "/exams/:id/room", element: L(() => import("@/pages/student/ExamRoom")) },
           { path: "/exams/:id/attempts", element: L(() => import("@/pages/shared/ExamAttemptsPage")) },
           { path: "/exams/:id/attempts/:attemptId", element: L(() => import("@/pages/shared/AttemptIntegrityPage")) },
+
+          // AI study partner: what students asked
+          {
+            element: <FeatureRoute feature={FEATURE.AI_STUDY_PARTNER} />,
+            children: [
+              {
+                element: <PermissionRoute permissions={["MANAGE_ASSIGNMENTS"]} />,
+                children: [
+                  { path: STUDY_PARTNER_QUESTIONS_ROUTE, element: L(() => import("@/pages/shared/StudyPartnerQuestionsPage")) },
+                ],
+              },
+            ],
+          },
 
           // Attendance
           { path: "/attendance", element: L(() => import("@/pages/shared/AttendancePage")) },

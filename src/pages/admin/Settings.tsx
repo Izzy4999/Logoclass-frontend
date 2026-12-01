@@ -7,6 +7,9 @@ import { tenantsApi } from "@/api/tenants";
 import { CollectionStatusNotice } from "@/components/fees/CollectionStatusNotice";
 import { SchoolBrandingPanel } from "@/components/school-identity/SchoolBrandingPanel";
 import { RecordingConsentPanel } from "@/components/live-classes/RecordingConsentPanel";
+import { StudyPartnerSettingsPanel } from "@/components/ai/study-partner/StudyPartnerSettingsPanel";
+import { useAuth } from "@/hooks/useAuth";
+import { FEATURE, userHasFeature } from "@/lib/features";
 
 type Tab = "school" | "signin" | "payment";
 
@@ -54,6 +57,8 @@ function SaveBar({ loading, onSave, onReset }: { loading: boolean; onSave: () =>
 export default function Settings() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>("school");
+  const { user } = useAuth();
+  const showStudyPartner = userHasFeature(user, FEATURE.AI_STUDY_PARTNER);
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
 
   // School form state
@@ -160,6 +165,7 @@ export default function Settings() {
         </div>
       )}
       {tab === "school" && tenant && <RecordingConsentPanel consentAt={tenant.recordingConsentAt ?? null} />}
+      {tab === "school" && showStudyPartner && <StudyPartnerSettingsPanel />}
 
       {tab === "signin" && <SchoolBrandingPanel />}
 

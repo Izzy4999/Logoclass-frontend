@@ -2,12 +2,14 @@ import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
+  MessageCircleQuestion,
 } from "lucide-react";
 
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
+import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import type { SchoolLabels } from "@/types/academic";
 import type { NavGroup, NavItem } from "@/types/navigation";
 
@@ -57,6 +59,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
       { label: "Assignments", path: "/assignments", icon: ClipboardList, permission: "MANAGE_ASSIGNMENTS" },
       { label: "Quizzes", path: "/quizzes", icon: PenTool, permission: "MANAGE_QUIZZES", feature: FEATURE.QUIZZES },
       { label: "Exams", path: "/exams", icon: FileText, permission: "MANAGE_EXAMS" },
+      { label: "Study partner questions", path: STUDY_PARTNER_QUESTIONS_ROUTE, icon: MessageCircleQuestion, permission: "MANAGE_ASSIGNMENTS", feature: FEATURE.AI_STUDY_PARTNER },
     ],
   },
   {
@@ -86,6 +89,7 @@ export const TEACHER_NAV: NavGroup[] = [
       { label: "Assignments", path: "/assignments", icon: ClipboardList, permission: "MANAGE_ASSIGNMENTS" },
       { label: "Quizzes", path: "/quizzes", icon: PenTool, permission: "MANAGE_QUIZZES", feature: FEATURE.QUIZZES },
       { label: "Exams", path: "/exams", icon: FileText, permission: "MANAGE_EXAMS" },
+      { label: "Study partner questions", path: STUDY_PARTNER_QUESTIONS_ROUTE, icon: MessageCircleQuestion, permission: "MANAGE_ASSIGNMENTS", feature: FEATURE.AI_STUDY_PARTNER },
     ],
   },
   {

@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MessageCircleQuestion } from "lucide-react";
+import { Lightbulb, MessageCircleQuestion } from "lucide-react";
 
 import { AskCitationLink } from "@/components/ai/ask/AskCitationLink";
 import { Button } from "@/components/ui/Button";
@@ -69,8 +69,14 @@ export function AskPanel({ lessonId, subject }: AskPanelProps) {
       {ask.isPending && <Skeleton className="mt-4 h-24 w-full" />}
       {answer && !ask.isPending && (
         <div className="mt-4 space-y-3" aria-live="polite">
+          {answer.notice && answer.mode !== "refused" && (
+            <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <Lightbulb className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
+              {answer.notice}
+            </p>
+          )}
           <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{answer.answer}</p>
-          {answer.citations.length > 0 ? (
+          {answer.mode === "refused" ? null : answer.citations.length > 0 ? (
             <ul className="space-y-1 text-xs">
               {answer.citations.map((citation) => (
                 <li key={citation.n}>

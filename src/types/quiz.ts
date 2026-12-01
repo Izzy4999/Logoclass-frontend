@@ -1,3 +1,4 @@
+import type { AiHelpLevel } from "@/types/study-partner";
 export type QuestionType = "MCQ" | "TRUE_FALSE" | "SHORT_ANSWER";
 
 export interface QuizQuestion {
@@ -12,6 +13,8 @@ export interface QuizQuestion {
 }
 
 export interface Quiz {
+  /** Study partner help for questions matching this work; null = the school default. */
+  aiHelpLevel?: AiHelpLevel | null;
   id: string;
   lessonId: string;
   title: string;

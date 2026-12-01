@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import PageHeader from "@/components/shared/PageHeader";
+import { AiHelpLevelPanel } from "@/components/ai/study-partner/AiHelpLevelPanel";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import EmptyState from "@/components/shared/EmptyState";
 import { assignmentsApi } from "@/api/assignments";
@@ -53,6 +54,8 @@ export default function AssignmentDetail() {
         <p className="text-sm text-muted-foreground">{assignment.description ?? "No description."}</p>
         <p className="text-sm mt-2">Total Marks: <span className="font-medium">{assignment.totalMarks ?? "—"}</span></p>
       </div>
+
+      <AiHelpLevelPanel kind="ASSIGNMENT" id={assignment.id} current={assignment.aiHelpLevel ?? null} />
 
       <div className="rounded-lg border p-6">
         <h2 className="text-lg font-semibold mb-4">Submissions ({submissions.length})</h2>
