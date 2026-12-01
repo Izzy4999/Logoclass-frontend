@@ -6,6 +6,7 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import EmptyState from "@/components/shared/EmptyState";
 import { LessonAiSourcesPanel } from "@/components/ai/LessonAiSourcesPanel";
 import { LessonPassageSearch } from "@/components/ai/LessonPassageSearch";
+import { StudyPackPanel } from "@/components/ai/study-pack/StudyPackPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { FEATURE, userHasFeature } from "@/lib/features";
 import { lessonsApi } from "@/api/lessons";
@@ -132,6 +133,7 @@ export default function LessonDetail() {
 
       {showAi && (
         <>
+          <StudyPackPanel lessonId={lesson.id} lessonTitle={lesson.title} />
           <LessonPassageSearch lessonId={lesson.id} />
           <LessonAiSourcesPanel lessonId={lesson.id} />
         </>
