@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import { usePlatformRole } from "@/hooks/usePlatformRole";
 import { useSchoolLabels } from "@/hooks/useSchoolLabels";
 import { userHasFeature } from "@/lib/features";
 import {
@@ -11,6 +12,7 @@ import type { NavGroup, ResolvedNavGroup } from "@/types/navigation";
 export const useNavGroups = (): ResolvedNavGroup[] => {
   const { user, isSuperAdmin, isStudent, isParent, isTeacher, can, canAny } = useAuth();
   const { labels } = useSchoolLabels();
+  const platform = usePlatformRole();
   const unreadMessages = useUiStore((s) => s.unreadMessages);
   const unreadNotifications = useUiStore((s) => s.unreadNotifications);
   const counts = { unreadMessages, unreadNotifications };
@@ -34,7 +36,7 @@ export const useNavGroups = (): ResolvedNavGroup[] => {
       items: group.items
         .filter(
           (item) =>
-            (item.alwaysShow || (item.permission && can(item.permission)) || (item.anyPermission && canAny(item.anyPermission))) &&
+            (item.alwaysShow || (item.platformAction && platform.can(item.platformAction)) || (item.permission && can(item.permission)) || (item.anyPermission && canAny(item.anyPermission))) &&
             (!item.feature || userHasFeature(user, item.feature)),
         )
         .map((item) => ({ ...item, countValue: item.count ? counts[item.count] : 0 })),

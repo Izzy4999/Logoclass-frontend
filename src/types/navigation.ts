@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
+import type { PlatformAction } from "@/types/platform";
 import type { Permission } from "@/types/role";
 import type { FeatureKey } from "@/types/tenant";
 
@@ -17,6 +18,8 @@ export interface NavItem {
   /** Hidden when this feature is switched off for the school. */
   feature?: FeatureKey;
   count?: NavCountSource;
+  /** Platform staff only: shown when the signed-in platform role allows this. */
+  platformAction?: PlatformAction;
 }
 
 export interface NavGroup {

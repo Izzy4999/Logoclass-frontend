@@ -1,232 +1,108 @@
-import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import {
-  CheckCircle2, Ban, ShieldOff, RotateCcw, ChevronLeft,
-  Building2, Globe, MapPin, Clock, Users, Loader2
-} from "lucide-react";
-import PageHeader from "@/components/shared/PageHeader";
-import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { ChevronLeft } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+
 import { tenantsApi } from "@/api/tenants";
-import { usersApi } from "@/api/users";
-import { formatDate } from "@/lib/utils";
-import type { TenantFeature } from "@/types/tenant";
-import { TenantFeaturePanel } from "@/components/super/TenantFeaturePanel";
+import PageHeader from "@/components/shared/PageHeader";
 import { PaymentCollectionPanel } from "@/components/super/PaymentCollectionPanel";
+import { QueryErrorPanel } from "@/components/super/QueryErrorPanel";
 import { TenantBillingPanel } from "@/components/super/TenantBillingPanel";
-import { SchoolAddressCard } from "@/components/school-identity/SchoolAddressCard";
+import { TenantFeaturePanel } from "@/components/super/TenantFeaturePanel";
+import { RoleGatedSection } from "@/components/super/school/RoleGatedSection";
+import { SchoolActivityTab } from "@/components/super/school/SchoolActivityTab";
+import { SchoolOverviewTab } from "@/components/super/school/SchoolOverviewTab";
+import { SchoolStatusActions } from "@/components/super/school/SchoolStatusActions";
+import { SchoolTabs } from "@/components/super/school/SchoolTabs";
+import { SchoolUsersTab } from "@/components/super/school/SchoolUsersTab";
+import { Badge } from "@/components/ui/Badge";
+import { Panel } from "@/components/ui/Panel";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PLATFORM_ROUTE } from "@/lib/platform";
+import { type SchoolTab, isSchoolTab } from "@/lib/school-tabs";
+import type { Tenant, TenantStatus } from "@/types/tenant";
 
-type TenantStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "DISABLED";
-
-const STATUS_COLORS: Record<TenantStatus, string> = {
-  PENDING:   "bg-yellow-100 text-yellow-700 border-yellow-200",
-  ACTIVE:    "bg-green-100 text-green-700 border-green-200",
-  SUSPENDED: "bg-orange-100 text-orange-700 border-orange-200",
-  DISABLED:  "bg-red-100 text-red-700 border-red-200",
+const STATUS_TONE: Record<TenantStatus, "warning" | "success" | "danger"> = {
+  PENDING: "warning",
+  ACTIVE: "success",
+  SUSPENDED: "danger",
+  DISABLED: "danger",
 };
 
-const STATUS_ACTIONS: Record<TenantStatus, { label: string; icon: React.ElementType; next: TenantStatus; variant: string }[]> = {
-  PENDING: [
-    { label: "Approve School", icon: CheckCircle2, next: "ACTIVE",    variant: "bg-green-600 hover:bg-green-700 text-white" },
-  ],
-  ACTIVE: [
-    { label: "Suspend",        icon: Ban,          next: "SUSPENDED", variant: "bg-orange-500 hover:bg-orange-600 text-white" },
-    { label: "Disable",        icon: ShieldOff,    next: "DISABLED",  variant: "bg-red-600 hover:bg-red-700 text-white" },
-  ],
-  SUSPENDED: [
-    { label: "Reactivate",     icon: RotateCcw,    next: "ACTIVE",    variant: "bg-green-600 hover:bg-green-700 text-white" },
-    { label: "Disable",        icon: ShieldOff,    next: "DISABLED",  variant: "bg-red-600 hover:bg-red-700 text-white" },
-  ],
-  DISABLED: [
-    { label: "Reactivate",     icon: RotateCcw,    next: "ACTIVE",    variant: "bg-green-600 hover:bg-green-700 text-white" },
-  ],
+const TabBody = ({ tab, tenant }: { tab: SchoolTab; tenant: Tenant }) => {
+  switch (tab) {
+    case "features":
+      return <RoleGatedSection action="MANAGE_SCHOOLS"><TenantFeaturePanel tenantId={tenant.id} features={tenant.features ?? []} /></RoleGatedSection>;
+    case "subscription":
+      return (
+        <RoleGatedSection action="MANAGE_BILLING">
+          <div className="grid gap-5 xl:grid-cols-2">
+            <TenantBillingPanel tenantId={tenant.id} />
+            <PaymentCollectionPanel tenantId={tenant.id} />
+          </div>
+        </RoleGatedSection>
+      );
+    case "users":
+      return <SchoolUsersTab tenantId={tenant.id} />;
+    case "activity":
+      return <SchoolActivityTab tenantId={tenant.id} />;
+    default:
+      return <SchoolOverviewTab tenant={tenant} />;
+  }
 };
 
-export default function TenantDetail() {
+const TenantDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const qc = useQueryClient();
-  const [activeTab, setActiveTab] = useState<"info" | "users">("info");
-
-  const { data: tenantData, isLoading } = useQuery({
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("tab");
+  const tab: SchoolTab = isSchoolTab(requested) ? requested : "overview";
+  const school = useQuery({
     queryKey: ["tenants", id],
     queryFn: () => tenantsApi.getById(id!),
+    select: (res) => res.data.data,
     enabled: !!id,
   });
 
-  const { data: usersData, isLoading: usersLoading } = useQuery({
-    queryKey: ["super-users", id],
-    queryFn: () => usersApi.list({ tenantId: id, limit: 50 }),
-    enabled: !!id && activeTab === "users",
-  });
+  const back = (
+    <Link to={PLATFORM_ROUTE.SCHOOLS} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <ChevronLeft className="h-4 w-4" aria-hidden="true" /> All schools
+    </Link>
+  );
 
-  const statusMutation = useMutation({
-    mutationFn: (newStatus: TenantStatus) => tenantsApi.updateStatus(id!, newStatus),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["tenants", id] });
-      qc.invalidateQueries({ queryKey: ["tenants"] });
-    },
-  });
+  if (school.isPending) {
+    return (
+      <Panel className="space-y-4 p-6" aria-busy="true">
+        <Skeleton className="h-7 w-1/3" />
+        <Skeleton className="h-32 w-full" />
+      </Panel>
+    );
+  }
+  if (school.isError) {
+    return (
+      <div>
+        <PageHeader title="School" action={back} />
+        <QueryErrorPanel title="We could not load this school." error={school.error} onRetry={() => school.refetch()} />
+      </div>
+    );
+  }
 
-  if (isLoading) return <LoadingSpinner />;
-
-  const tenant = tenantData?.data?.data;
-  if (!tenant) return <p className="p-6 text-muted-foreground">Tenant not found.</p>;
-
-  const status = tenant.status as TenantStatus;
-  const features: TenantFeature[] = tenant.features ?? [];
-  const users = usersData?.data?.data ?? [];
-  const actions = STATUS_ACTIONS[status] ?? [];
-
+  const tenant = school.data;
   return (
     <div>
-      <PageHeader
-        title={tenant.name}
-        description={`/${tenant.slug}`}
-        action={
-          <Link to="/super/tenants" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <ChevronLeft className="h-4 w-4" /> All Schools
-          </Link>
-        }
-      />
-
-      <div className="mb-6">
-        <SchoolAddressCard slug={tenant.slug} code={tenant.code} />
+      <PageHeader title={tenant.name} description={`${tenant.slug}.logosclass.com`} action={back} />
+      <div className="mb-5 flex flex-wrap items-start gap-3">
+        <Badge tone={STATUS_TONE[tenant.status]}>{tenant.status.toLowerCase()}</Badge>
+        <div className="sm:ml-auto">
+          <SchoolStatusActions tenantId={tenant.id} name={tenant.name} status={tenant.status} />
+        </div>
       </div>
-
-      {/* Status + action buttons */}
-      <div className="flex flex-wrap items-center gap-3 mb-6">
-        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border ${STATUS_COLORS[status]}`}>
-          {status}
-        </span>
-
-        {actions.map((action) => (
-          <motion.button
-            key={action.next}
-            whileTap={{ scale: 0.96 }}
-            onClick={() => statusMutation.mutate(action.next)}
-            disabled={statusMutation.isPending}
-            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${action.variant}`}
-          >
-            {statusMutation.isPending
-              ? <Loader2 className="h-4 w-4 animate-spin" />
-              : <action.icon className="h-4 w-4" />
-            }
-            {action.label}
-          </motion.button>
-        ))}
-      </div>
-
-      {/* Tabs */}
-      <div className="flex gap-1 border-b border-slate-200 mb-6">
-        {(["info", "users"] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
-              activeTab === tab
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {tab === "users" ? "Users" : "School Info"}
-          </button>
-        ))}
-      </div>
-
-      {/* School Info tab */}
-      {activeTab === "info" && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-6"
-        >
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <h3 className="font-semibold text-foreground">Details</h3>
-            <div className="space-y-3 text-sm">
-              {[
-                { icon: Globe,     label: "Website",  value: tenant.website ?? "—" },
-                { icon: MapPin,    label: "Address",  value: tenant.address ?? "—" },
-                { icon: Clock,     label: "Timezone", value: tenant.timezone },
-                { icon: Building2, label: "Language", value: tenant.language },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex items-start gap-3">
-                  <Icon className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                  <div>
-                    <span className="text-muted-foreground">{label}: </span>
-                    <span className="font-medium">{value}</span>
-                  </div>
-                </div>
-              ))}
-              {tenant.createdAt && (
-                <div className="flex items-start gap-3">
-                  <Clock className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                  <div>
-                    <span className="text-muted-foreground">Registered: </span>
-                    <span className="font-medium">{formatDate(tenant.createdAt)}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <TenantFeaturePanel tenantId={tenant.id} features={features} />
-          <PaymentCollectionPanel tenantId={tenant.id} />
-          <TenantBillingPanel tenantId={tenant.id} />
-        </motion.div>
-      )}
-
-      {/* Users tab */}
-      {activeTab === "users" && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          {usersLoading ? (
-            <LoadingSpinner />
-          ) : users.length === 0 ? (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-10 flex flex-col items-center gap-2">
-              <Users className="h-10 w-10 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">No users found for this school.</p>
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50 border-b border-slate-200">
-                  <tr>
-                    <th className="text-left px-5 py-3 font-medium text-muted-foreground">Name</th>
-                    <th className="text-left px-5 py-3 font-medium text-muted-foreground">Email</th>
-                    <th className="text-left px-5 py-3 font-medium text-muted-foreground">Role</th>
-                    <th className="text-left px-5 py-3 font-medium text-muted-foreground">Status</th>
-                    <th className="text-left px-5 py-3 font-medium text-muted-foreground">Joined</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-5 py-3 font-medium text-foreground">{u.firstName} {u.lastName}</td>
-                      <td className="px-5 py-3 text-muted-foreground">{u.email}</td>
-                      <td className="px-5 py-3">
-                        <span className="text-xs bg-brand-50 text-primary px-2 py-0.5 rounded-full font-medium">
-                          {u.role?.name ?? "—"}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3">
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${u.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-                          {u.isActive ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 text-muted-foreground">{formatDate(u.createdAt)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </motion.div>
-      )}
+      <Panel className="px-5 pb-6 sm:px-6">
+        <SchoolTabs active={tab} onChange={(next) => setParams(next === "overview" ? {} : { tab: next }, { replace: true })} />
+        <div id="school-tab-panel" role="tabpanel" aria-labelledby={`school-tab-${tab}`} className="pt-5">
+          <TabBody tab={tab} tenant={tenant} />
+        </div>
+      </Panel>
     </div>
   );
-}
+};
+
+export default TenantDetail;
