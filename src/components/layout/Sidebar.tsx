@@ -1,246 +1,96 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import * as Dialog from "@radix-ui/react-dialog";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronsLeft, ChevronsRight, X } from "lucide-react";
+
+import { BrandLockup } from "@/components/layout/BrandLockup";
+import { SidebarAccount } from "@/components/layout/SidebarAccount";
+import { SidebarNav } from "@/components/layout/SidebarNav";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/hooks/useAuth";
 import { useUiStore } from "@/stores/uiStore";
-import {
-  LayoutDashboard, Users, Shield, School, BookOpen, Video,
-  ClipboardList, PenTool, FileText, Calendar, UserCheck, Megaphone,
-  CreditCard, Wallet, ScrollText, Settings, MessageSquare, Bell,
-  User, Building2, ChevronLeft, ChevronRight, LogOut, BarChart2, CalendarDays,
-} from "lucide-react";
-import { LogoMark, LogoFull } from "@/components/Logo";
-import type { Permission } from "@/types/role";
 
-const navContainerVariants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.045, delayChildren: 0.1 } },
-};
-const navItemVariants = {
-  hidden: { opacity: 0, x: -14 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.22, ease: "easeOut" as const } },
-};
+const DRAWER_EASE = [0.16, 1, 0.3, 1] as const;
 
-interface NavItem {
-  label: string;
-  path: string;
-  icon: React.ElementType;
-  permission?: Permission;
-  superAdminOnly?: boolean;
-  alwaysShow?: boolean;
-  /** Feature flag key — item is hidden when this feature is disabled for the tenant */
-  feature?: string;
-}
-
-const ADMIN_ITEMS: NavItem[] = [
-  { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard, alwaysShow: true },
-  { label: "Users", path: "/users", icon: Users, permission: "MANAGE_USERS" },
-  { label: "Roles", path: "/roles", icon: Shield, permission: "MANAGE_ROLES" },
-  { label: "Classes", path: "/classes", icon: School, permission: "MANAGE_CLASSES" },
-  { label: "Grade Levels", path: "/grade-levels", icon: BookOpen, permission: "MANAGE_CLASSES" },
-  { label: "Subjects", path: "/subjects", icon: FileText, permission: "MANAGE_CLASSES" },
-  { label: "Academic Years", path: "/academic-years", icon: Calendar, permission: "MANAGE_CLASSES" },
-  { label: "Enrollments", path: "/enrollments", icon: UserCheck, permission: "MANAGE_CLASSES" },
-  { label: "Lessons", path: "/lessons", icon: BookOpen, permission: "MANAGE_LESSONS" },
-  { label: "Live Classes", path: "/live-classes", icon: Video, permission: "MANAGE_LIVE_CLASSES", feature: "LIVE_CLASSES" },
-  { label: "Assignments", path: "/assignments", icon: ClipboardList, permission: "MANAGE_ASSIGNMENTS" },
-  { label: "Quizzes", path: "/quizzes", icon: PenTool, permission: "MANAGE_QUIZZES", feature: "QUIZZES" },
-  { label: "Exams", path: "/exams", icon: FileText, permission: "MANAGE_EXAMS" },
-  { label: "Timetable", path: "/timetable", icon: CalendarDays, permission: "MANAGE_TIMETABLE" },
-  { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
-  { label: "Announcements", path: "/announcements", icon: Megaphone, permission: "CREATE_ANNOUNCEMENT" },
-  { label: "Fees", path: "/fees", icon: CreditCard, permission: "MANAGE_PAYMENTS", feature: "PAYMENTS" },
-  { label: "Payments", path: "/payments", icon: Wallet, permission: "MANAGE_PAYMENTS", feature: "PAYMENTS" },
-  { label: "Analytics", path: "/analytics", icon: BarChart2, alwaysShow: true },
-  { label: "Action Logs", path: "/action-logs", icon: ScrollText, permission: "VIEW_ACTION_LOGS" },
-  { label: "Settings", path: "/settings", icon: Settings, permission: "MANAGE_TENANT_SETTINGS" },
-];
-
-const TEACHER_ITEMS: NavItem[] = [
-  { label: "Dashboard",    path: "/dashboard",    icon: LayoutDashboard, alwaysShow: true },
-  { label: "Timetable",    path: "/timetable",    icon: CalendarDays,    alwaysShow: true },
-  { label: "Lessons",      path: "/lessons",      icon: BookOpen,        permission: "MANAGE_LESSONS" },
-  { label: "Live Classes", path: "/live-classes", icon: Video,           permission: "MANAGE_LIVE_CLASSES", feature: "LIVE_CLASSES" },
-  { label: "Assignments",  path: "/assignments",  icon: ClipboardList,   permission: "MANAGE_ASSIGNMENTS" },
-  { label: "Quizzes",      path: "/quizzes",      icon: PenTool,         permission: "MANAGE_QUIZZES", feature: "QUIZZES" },
-  { label: "Exams",        path: "/exams",        icon: FileText,        permission: "MANAGE_EXAMS" },
-  { label: "Attendance",   path: "/attendance",   icon: UserCheck,       permission: "MARK_ATTENDANCE" },
-  { label: "Announcements", path: "/announcements", icon: Megaphone,     permission: "CREATE_ANNOUNCEMENT" },
-];
-
-const STUDENT_ITEMS: NavItem[] = [
-  { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard, alwaysShow: true },
-  { label: "Timetable", path: "/timetable", icon: CalendarDays, alwaysShow: true },
-  { label: "Lessons", path: "/lessons", icon: BookOpen, alwaysShow: true },
-  { label: "Live Classes", path: "/live-classes", icon: Video, alwaysShow: true, feature: "LIVE_CLASSES" },
-  { label: "Assignments", path: "/assignments", icon: ClipboardList, alwaysShow: true },
-  { label: "Quizzes", path: "/quizzes", icon: PenTool, alwaysShow: true, feature: "QUIZZES" },
-  { label: "Exams", path: "/exams", icon: FileText, alwaysShow: true },
-  { label: "Attendance", path: "/attendance", icon: UserCheck, alwaysShow: true },
-  { label: "Fees", path: "/fees", icon: CreditCard, alwaysShow: true, feature: "PAYMENTS" },
-];
-
-const PARENT_ITEMS: NavItem[] = [
-  { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard, alwaysShow: true },
-  { label: "Timetable", path: "/timetable", icon: CalendarDays, alwaysShow: true },
-  { label: "Attendance", path: "/attendance", icon: UserCheck, alwaysShow: true },
-  { label: "Grades", path: "/course-enrollments", icon: BookOpen, alwaysShow: true },
-  { label: "Fees", path: "/fees", icon: CreditCard, alwaysShow: true, feature: "PAYMENTS" },
-];
-
-const SUPER_ADMIN_ITEMS: NavItem[] = [
-  { label: "Dashboard", path: "/super/dashboard", icon: LayoutDashboard, alwaysShow: true },
-  { label: "Schools",   path: "/super/tenants",   icon: Building2,       alwaysShow: true },
-  { label: "Users",     path: "/super/users",     icon: Users,           alwaysShow: true },
-  { label: "Analytics", path: "/super/analytics", icon: BarChart2,       alwaysShow: true },
-];
-
-const SHARED_ITEMS: NavItem[] = [
-  { label: "Messages", path: "/messages", icon: MessageSquare, alwaysShow: true, feature: "MESSAGING" },
-  { label: "Notifications", path: "/notifications", icon: Bell, alwaysShow: true, feature: "NOTIFICATIONS" },
-  { label: "Profile", path: "/profile", icon: User, alwaysShow: true },
-];
-
-export default function Sidebar() {
-  const { user, isSuperAdmin, isStudent, isParent, isTeacher, can, logout } = useAuth();
-  const { sidebarCollapsed, toggleSidebar } = useUiStore();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    logout();
-    navigate("/login");
-  };
-
-  /** Returns true if the feature is enabled for this tenant (or if no feature restriction). */
-  const isFeatureEnabled = (feature?: string): boolean => {
-    if (!feature) return true;
-    if (isSuperAdmin) return true; // super admin sees everything
-    const features = user?.tenant?.features;
-    if (!features) return true; // features not loaded yet — show all
-    const found = features.find((f) => f.feature === feature);
-    return found?.enabled ?? false;
-  };
-
-  const getNavItems = (): NavItem[] => {
-    if (isSuperAdmin) return SUPER_ADMIN_ITEMS;
-    if (isStudent)    return STUDENT_ITEMS;
-    if (isParent)     return PARENT_ITEMS;
-    if (isTeacher)    return TEACHER_ITEMS;
-    return ADMIN_ITEMS;
-  };
-
-  const navItems = getNavItems().filter(
-    (item) =>
-      (item.alwaysShow || (item.permission && can(item.permission))) &&
-      isFeatureEnabled(item.feature)
-  );
+const MobileNavDrawer = () => {
+  const open = useUiStore((s) => s.mobileNavOpen);
+  const setOpen = useUiStore((s) => s.setMobileNavOpen);
+  const reduceMotion = useReducedMotion();
+  const close = (): void => setOpen(false);
 
   return (
-    <aside
-      className={cn(
-        "flex flex-col bg-brand-900 text-white transition-all duration-300 ease-in-out h-screen sticky top-0",
-        sidebarCollapsed ? "w-16" : "w-64"
-      )}
-    >
-      {/* Logo */}
-      <motion.div
-        className="flex items-center px-4 py-5 border-b border-brand-800"
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-      >
-        {sidebarCollapsed
-          ? <LogoMark size={32} />
-          : <LogoFull size={32} dark />
-        }
-      </motion.div>
-
-      {/* Nav items */}
-      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-0.5">
-        <motion.div
-          variants={navContainerVariants}
-          initial="hidden"
-          animate="visible"
-          className="space-y-0.5"
-        >
-          {navItems.map((item) => (
-            <motion.div key={item.path} variants={navItemVariants}>
-              <NavLink
-                to={item.path}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-white/15 text-white"
-                      : "text-brand-200 hover:bg-white/8 hover:text-white"
-                  )
-                }
-                title={sidebarCollapsed ? item.label : undefined}
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <AnimatePresence>
+        {open && (
+          <Dialog.Portal forceMount>
+            <Dialog.Overlay asChild forceMount>
+              <motion.div
+                className="fixed inset-0 z-40 bg-ink/50 lg:hidden"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              />
+            </Dialog.Overlay>
+            <Dialog.Content asChild forceMount aria-describedby={undefined}>
+              <motion.aside
+                className="guilloche fixed inset-y-0 left-0 z-50 flex w-[min(84vw,300px)] flex-col shadow-lift lg:hidden"
+                initial={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
+                animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
+                transition={{ duration: 0.32, ease: DRAWER_EASE }}
               >
-                <item.icon className="h-4.5 w-4.5 flex-shrink-0 h-[18px] w-[18px]" />
-                {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-              </NavLink>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Divider + shared items */}
-        <div className="pt-3 mt-3 border-t border-brand-800 space-y-0.5">
-          {SHARED_ITEMS.filter((item) => isFeatureEnabled(item.feature)).map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-white/15 text-white"
-                    : "text-brand-200 hover:bg-white/8 hover:text-white"
-                )
-              }
-              title={sidebarCollapsed ? item.label : undefined}
-            >
-              <item.icon className="h-[18px] w-[18px] flex-shrink-0" />
-              {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-            </NavLink>
-          ))}
-        </div>
-      </nav>
-
-      {/* User + logout */}
-      <div className="border-t border-brand-800 p-3 space-y-2">
-        {!sidebarCollapsed && user && (
-          <div className="flex items-center gap-2.5 px-2 py-1.5">
-            <div className="h-8 w-8 rounded-full bg-brand-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
-              {user.firstName[0]}{user.lastName[0]}
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-medium truncate text-white">{user.firstName} {user.lastName}</p>
-              <p className="text-xs text-brand-300 truncate">{user.role?.name ?? "Super Admin"}</p>
-            </div>
-          </div>
+                <Dialog.Title className="sr-only">Navigation</Dialog.Title>
+                <div className="flex items-center justify-between px-5 pb-6 pt-5">
+                  <BrandLockup />
+                  <Dialog.Close
+                    aria-label="Close navigation"
+                    className="grid h-9 w-9 place-items-center rounded-lg text-ink-foreground hover:bg-white/10 hover:text-white"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </Dialog.Close>
+                </div>
+                <SidebarNav layoutScope="drawer" onNavigate={close} />
+                <SidebarAccount />
+              </motion.aside>
+            </Dialog.Content>
+          </Dialog.Portal>
         )}
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-3 w-full rounded-lg px-3 py-2.5 text-sm font-medium text-brand-200 hover:bg-white/10 hover:text-white transition-colors"
-          title={sidebarCollapsed ? "Logout" : undefined}
-        >
-          <LogOut className="h-[18px] w-[18px] flex-shrink-0" />
-          {!sidebarCollapsed && <span>Logout</span>}
-        </button>
-      </div>
-
-      {/* Collapse toggle */}
-      <button
-        onClick={toggleSidebar}
-        className="absolute -right-3 top-20 bg-brand-900 border border-brand-700 rounded-full p-1 text-white hover:bg-brand-800 transition-colors"
-      >
-        {sidebarCollapsed ? (
-          <ChevronRight className="h-3.5 w-3.5" />
-        ) : (
-          <ChevronLeft className="h-3.5 w-3.5" />
-        )}
-      </button>
-    </aside>
+      </AnimatePresence>
+    </Dialog.Root>
   );
-}
+};
+
+export const Sidebar = () => {
+  const collapsed = useUiStore((s) => s.sidebarCollapsed);
+  const toggleSidebar = useUiStore((s) => s.toggleSidebar);
+  const ToggleIcon = collapsed ? ChevronsRight : ChevronsLeft;
+
+  return (
+    <>
+      <aside
+        className={cn(
+          "guilloche relative hidden h-dvh flex-shrink-0 flex-col transition-[width] duration-300 ease-out-expo lg:flex",
+          collapsed ? "w-[76px]" : "w-64",
+        )}
+      >
+        <div className={cn("flex items-center pb-6 pt-6", collapsed ? "justify-center" : "px-6")}>
+          <BrandLockup showName={!collapsed} />
+        </div>
+        <SidebarNav collapsed={collapsed} layoutScope="rail" />
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+          className={cn(
+            "mx-3 mb-2 flex h-9 items-center gap-3 rounded-lg px-3 text-xs font-medium text-ink-muted hover:bg-white/[0.06] hover:text-white",
+            collapsed && "justify-center px-0",
+          )}
+        >
+          <ToggleIcon className="h-4 w-4" aria-hidden="true" />
+          {!collapsed && "Collapse"}
+        </button>
+        <SidebarAccount collapsed={collapsed} />
+      </aside>
+      <MobileNavDrawer />
+    </>
+  );
+};

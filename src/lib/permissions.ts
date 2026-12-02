@@ -13,9 +13,17 @@ export const ALL_PERMISSIONS: Permission[] = [
   "MANAGE_EXAMS",
   "CREATE_ANNOUNCEMENT",
   "MANAGE_PAYMENTS",
+  "REVERSE_PAYMENTS",
+  "OVERRIDE_FEE_GATE",
   "MARK_ATTENDANCE",
   "VIEW_ACTION_LOGS",
   "MANAGE_TENANT_SETTINGS",
+  "ENTER_RESULTS",
+  "VIEW_RESULTS",
+  "MANAGE_RESULTS",
+  "APPROVE_RESULTS",
+  "PUBLISH_RESULTS",
+  "CORRECT_RESULTS",
 ];
 
 export function hasPermission(user: User | null, permission: Permission): boolean {

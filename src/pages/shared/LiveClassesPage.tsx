@@ -9,12 +9,14 @@ import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { liveClassesApi } from "@/api/live-classes";
 import { formatDateTime } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { FEATURE, userHasFeature } from "@/lib/features";
 import type { LiveClass } from "@/types/notification";
 
 export default function LiveClassesPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { can, isStudent, isParent } = useAuth();
+  const { can, isStudent, isParent, user } = useAuth();
+  const showRecordings = userHasFeature(user, FEATURE.CLASS_RECORDING);
   const canManage = can("MANAGE_LIVE_CLASSES");
   const readOnly = isStudent || isParent;
 
@@ -86,6 +88,11 @@ export default function LiveClassesPage() {
                       {(cls.status === "SCHEDULED" || cls.status === "LIVE") && (
                         <Link to={`${cls.id}/room`} className="inline-flex items-center px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700 mr-1">
                           {cls.status === "LIVE" ? "Join Now" : "Join"}
+                        </Link>
+                      )}
+                      {showRecordings && cls.status === "ENDED" && (
+                        <Link to={`${cls.id}/recording`} className="inline-flex items-center px-2 py-1 text-xs border rounded hover:bg-slate-50 mr-1">
+                          Recording
                         </Link>
                       )}
                       {canManage && cls.status === "SCHEDULED" && (

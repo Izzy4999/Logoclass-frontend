@@ -2,10 +2,14 @@ import apiClient from "./client";
 import type { ApiResponse } from "@/types/api";
 import type { LoginDto, LoginResponse, RegisterDto, ForgotPasswordDto, ResetPasswordDto, ChangePasswordDto } from "@/types/auth";
 import type { User } from "@/types/user";
+import type { AdmissionLoginDto } from "@/types/school";
 
 export const authApi = {
   login: (dto: LoginDto) =>
     apiClient.post<ApiResponse<LoginResponse>>("/auth/login", dto),
+
+  loginWithAdmissionNumber: (dto: AdmissionLoginDto) =>
+    apiClient.post<ApiResponse<LoginResponse>>("/auth/login/admission-number", dto),
 
   register: (dto: RegisterDto) =>
     apiClient.post<ApiResponse<{ message: string }>>("/auth/register", dto),

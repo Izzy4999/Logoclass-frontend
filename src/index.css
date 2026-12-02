@@ -1,40 +1,102 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * "The Certificate": ink-teal shell, porcelain ground, white panels with depth,
+ * Literata display, Schibsted Grotesk body, foil gold reserved for seals and the
+ * active-nav hairline. Colour tokens are HSL triples so Tailwind can apply alpha.
+ */
 @layer base {
   :root {
-    --background: 216 100% 98%;
-    --foreground: 224 71% 25%;
+    --background: 216 27% 96%;          /* porcelain #F3F5F8 */
+    --foreground: 206 42% 13%;          /* #13222E */
 
     --card: 0 0% 100%;
-    --card-foreground: 224 71% 25%;
-
+    --card-foreground: 206 42% 13%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71% 25%;
+    --popover-foreground: 206 42% 13%;
 
-    --primary: 224 76% 40%;
+    --primary: 203 61% 22%;             /* ink-2 #16405A */
     --primary-foreground: 0 0% 100%;
+    --secondary: 210 27% 93%;
+    --secondary-foreground: 203 61% 22%;
 
-    --secondary: 217 91% 60%;
-    --secondary-foreground: 0 0% 100%;
+    --muted: 210 27% 93%;
+    --muted-foreground: 207 17% 36%;    /* #4D5E6C */
+    --accent: 210 30% 91%;
+    --accent-foreground: 206 42% 13%;
 
-    --muted: 214 32% 91%;
-    --muted-foreground: 215 25% 40%;
-
-    --accent: 214 32% 91%;
-    --accent-foreground: 224 71% 25%;
-
-    --destructive: 0 84% 60%;
+    --destructive: 3 53% 50%;           /* #C2413B */
     --destructive-foreground: 0 0% 100%;
+    --success: 165 63% 33%;             /* #1F8A70 */
+    --success-foreground: 0 0% 100%;
+    --warning: 33 78% 38%;
+    --warning-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 224 76% 40%;
+    --border: 210 25% 89%;              /* hairline #DCE3EA */
+    --input: 210 22% 84%;
+    --ring: 203 61% 32%;
 
-    --radius: 0.75rem;
+    /* Shell (sidebar + header band) stays ink in both themes. */
+    --ink: 205 61% 15%;                 /* #0F2A3D */
+    --ink-2: 203 61% 22%;               /* #16405A */
+    --ink-foreground: 206 32% 84%;      /* #C9D7E2 */
+    --ink-muted: 205 24% 64%;           /* #8FA7B9 */
+    --foil: 37 39% 54%;                 /* #B8955A */
+
+    --radius: 0.875rem;
+
+    --shadow-panel: 0 1px 0 hsl(var(--border)), 0 0 0 1px hsl(205 61% 15% / 0.05),
+      0 18px 40px -24px hsl(205 61% 15% / 0.35);
+    --shadow-lift: 0 0 0 1px hsl(205 61% 15% / 0.08), 0 32px 64px -24px hsl(205 61% 10% / 0.55);
+    --shadow-button: 0 1px 0 hsl(0 0% 100% / 0.12) inset, 0 6px 16px -8px hsl(205 61% 10% / 0.6);
+
+    --guilloche: repeating-radial-gradient(circle at 120% -20%, hsl(0 0% 100% / 0.055) 0 1px, transparent 1px 7px),
+      repeating-radial-gradient(circle at -20% 120%, hsl(37 39% 54% / 0.07) 0 1px, transparent 1px 9px);
+
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 207 40% 7%;
+    --foreground: 208 30% 92%;
+    --card: 206 32% 14%;
+    --card-foreground: 208 30% 92%;
+    --popover: 206 36% 13%;
+    --popover-foreground: 208 30% 92%;
+
+    --primary: 205 24% 86%;             /* paper-cool fill, ink text: no sky-blue accent */
+    --primary-foreground: 205 61% 12%;
+    --secondary: 206 30% 17%;
+    --secondary-foreground: 208 30% 92%;
+
+    --muted: 206 30% 16%;
+    --muted-foreground: 206 18% 68%;
+    --accent: 206 30% 19%;
+    --accent-foreground: 208 30% 92%;
+
+    --destructive: 3 70% 66%;
+    --destructive-foreground: 205 61% 10%;
+    --success: 162 50% 56%;
+    --success-foreground: 205 61% 10%;
+    --warning: 36 75% 62%;
+    --warning-foreground: 205 61% 10%;
+
+    --border: 206 28% 20%;
+    --input: 206 26% 26%;
+    --ring: 205 24% 70%;
+
+    --ink: 205 50% 13%;
+    --ink-2: 204 46% 19%;
+    --ink-foreground: 206 30% 82%;
+    --ink-muted: 205 20% 62%;
+    --foil: 38 48% 62%;
+
+    --shadow-panel: 0 0 0 1px hsl(206 28% 20%), 0 18px 40px -24px hsl(0 0% 0% / 0.7);
+    --shadow-lift: 0 0 0 1px hsl(206 28% 24%), 0 32px 64px -24px hsl(0 0% 0% / 0.8);
+    color-scheme: dark;
   }
 }
 
@@ -43,9 +105,14 @@
     @apply border-border;
     box-sizing: border-box;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground font-sans;
     margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
   #root {
@@ -53,8 +120,24 @@
     display: flex;
     flex-direction: column;
   }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: hsl(var(--foil) / 0.32);
+    color: inherit;
+  }
+  input, textarea {
+    caret-color: hsl(var(--ring));
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--input)) transparent;
+  }
 
-  /* Keyboard focus indicator — visible only for keyboard navigation */
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
@@ -63,33 +146,59 @@
   :focus:not(:focus-visible) {
     outline: none;
   }
+
+  /* shortcut: pages not yet rebuilt hard-code white/slate surfaces; map them onto the
+     dark tokens so dark mode stays legible. Delete once every page uses tokens. */
+  .dark .bg-white { background-color: hsl(var(--card)); }
+  .dark .bg-slate-50, .dark .bg-slate-100 { background-color: hsl(var(--muted)); }
+  .dark .border-slate-100, .dark .border-slate-200, .dark .divide-slate-100 > * + * { border-color: hsl(var(--border)); }
+  .dark .text-slate-700, .dark .text-slate-800, .dark .text-slate-900 { color: hsl(var(--foreground)); }
+  .dark .text-slate-400, .dark .text-slate-500, .dark .text-slate-600 { color: hsl(var(--muted-foreground)); }
+  .dark .hover\:bg-slate-50:hover, .dark .hover\:bg-slate-100:hover { background-color: hsl(var(--accent)); }
 }
 
 @layer components {
-  /* Button press effect */
   button:not(:disabled),
   [role="button"]:not(:disabled) {
-    @apply transition-transform duration-100;
+    transition-property: transform, background-color, color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out-expo);
   }
   button:not(:disabled):active,
   [role="button"]:not(:disabled):active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
 
-  /* Input focus smooth transition */
   input, textarea, select {
     @apply transition-shadow duration-200;
   }
 
-  /* Link hover transition */
-  a {
-    @apply transition-opacity duration-150;
+  /* Engraved security-print linework. Shell surfaces only, never behind data. */
+  .guilloche {
+    background-color: hsl(var(--ink));
+    background-image: var(--guilloche);
+    /* One engraved sheet across sidebar, header and band, so seams never show. */
+    background-attachment: fixed;
+  }
+
+  /* Embossed foil seal: the one ornament, reserved for approved/verified/paid/published. */
+  .foil-seal {
+    background: radial-gradient(circle at 35% 30%, #f3e7cc, #c9a86b 60%, #9c7a40);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.7), inset 0 -2px 3px rgb(0 0 0 / 0.25),
+      0 2px 4px rgb(0 0 0 / 0.18);
+    color: #5a4320;
+  }
+
+  .figure {
+    @apply font-display;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.02em;
   }
 }
 
-@layer utilities {
-  /* Smooth scrollbar for all overflow-y-auto containers */
-  .overflow-y-auto {
-    scroll-behavior: smooth;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

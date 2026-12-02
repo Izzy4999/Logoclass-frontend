@@ -1,18 +1,18 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
-import type { ClassSection, GradeLevel, Subject, AcademicYear, Term, StudentEnrollment, CourseEnrollment } from "@/types/class";
+import type { ClassSection, GradeLevel, Subject, AcademicYear, Term, StudentEnrollment, CourseEnrollment, ClassInput, GradeLevelInput, SubjectInput } from "@/types/class";
 
 export const classesApi = {
-  list: (params?: PaginationParams & { gradeLevelId?: string; teacherId?: string }) =>
+  list: (params?: PaginationParams & { gradeLevelId?: string; teacherId?: string; unitId?: string }) =>
     apiClient.get<PaginatedResponse<ClassSection>>("/classes", { params }),
 
-  create: (dto: { name: string; section?: string; gradeLevelId: string; teacherId?: string }) =>
+  create: (dto: ClassInput) =>
     apiClient.post<ApiResponse<ClassSection>>("/classes", dto),
 
   getById: (id: string) =>
     apiClient.get<ApiResponse<ClassSection>>(`/classes/${id}`),
 
-  update: (id: string, dto: { name?: string; section?: string; gradeLevelId?: string; teacherId?: string }) =>
+  update: (id: string, dto: Partial<ClassInput>) =>
     apiClient.patch<ApiResponse<ClassSection>>(`/classes/${id}`, dto),
 
   delete: (id: string) =>
@@ -23,13 +23,13 @@ export const gradeLevelsApi = {
   list: (params?: PaginationParams) =>
     apiClient.get<PaginatedResponse<GradeLevel>>("/grade-levels", { params }),
 
-  create: (dto: { name: string; description?: string }) =>
+  create: (dto: GradeLevelInput) =>
     apiClient.post<ApiResponse<GradeLevel>>("/grade-levels", dto),
 
   getById: (id: string) =>
     apiClient.get<ApiResponse<GradeLevel>>(`/grade-levels/${id}`),
 
-  update: (id: string, dto: { name?: string; order?: number; description?: string }) =>
+  update: (id: string, dto: Partial<GradeLevelInput> & { order?: number }) =>
     apiClient.patch<ApiResponse<GradeLevel>>(`/grade-levels/${id}`, dto),
 
   delete: (id: string) =>
@@ -37,16 +37,16 @@ export const gradeLevelsApi = {
 };
 
 export const subjectsApi = {
-  list: (params?: PaginationParams & { gradeLevelId?: string }) =>
+  list: (params?: PaginationParams & { gradeLevelId?: string; unitId?: string }) =>
     apiClient.get<PaginatedResponse<Subject>>("/subjects", { params }),
 
-  create: (dto: { name: string; code?: string; description?: string; gradeLevelId?: string }) =>
+  create: (dto: SubjectInput) =>
     apiClient.post<ApiResponse<Subject>>("/subjects", dto),
 
   getById: (id: string) =>
     apiClient.get<ApiResponse<Subject>>(`/subjects/${id}`),
 
-  update: (id: string, dto: { name?: string; code?: string; description?: string }) =>
+  update: (id: string, dto: Partial<SubjectInput>) =>
     apiClient.patch<ApiResponse<Subject>>(`/subjects/${id}`, dto),
 
   delete: (id: string) =>
@@ -90,16 +90,16 @@ export const academicYearsApi = {
 };
 
 export const enrollmentsApi = {
-  list: (params?: PaginationParams & { academicYearId?: string; gradeLevelId?: string; classId?: string; studentId?: string; status?: string }) =>
+  list: (params?: PaginationParams & { academicYearId?: string; gradeLevelId?: string; classId?: string; classSectionId?: string; studentId?: string; status?: string }) =>
     apiClient.get<PaginatedResponse<StudentEnrollment>>("/enrollments", { params }),
 
-  create: (dto: { studentId: string; gradeLevelId: string; classSectionId?: string; academicYearId: string }) =>
+  create: (dto: { studentId: string; gradeLevelId: string; classSectionId?: string; programmeId?: string; academicYearId: string }) =>
     apiClient.post<ApiResponse<StudentEnrollment>>("/enrollments", dto),
 
   getById: (id: string) =>
     apiClient.get<ApiResponse<StudentEnrollment>>(`/enrollments/${id}`),
 
-  update: (id: string, dto: { status?: string; classSectionId?: string; note?: string }) =>
+  update: (id: string, dto: { status?: string; classSectionId?: string; programmeId?: string; note?: string }) =>
     apiClient.patch<ApiResponse<StudentEnrollment>>(`/enrollments/${id}`, dto),
 
   delete: (id: string) =>
@@ -116,7 +116,7 @@ export const courseEnrollmentsApi = {
   getById: (id: string) =>
     apiClient.get<ApiResponse<CourseEnrollment>>(`/course-enrollments/${id}`),
 
-  update: (id: string, dto: { score?: number; grade?: string; status?: string; isCarryover?: boolean }) =>
+  update: (id: string, dto: { status?: string; isCarryover?: boolean }) =>
     apiClient.patch<ApiResponse<CourseEnrollment>>(`/course-enrollments/${id}`, dto),
 
   delete: (id: string) =>

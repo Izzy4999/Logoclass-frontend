@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-20T00:00:00Z",
+  "title": "Design System: LogosClass",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "primary", "displayName": "Certificate Ink", "canonical": "hsl(205 61% 15%)", "tonalRamp": ["#0F2A3D", "#123549", "#16405A", "#235574", "#3B6C8C", "#5F8BA8", "#8FB0C6", "#DCE7EF"] },
+      "foil": { "role": "tertiary", "displayName": "Foil Gold", "canonical": "hsl(37 39% 54%)", "tonalRamp": ["#5A4320", "#7A5D30", "#9C7A40", "#B8955A", "#C9A86B", "#D9BF8E", "#E9D7B4", "#F3E7CC"] },
+      "porcelain": { "role": "neutral", "displayName": "Porcelain", "canonical": "hsl(216 27% 96%)" },
+      "card": { "role": "neutral", "displayName": "Card White", "canonical": "hsl(0 0% 100%)" },
+      "foreground": { "role": "neutral", "displayName": "Ink Text", "canonical": "hsl(206 42% 13%)" },
+      "muted-foreground": { "role": "neutral", "displayName": "Slate Note", "canonical": "hsl(207 17% 36%)" },
+      "border": { "role": "neutral", "displayName": "Hairline", "canonical": "hsl(210 25% 89%)" },
+      "dark-primary": { "role": "primary", "displayName": "Paper Cool (dark accent)", "canonical": "hsl(205 24% 86%)" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Dashboard greeting on the ink band; auth panel headline." },
+      "headline": { "displayName": "Page title", "purpose": "Page h1." },
+      "figure": { "displayName": "Figure", "purpose": "KPI headline numbers, tabular and lining numerals." },
+      "title": { "displayName": "Panel title", "purpose": "PanelHeader and EmptyState titles." },
+      "body": { "displayName": "Body", "purpose": "Base reading text." },
+      "label": { "displayName": "Label", "purpose": "KPI labels, notes, form labels." },
+      "nav-group": { "displayName": "Nav group", "purpose": "Sidebar group headings only." }
+    },
+    "shadows": [
+      { "name": "panel", "value": "var(--shadow-panel)", "purpose": "Every card surface at rest: hairline ring plus soft long drop." },
+      { "name": "lift", "value": "var(--shadow-lift)", "purpose": "KPI hover, command palette, modals." },
+      { "name": "button", "value": "var(--shadow-button)", "purpose": "Filled buttons." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All transitions; button press (160ms, scale 0.97), palette lift (280ms)." },
+      { "name": "nav-marker", "value": "spring(stiffness 520, damping 42, mass 0.6)", "purpose": "Sliding active-nav slab." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button", "kind": "button", "refersTo": "button-primary",
+      "description": "Default filled action on porcelain or card.",
+      "html": "<button class=\"ds-btn-primary\">Create user</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:10px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font:600 14px 'Schibsted Grotesk',sans-serif;box-shadow:var(--shadow-button);transition:transform 160ms var(--ease-out-expo),background-color 160ms}.ds-btn-primary:hover{background:hsl(var(--primary)/.9)}.ds-btn-primary:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring)/.5)}.ds-btn-primary:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Secondary Button", "kind": "button", "refersTo": "button-secondary",
+      "description": "Outlined secondary action.",
+      "html": "<button class=\"ds-btn-secondary\">Cancel</button>",
+      "css": ".ds-btn-secondary{height:40px;padding:0 16px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--card));color:hsl(var(--foreground));font:600 14px 'Schibsted Grotesk',sans-serif;transition:transform 160ms var(--ease-out-expo),background-color 160ms}.ds-btn-secondary:hover{background:hsl(var(--accent))}.ds-btn-secondary:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}.ds-btn-secondary:active{transform:scale(.97)}"
+    },
+    {
+      "name": "On-Ink Button", "kind": "button", "refersTo": "button-on-ink",
+      "description": "The one light primary, on the ink shell; fixed paper colour.",
+      "html": "<div class=\"ds-ink\"><button class=\"ds-btn-onink\">New announcement</button></div>",
+      "css": ".ds-ink{background:hsl(var(--ink));background-image:var(--guilloche);padding:24px}.ds-btn-onink{height:40px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:#0F2A3D;font:600 14px 'Schibsted Grotesk',sans-serif;box-shadow:var(--shadow-button)}.ds-btn-onink:hover{background:rgb(255 255 255/.9)}.ds-btn-onink:focus-visible{outline:2px solid hsl(var(--foil)/.7);outline-offset:2px}.ds-btn-onink:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Text Input", "kind": "input", "refersTo": "input",
+      "description": "Form field with ring focus halo.",
+      "html": "<input class=\"ds-input\" placeholder=\"Email address\" />",
+      "css": ".ds-input{width:100%;padding:10px 12px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--card));color:hsl(var(--foreground));font:400 14px 'Schibsted Grotesk',sans-serif;outline:none;transition:box-shadow 200ms}.ds-input:hover{border-color:hsl(var(--muted-foreground)/.4)}.ds-input:focus{border-color:hsl(var(--ring));box-shadow:0 0 0 2px hsl(var(--ring)/.25)}"
+    },
+    {
+      "name": "Sidebar Nav", "kind": "nav",
+      "description": "Ink sidebar; active slab with the 1px foil hairline.",
+      "html": "<nav class=\"ds-nav\"><h2 class=\"ds-nav-group\">People</h2><a class=\"ds-nav-item is-active\" href=\"#\">Dashboard</a><a class=\"ds-nav-item\" href=\"#\">Users</a></nav>",
+      "css": ".ds-nav{background:hsl(var(--ink));background-image:var(--guilloche);padding:12px;width:240px}.ds-nav-group{margin:0 0 6px;padding:0 12px;font:600 11px 'Schibsted Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--ink-muted))}.ds-nav-item{position:relative;display:flex;align-items:center;height:40px;padding:0 12px;border-radius:10px;font:500 14px 'Schibsted Grotesk',sans-serif;color:hsl(var(--ink-foreground));text-decoration:none;transition:background-color 150ms,color 150ms}.ds-nav-item:hover{background:rgb(255 255 255/.06);color:#fff}.ds-nav-item:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--foil)/.7)}.ds-nav-item.is-active{background:rgb(255 255 255/.1);box-shadow:inset 0 0 0 1px rgb(255 255 255/.12);color:#fff}.ds-nav-item.is-active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:hsl(var(--foil))}"
+    },
+    {
+      "name": "Badge", "kind": "chip", "refersTo": "badge-neutral",
+      "description": "Tone at 10% fill; filled dot = on, hollow = off.",
+      "html": "<span class=\"ds-badge ds-badge-success\"><span class=\"ds-dot\"></span>Active</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:9999px;font:600 12px 'Schibsted Grotesk',sans-serif;background:hsl(var(--muted));color:hsl(var(--muted-foreground))}.ds-badge-success{background:hsl(var(--success)/.1);color:hsl(var(--success))}.ds-dot{width:6px;height:6px;border-radius:9999px;background:currentColor}"
+    },
+    {
+      "name": "KPI Panel", "kind": "card", "refersTo": "panel",
+      "description": "Linked panel with a serif tabular figure; lifts on hover.",
+      "html": "<a class=\"ds-kpi\" href=\"#\"><span class=\"ds-kpi-label\">People</span><span class=\"ds-kpi-figure\">1,284</span><span class=\"ds-kpi-label\">Staff, students and parents</span></a>",
+      "css": ".ds-kpi{display:block;width:220px;padding:20px;border-radius:14px;background:hsl(var(--card));color:hsl(var(--card-foreground));box-shadow:var(--shadow-panel);text-decoration:none;transition:transform 300ms var(--ease-out-expo),box-shadow 300ms var(--ease-out-expo)}.ds-kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}.ds-kpi:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--ring)/.5)}.ds-kpi-label{display:block;font:500 13px 'Schibsted Grotesk',sans-serif;color:hsl(var(--muted-foreground))}.ds-kpi-figure{display:block;margin:6px 0 4px;font:600 40px/1.25 Literata,Georgia,serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}"
+    },
+    {
+      "name": "Status Seal", "kind": "custom", "refersTo": "status-seal",
+      "description": "Sealed = embossed foil disc with check; pending = empty dashed ring.",
+      "html": "<span class=\"ds-seal ds-seal-on\" role=\"img\" aria-label=\"Paid\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></span> <span class=\"ds-seal ds-seal-pending\" role=\"img\" aria-label=\"Awaiting approval\"></span>",
+      "css": ".ds-seal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9999px;vertical-align:middle}.ds-seal-on{background:radial-gradient(circle at 35% 30%,#f3e7cc,#c9a86b 60%,#9c7a40);box-shadow:inset 0 1px 1px rgb(255 255 255/.7),inset 0 -2px 3px rgb(0 0 0/.25),0 2px 4px rgb(0 0 0/.18);color:#5a4320}.ds-seal-pending{border:1.5px dashed hsl(var(--muted-foreground)/.6)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Certificate",
+    "overview": "The app is an engraved document. An ink-teal shell (sidebar, header and the dashboard band) carries a faint guilloché linework, the security print of a certificate; the working area is a cool porcelain ground on which white panels sit with real depth. Display type is the Literata serif, set for titles and headline figures; everything else is Schibsted Grotesk.\n\nOrnament is rationed. There is one: the embossed foil seal, meaning approved, verified, paid or published. Gold appears nowhere else except a 1px hairline on the active nav item. Data stays plain, truthful and legible; nothing decorative sits behind it.",
+    "keyCharacteristics": [
+      "Ink shell in both themes; porcelain/white content in light, deep ink-slate in dark.",
+      "Foil gold is a status meaning, not a colour choice.",
+      "Serif for titles and headline numbers, grotesk for reading and controls.",
+      "Soft long shadows on white panels; one authored motion moment.",
+      "Only real data: an absent figure is a labelled empty state, never a placeholder chart."
+    ],
+    "rules": [
+      { "name": "The Foil Is a Seal Rule", "body": "Gold marks only a sealed state (StatusSeal) and the active-nav hairline. It is never a button, border, chart or highlight colour.", "section": "colors" },
+      { "name": "The Paper Rule", "body": "White controls on the ink shell use the fixed `paper` / `paper-ink` pair, never `bg-white`, so the dark-mode legacy shim can never remap them to card colour.", "section": "colors" },
+      { "name": "The No Sky Rule", "body": "In dark mode `primary` becomes a low-chroma paper-cool fill (`dark-primary`) with ink text. Never a saturated sky blue.", "section": "colors" },
+      { "name": "The Tabular Cells Rule", "body": "`tabular-nums` goes on numeric cells (amounts, dates, counts), never on a whole table: tnum widens punctuation in Schibsted.", "section": "typography" },
+      { "name": "The Shell-Only Guilloché Rule", "body": "Guilloché lives on the shell (sidebar, header, dashboard band, auth panel), with `background-attachment: fixed` so the pieces read as one engraved sheet. Never behind data, inside panels, or in tables.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** use Literata for titles and headline figures, and `.figure` for any big number.",
+      "**Do** use the StatusSeal for sealed states and the dashed ring for pending or empty.",
+      "**Do** use the `paper` colour for light controls on the ink shell.",
+      "**Do** keep motion to the sliding nav marker and the palette lift, on `cubic-bezier(0.16, 1, 0.3, 1)`, and honour `prefers-reduced-motion`.",
+      "**Do** show a labelled empty state when the data source does not exist yet."
+    ],
+    "donts": [
+      "**Don't** use foil gold beyond the seal and active-nav hairline.",
+      "**Don't** put guilloché behind data or inside panels.",
+      "**Don't** apply `tabular-nums` to a whole table.",
+      "**Don't** use a saturated blue accent in dark mode.",
+      "**Don't** invent figures, sample charts or placeholder analytics.",
+      "**Don't** use hard-coded `bg-white` / `slate-*` on new surfaces; use the tokens."
+    ]
+  }
+}

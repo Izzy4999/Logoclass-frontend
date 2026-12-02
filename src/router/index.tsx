@@ -1,9 +1,19 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { ProtectedRoute, GuestRoute, ForcePasswordChangeRoute, SuperAdminRoute, PermissionRoute } from "./guards";
-import AppShell from "@/components/layout/AppShell";
-import AuthLayout from "@/components/layout/AuthLayout";
+import { ProtectedRoute, GuestRoute, ForcePasswordChangeRoute, SuperAdminRoute, PermissionRoute, FeatureRoute } from "./guards";
+import { AppShell } from "@/components/layout/AppShell";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 import RouteError from "@/components/shared/RouteError";
 import { L } from "./lazy";
+import { FEATURE } from "@/lib/features";
+import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
+import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
+import { RESULTS_READER_PERMISSIONS, RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
+import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
+import { IMPORT_ROUTE } from "@/lib/imports";
+import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
+import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
+import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
+import { ACADEMY_ROUTE } from "@/lib/academy";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -20,6 +30,16 @@ export const router = createBrowserRouter([
           { path: "/reset-password", element: L(() => import("@/pages/auth/ResetPassword")) },
         ],
       },
+    ],
+  },
+
+  // ─── Guardian invitation (signed in or not) ─────────────────────────────────
+  {
+    element: <AuthLayout />,
+    errorElement: <RouteError />,
+    children: [
+      { path: GUARDIAN_INVITE_ROUTE, element: L(() => import("@/pages/auth/GuardianInvite")) },
+      { path: ACADEMY_ROUTE.VERIFY, element: L(() => import("@/pages/auth/VerifyCertificate")) },
     ],
   },
 
@@ -48,9 +68,19 @@ export const router = createBrowserRouter([
         children: [
           { path: "/dashboard", element: L(() => import("@/pages/shared/Dashboard")) },
           { path: "/profile", element: L(() => import("@/pages/shared/Profile")) },
-          { path: "/messages", element: L(() => import("@/pages/shared/Messages")) },
-          { path: "/messages/:id", element: <Navigate to="/messages" replace /> },
-          { path: "/notifications", element: L(() => import("@/pages/shared/Notifications")) },
+          {
+            element: <FeatureRoute feature={FEATURE.MESSAGING} />,
+            children: [
+              { path: "/messages", element: L(() => import("@/pages/shared/Messages")) },
+              { path: "/messages/:id", element: <Navigate to="/messages" replace /> },
+            ],
+          },
+          {
+            element: <FeatureRoute feature={FEATURE.NOTIFICATIONS} />,
+            children: [
+              { path: "/notifications", element: L(() => import("@/pages/shared/Notifications")) },
+            ],
+          },
 
           // Super Admin
           {
@@ -61,6 +91,7 @@ export const router = createBrowserRouter([
               { path: "/super/tenants/:id", element: L(() => import("@/pages/super/TenantDetail")) },
               { path: "/super/users", element: L(() => import("@/pages/super/Users")) },
               { path: "/super/analytics", element: L(() => import("@/pages/super/Analytics")) },
+              { path: PLANS_ROUTE, element: L(() => import("@/pages/super/Plans")) },
             ],
           },
 
@@ -70,6 +101,14 @@ export const router = createBrowserRouter([
             children: [
               { path: "/users", element: L(() => import("@/pages/admin/Users")) },
               { path: "/users/:id", element: L(() => import("@/pages/admin/UserDetail")) },
+              {
+                element: <FeatureRoute feature={FEATURE.BULK_IMPORT} />,
+                children: [{ path: IMPORT_ROUTE, element: L(() => import("@/pages/admin/BulkImport")) }],
+              },
+              {
+                element: <FeatureRoute feature={FEATURE.PARENT_ALERTS} />,
+                children: [{ path: PARENT_ALERTS_ROUTE, element: L(() => import("@/pages/admin/ParentAlerts")) }],
+              },
             ],
           },
 
@@ -91,6 +130,67 @@ export const router = createBrowserRouter([
               { path: "/academic-years", element: L(() => import("@/pages/admin/AcademicYears")) },
               { path: "/enrollments", element: L(() => import("@/pages/admin/Enrollments")) },
               { path: "/course-enrollments", element: L(() => import("@/pages/admin/CourseEnrollments")) },
+              { path: "/academic-setup", element: L(() => import("@/pages/admin/AcademicSetup")) },
+            ],
+          },
+          {
+            element: <PermissionRoute permissions={["MANAGE_LESSONS"]} />,
+            children: [
+              { path: "/curriculum", element: L(() => import("@/pages/admin/Curriculum")) },
+            ],
+          },
+
+          // Course registration (T1)
+          {
+            element: <FeatureRoute feature={FEATURE.COURSE_REGISTRATION} />,
+            children: [
+              { path: COURSE_REGISTRATION_ROUTE.MINE, element: L(() => import("@/pages/student/CourseRegistration")) },
+              {
+                element: <PermissionRoute permissions={["MANAGE_CLASSES"]} />,
+                children: [{ path: COURSE_REGISTRATION_ROUTE.SETUP, element: L(() => import("@/pages/admin/CourseRegistrationSetup")) }],
+              },
+            ],
+          },
+
+          // Academy delivery (T3)
+          {
+            element: <FeatureRoute feature={FEATURE.ACADEMY_DELIVERY} />,
+            children: [
+              { path: ACADEMY_ROUTE.MINE, element: L(() => import("@/pages/student/MyProgrammes")) },
+              { path: ACADEMY_ROUTE.PROGRAMME, element: L(() => import("@/pages/student/ProgrammeProgress")) },
+              {
+                element: <PermissionRoute permissions={["MANAGE_CLASSES"]} />,
+                children: [{ path: ACADEMY_ROUTE.SETUP, element: L(() => import("@/pages/admin/AcademySetup")) }],
+              },
+            ],
+          },
+
+          // GPA and transcripts (T2)
+          {
+            element: <FeatureRoute feature={FEATURE.GPA_TRANSCRIPTS} />,
+            children: [
+              { path: ACADEMIC_RECORDS_ROUTE.MINE, element: L(() => import("@/pages/student/MyTranscript")) },
+              { path: ACADEMIC_RECORDS_ROUTE.VIEW, element: L(() => import("@/pages/TranscriptView")) },
+              {
+                element: <PermissionRoute permissions={RESULTS_READER_PERMISSIONS} />,
+                children: [{ path: ACADEMIC_RECORDS_ROUTE.STAFF, element: L(() => import("@/pages/admin/Transcripts")) }],
+              },
+            ],
+          },
+
+          // Results
+          {
+            element: <FeatureRoute feature={FEATURE.RESULTS} />,
+            children: [
+              { path: RESULTS_ROUTE.MINE, element: L(() => import("@/pages/student/MyResults")) },
+              {
+                element: <PermissionRoute permissions={RESULTS_STAFF_PERMISSIONS} />,
+                children: [{ path: RESULTS_ROUTE.ENTRY, element: L(() => import("@/pages/shared/ResultsPage")) }],
+              },
+              {
+                element: <PermissionRoute permissions={["MANAGE_RESULTS"]} />,
+                children: [{ path: RESULTS_ROUTE.SETUP, element: L(() => import("@/pages/admin/ResultsSetup")) }],
+              },
             ],
           },
 
@@ -104,10 +204,21 @@ export const router = createBrowserRouter([
           { path: "/lessons/:id/edit", element: L(() => import("@/pages/shared/LessonForm")) },
 
           // Live Classes
-          { path: "/live-classes", element: L(() => import("@/pages/shared/LiveClassesPage")) },
-          { path: "/live-classes/new", element: L(() => import("@/pages/shared/LiveClassForm")) },
-          { path: "/live-classes/:id/edit", element: L(() => import("@/pages/shared/LiveClassForm")) },
-          { path: "/live-classes/:id/room", element: L(() => import("@/pages/shared/LiveClassRoom")) },
+          {
+            element: <FeatureRoute feature={FEATURE.LIVE_CLASSES} />,
+            children: [
+              { path: "/live-classes", element: L(() => import("@/pages/shared/LiveClassesPage")) },
+              { path: "/live-classes/new", element: L(() => import("@/pages/shared/LiveClassForm")) },
+              { path: "/live-classes/:id/edit", element: L(() => import("@/pages/shared/LiveClassForm")) },
+              { path: "/live-classes/:id/room", element: L(() => import("@/pages/shared/LiveClassRoom")) },
+            ],
+          },
+          {
+            element: <FeatureRoute feature={FEATURE.CLASS_RECORDING} />,
+            children: [
+              { path: "/live-classes/:id/recording", element: L(() => import("@/pages/shared/LiveClassRecordingPage")) },
+            ],
+          },
 
           // Assignments
           { path: "/assignments", element: L(() => import("@/pages/shared/AssignmentsPage")) },
@@ -116,16 +227,36 @@ export const router = createBrowserRouter([
           { path: "/assignments/:id/edit", element: L(() => import("@/pages/shared/AssignmentForm")) },
 
           // Quizzes
-          { path: "/quizzes", element: L(() => import("@/pages/shared/QuizzesPage")) },
-          { path: "/quizzes/new", element: L(() => import("@/pages/shared/QuizForm")) },
-          { path: "/quizzes/:id/edit", element: L(() => import("@/pages/shared/QuizForm")) },
-          { path: "/quizzes/:id/attempt", element: L(() => import("@/pages/student/QuizAttempt")) },
+          {
+            element: <FeatureRoute feature={FEATURE.QUIZZES} />,
+            children: [
+              { path: "/quizzes", element: L(() => import("@/pages/shared/QuizzesPage")) },
+              { path: "/quizzes/new", element: L(() => import("@/pages/shared/QuizForm")) },
+              { path: "/quizzes/:id/edit", element: L(() => import("@/pages/shared/QuizForm")) },
+              { path: "/quizzes/:id/attempt", element: L(() => import("@/pages/student/QuizAttempt")) },
+            ],
+          },
 
           // Exams
           { path: "/exams", element: L(() => import("@/pages/shared/ExamsPage")) },
           { path: "/exams/new", element: L(() => import("@/pages/shared/ExamForm")) },
           { path: "/exams/:id/edit", element: L(() => import("@/pages/shared/ExamForm")) },
           { path: "/exams/:id/room", element: L(() => import("@/pages/student/ExamRoom")) },
+          { path: "/exams/:id/attempts", element: L(() => import("@/pages/shared/ExamAttemptsPage")) },
+          { path: "/exams/:id/attempts/:attemptId", element: L(() => import("@/pages/shared/AttemptIntegrityPage")) },
+
+          // AI study partner: what students asked
+          {
+            element: <FeatureRoute feature={FEATURE.AI_STUDY_PARTNER} />,
+            children: [
+              {
+                element: <PermissionRoute permissions={["MANAGE_ASSIGNMENTS"]} />,
+                children: [
+                  { path: STUDY_PARTNER_QUESTIONS_ROUTE, element: L(() => import("@/pages/shared/StudyPartnerQuestionsPage")) },
+                ],
+              },
+            ],
+          },
 
           // Attendance
           { path: "/attendance", element: L(() => import("@/pages/shared/AttendancePage")) },
@@ -134,9 +265,26 @@ export const router = createBrowserRouter([
           { path: "/announcements", element: L(() => import("@/pages/shared/AnnouncementsPage")) },
 
           // Payments
-          { path: "/fees", element: L(() => import("@/pages/shared/FeesPage")) },
-          { path: "/payments", element: L(() => import("@/pages/shared/PaymentsPage")) },
-          { path: "/payments/callback", element: L(() => import("@/pages/shared/PaymentCallback")) },
+          {
+            element: <FeatureRoute feature={FEATURE.FEE_INVOICING} />,
+            children: [
+              { path: "/my-fees", element: L(() => import("@/pages/student/MyFees")) },
+              { path: "/my-fees/receipts/:id", element: L(() => import("@/pages/shared/ReceiptPage")) },
+              {
+                element: <PermissionRoute permissions={["MANAGE_PAYMENTS"]} />,
+                children: [
+                  { path: "/fees", element: L(() => import("@/pages/shared/FeesPage")) },
+                  { path: "/invoices", element: L(() => import("@/pages/admin/InvoicesPage")) },
+                  { path: "/payments", element: L(() => import("@/pages/shared/PaymentsPage")) },
+                  { path: "/receipts/:id", element: L(() => import("@/pages/shared/ReceiptPage")) },
+                ],
+              },
+            ],
+          },
+          {
+            element: <FeatureRoute feature={FEATURE.PAYMENTS} />,
+            children: [{ path: "/payments/callback", element: L(() => import("@/pages/shared/PaymentCallback")) }],
+          },
 
           // Timetable
           { path: "/timetable", element: L(() => import("@/pages/shared/TimetablePage")) },
@@ -152,6 +300,7 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permissions={["MANAGE_TENANT_SETTINGS"]} />,
             children: [
               { path: "/settings", element: L(() => import("@/pages/admin/Settings")) },
+              { path: BILLING_ROUTE, element: L(() => import("@/pages/admin/Billing")) },
             ],
           },
         ],
