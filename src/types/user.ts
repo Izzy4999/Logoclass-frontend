@@ -1,5 +1,6 @@
 import type { Role } from "./role";
 import type { Tenant } from "./tenant";
+import type { PlatformRole } from "./platform";
 
 export interface User {
   id: string;
@@ -12,6 +13,8 @@ export interface User {
   admissionNumber?: string | null;
   isActive: boolean;
   isSuperAdmin: boolean;
+  /** Set for Logoclass platform staff only. */
+  platformRole?: PlatformRole | null;
   /** A parent account: belongs to no school; reaches children through confirmed guardian links. */
   isParent?: boolean;
   role: Pick<Role, "id" | "name" | "permissions"> | null;

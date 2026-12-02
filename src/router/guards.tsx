@@ -1,4 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { usePlatformRole } from "@/hooks/usePlatformRole";
+import { PLATFORM_ROUTE } from "@/lib/platform";
+import type { PlatformAction } from "@/types/platform";
 import { useAuth } from "@/hooks/useAuth";
 import { FeatureDisabledNotice } from "@/components/shared/FeatureDisabledNotice";
 import { userHasFeature } from "@/lib/features";
@@ -47,6 +50,12 @@ export function SuperAdminRoute() {
     return <Navigate to="/dashboard" replace />;
   }
   return <Outlet />;
+}
+
+/** Platform staff route that needs one platform action; others land on the Overview. */
+export function PlatformActionRoute({ action }: { action: PlatformAction }) {
+  const { can } = usePlatformRole();
+  return can(action) ? <Outlet /> : <Navigate to={PLATFORM_ROUTE.OVERVIEW} replace />;
 }
 
 /** Permission-gated route */

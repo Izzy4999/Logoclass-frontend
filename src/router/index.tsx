@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { ProtectedRoute, GuestRoute, ForcePasswordChangeRoute, SuperAdminRoute, PermissionRoute, FeatureRoute } from "./guards";
+import { ProtectedRoute, GuestRoute, ForcePasswordChangeRoute, SuperAdminRoute, PlatformActionRoute, PermissionRoute, FeatureRoute } from "./guards";
 import { AppShell } from "@/components/layout/AppShell";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import RouteError from "@/components/shared/RouteError";
@@ -14,6 +14,7 @@ import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
 import { ACADEMY_ROUTE } from "@/lib/academy";
+import { PLATFORM_ROUTE } from "@/lib/platform";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -92,6 +93,12 @@ export const router = createBrowserRouter([
               { path: "/super/users", element: L(() => import("@/pages/super/Users")) },
               { path: "/super/analytics", element: L(() => import("@/pages/super/Analytics")) },
               { path: PLANS_ROUTE, element: L(() => import("@/pages/super/Plans")) },
+              { path: PLATFORM_ROUTE.SUBSCRIPTIONS, element: L(() => import("@/pages/super/Subscriptions")) },
+              { path: PLATFORM_ROUTE.COLLECTIONS, element: L(() => import("@/pages/super/Collections")) },
+              {
+                element: <PlatformActionRoute action="MANAGE_STAFF" />,
+                children: [{ path: PLATFORM_ROUTE.TEAM, element: L(() => import("@/pages/super/Team")) }],
+              },
             ],
           },
 
