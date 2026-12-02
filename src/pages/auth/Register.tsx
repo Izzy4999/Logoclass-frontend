@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 
 const schema = z.object({
   schoolName: z.string().min(2, "School name must be at least 2 characters"),
-  firstName:  z.string().min(1, "First name is required"),
-  lastName:   z.string().min(1, "Last name is required"),
-  email:      z.string().email("Enter a valid email"),
+  adminFirstName: z.string().min(1, "First name is required"),
+  adminLastName:  z.string().min(1, "Last name is required"),
+  adminEmail:     z.string().email("Enter a valid email"),
 });
 type FormData = z.infer<typeof schema>;
 
@@ -132,30 +132,30 @@ export default function Register() {
 
         {/* First + Last name */}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="First name" icon={User} error={errors.firstName?.message}>
+          <Field label="First name" icon={User} error={errors.adminFirstName?.message}>
             <input
-              {...register("firstName")}
+              {...register("adminFirstName")}
               placeholder="Favour"
-              className={inputCls(!!errors.firstName)}
+              className={inputCls(!!errors.adminFirstName)}
             />
           </Field>
-          <Field label="Last name" icon={User} error={errors.lastName?.message}>
+          <Field label="Last name" icon={User} error={errors.adminLastName?.message}>
             <input
-              {...register("lastName")}
+              {...register("adminLastName")}
               placeholder="Taiwo"
-              className={inputCls(!!errors.lastName)}
+              className={inputCls(!!errors.adminLastName)}
             />
           </Field>
         </div>
 
         {/* Email */}
-        <Field label="Email address" icon={Mail} error={errors.email?.message}>
+        <Field label="Email address" icon={Mail} error={errors.adminEmail?.message}>
           <input
-            {...register("email")}
+            {...register("adminEmail")}
             type="email"
             autoComplete="email"
             placeholder="admin@school.edu.ng"
-            className={inputCls(!!errors.email)}
+            className={inputCls(!!errors.adminEmail)}
           />
         </Field>
 
