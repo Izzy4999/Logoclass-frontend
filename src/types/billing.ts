@@ -25,6 +25,9 @@ export interface Plan {
   schools: number;
 }
 
+/** A plan as the public sign-up page sees it: active plans only, no school counts. */
+export type OfferedPlan = Omit<Plan, "schools" | "isActive">;
+
 export interface PlanInput {
   code: string;
   name: string;

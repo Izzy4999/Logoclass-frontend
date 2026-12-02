@@ -1,3 +1,4 @@
+import type { InstitutionType } from "@/types/academic";
 import type { User } from "./user";
 
 export interface LoginResponse {
@@ -22,9 +23,14 @@ export interface LoginDto {
 
 export interface RegisterDto {
   schoolName: string;
+  schoolAddress?: string;
+  schoolWebsite?: string;
+  institutionType: InstitutionType;
+  planId: string;
   adminFirstName: string;
   adminLastName: string;
   adminEmail: string;
+  adminPhone?: string;
 }
 
 export interface ForgotPasswordDto {

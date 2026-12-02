@@ -4,6 +4,7 @@ import type {
   BillingCheckout,
   BillingOverview,
   IssueInvoiceInput,
+  OfferedPlan,
   Plan,
   PlanInput,
   PlatformInvoice,
@@ -40,6 +41,7 @@ export const tenantBillingApi = {
 /** Super-admin: the price list. */
 export const plansApi = {
   list: () => apiClient.get<ApiResponse<Plan[]>>("/plans"),
+  offered: () => apiClient.get<ApiResponse<OfferedPlan[]>>("/plans/offered"),
   create: (input: PlanInput) => apiClient.post<ApiResponse<Plan>>("/plans", input),
   update: (id: string, input: PlanInput) => apiClient.put<ApiResponse<Plan>>(`/plans/${id}`, input),
 };
