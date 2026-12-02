@@ -4,6 +4,14 @@ import { Calendar, Clock, Video, PlayCircle, Users } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import EmptyState from "@/components/shared/EmptyState";
+import { AskPanel } from "@/components/ai/ask/AskPanel";
+import { LessonAiSourcesPanel } from "@/components/ai/LessonAiSourcesPanel";
+import { LessonPassageSearch } from "@/components/ai/LessonPassageSearch";
+import { StudyPackPanel } from "@/components/ai/study-pack/StudyPackPanel";
+import { LessonNotePanel } from "@/components/ai/teacher-tools/LessonNotePanel";
+import { QuestionBankPanel } from "@/components/ai/teacher-tools/QuestionBankPanel";
+import { useAuth } from "@/hooks/useAuth";
+import { FEATURE, userHasFeature } from "@/lib/features";
 import { lessonsApi } from "@/api/lessons";
 import { liveClassesApi } from "@/api/live-classes";
 import { formatDate } from "@/lib/utils";
@@ -28,6 +36,10 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function LessonDetail() {
   const { id } = useParams<{ id: string }>();
+  const { user, can } = useAuth();
+  const showTeacherTools = userHasFeature(user, FEATURE.AI_TOOLS);
+  const showAi = userHasFeature(user, FEATURE.AI_STUDY_PACK);
+  const showAsk = userHasFeature(user, FEATURE.AI_STUDY_PARTNER);
 
   const { data, isLoading } = useQuery({
     queryKey: ["lessons", id],
@@ -123,6 +135,19 @@ export default function LessonDetail() {
           </div>
         )}
       </div>
+
+      {showTeacherTools && can("MANAGE_LESSONS") && <LessonNotePanel lessonId={lesson.id} />}
+      {showTeacherTools && (can("MANAGE_QUIZZES") || can("MANAGE_EXAMS")) && <QuestionBankPanel lessonId={lesson.id} />}
+
+      {showAsk && <AskPanel lessonId={lesson.id} subject={lesson.subject ?? null} />}
+
+      {showAi && (
+        <>
+          <StudyPackPanel lessonId={lesson.id} lessonTitle={lesson.title} />
+          <LessonPassageSearch lessonId={lesson.id} />
+          <LessonAiSourcesPanel lessonId={lesson.id} />
+        </>
+      )}
 
       {/* ── Live Sessions ────────────────────────────────────────────────── */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-6">

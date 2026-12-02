@@ -1,0 +1,98 @@
+import type { UnlockRule } from "@/types/academy";
+export type InstitutionType = "SCHOOL" | "UNIVERSITY" | "ACADEMY";
+
+export interface LabelPair {
+  singular: string;
+  plural: string;
+}
+
+/** The words a school uses on its screens; set by its institution template and editable in Academic setup. */
+export interface SchoolLabels {
+  level: LabelPair;
+  class: LabelPair;
+  subject: LabelPair;
+  term: LabelPair;
+  /** Suggested type name for each depth of the units tree. */
+  units: string[];
+  /** Suggested type name for each depth of a curriculum tree. */
+  curriculum: string[];
+}
+
+export interface InstitutionTemplate {
+  type: InstitutionType;
+  name: string;
+  description: string;
+  labels: SchoolLabels;
+  levels: string[];
+}
+
+export interface AppliedTemplate {
+  institutionType: InstitutionType;
+  labels: SchoolLabels;
+  levelsCreated: number;
+}
+
+export interface UnitSummary {
+  id: string;
+  name: string;
+  typeLabel: string;
+}
+
+export interface AcademicUnit {
+  id: string;
+  parentId: string | null;
+  name: string;
+  code: string | null;
+  typeLabel: string;
+  order: number;
+  _count: {
+    children: number;
+    gradeLevels: number;
+    subjects: number;
+    classes: number;
+    curriculumNodes: number;
+  };
+}
+
+export interface AcademicUnitInput {
+  parentId?: string | null;
+  name: string;
+  code?: string | null;
+  typeLabel: string;
+}
+
+export interface CurriculumOwner {
+  subjectId?: string;
+  unitId?: string;
+}
+
+export interface CurriculumNode {
+  id: string;
+  subjectId: string | null;
+  unitId: string | null;
+  parentId: string | null;
+  title: string;
+  typeLabel: string;
+  order: number;
+  unlockRule?: UnlockRule;
+  unlockAt?: string | null;
+  unlockAfterDays?: number | null;
+  unlockMinScore?: string | null;
+  _count: { children: number; lessons: number };
+}
+
+export interface CurriculumNodeInput extends CurriculumOwner {
+  parentId?: string;
+  title: string;
+  typeLabel: string;
+}
+
+export interface CurriculumLessonInput {
+  curriculumNodeId: string;
+  title: string;
+  description?: string;
+  isPublished: boolean;
+}
+
+/** A node of any tree with its children attached, for rendering. */
+export type TreeItem<T> = T & { depth: number; children: TreeItem<T>[] };

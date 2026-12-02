@@ -1,16 +1,28 @@
+import type { CLASS_STATUS, SUBJECT_CATEGORY } from "@/lib/academic";
+import type { UnitSummary } from "@/types/academic";
+
 export interface GradeLevel {
   id: string;
   name: string;
   order: number;
   description?: string | null;
+  unit?: UnitSummary | null;
   classCount?: number;
 }
+
+export type ClassStatus = (typeof CLASS_STATUS)[keyof typeof CLASS_STATUS];
+export type SubjectCategory = (typeof SUBJECT_CATEGORY)[keyof typeof SUBJECT_CATEGORY];
 
 export interface ClassSection {
   id: string;
   name: string;
   section: string | null;
-  gradeLevel: GradeLevel;
+  gradeLevel: GradeLevel | null;
+  unit: UnitSummary | null;
+  startDate: string | null;
+  endDate: string | null;
+  capacity: number | null;
+  status: ClassStatus;
   teacher: {
     id: string;
     firstName: string;
@@ -25,6 +37,9 @@ export interface Subject {
   code: string | null;
   description: string | null;
   gradeLevel: GradeLevel | null;
+  unit: UnitSummary | null;
+  creditUnits: number | null;
+  category: SubjectCategory;
   enrollmentCount?: number;
 }
 
@@ -45,6 +60,10 @@ export interface Term {
   startDate: string;
   endDate: string;
   isCurrent: boolean;
+  registrationOpensAt?: string | null;
+  registrationClosesAt?: string | null;
+  minCreditLoad?: number | null;
+  maxCreditLoad?: number | null;
 }
 
 export interface StudentEnrollment {
@@ -52,6 +71,7 @@ export interface StudentEnrollment {
   student: { id: string; firstName: string; lastName: string };
   gradeLevel: GradeLevel;
   classSection: ClassSection | null;
+  programme: { id: string; name: string } | null;
   academicYear: AcademicYear;
   status: "ENROLLED" | "PROMOTED" | "REPEATED" | "GRADUATED" | "TRANSFERRED" | "WITHDRAWN";
   promotedAt: string | null;
@@ -68,4 +88,32 @@ export interface CourseEnrollment {
   grade: string | null;
   isCarryover: boolean;
   status: "IN_PROGRESS" | "PASSED" | "FAILED" | "CARRYOVER";
+}
+
+export interface GradeLevelInput {
+  name: string;
+  description?: string;
+  unitId?: string;
+}
+
+export interface SubjectInput {
+  name: string;
+  code?: string;
+  description?: string;
+  gradeLevelId?: string;
+  unitId?: string;
+  creditUnits?: number;
+  category: SubjectCategory;
+}
+
+export interface ClassInput {
+  name: string;
+  section?: string;
+  gradeLevelId?: string;
+  unitId?: string;
+  teacherId: string;
+  startDate?: string;
+  endDate?: string;
+  capacity?: number;
+  status: ClassStatus;
 }

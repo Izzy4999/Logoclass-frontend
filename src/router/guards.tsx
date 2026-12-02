@@ -1,6 +1,9 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { FeatureDisabledNotice } from "@/components/shared/FeatureDisabledNotice";
+import { userHasFeature } from "@/lib/features";
 import type { Permission } from "@/types/role";
+import type { FeatureKey } from "@/types/tenant";
 
 /** Redirect to /login if not authenticated; redirect to /change-password if must change */
 export function ProtectedRoute() {
@@ -56,4 +59,13 @@ export function PermissionRoute({ permissions }: PermissionRouteProps) {
     return <Outlet />;
   }
   return <Navigate to="/dashboard" replace />;
+}
+
+/** Feature-gated route: a URL typed by hand shows a clear notice instead of a page whose API calls are refused. */
+interface FeatureRouteProps {
+  feature: FeatureKey;
+}
+export function FeatureRoute({ feature }: FeatureRouteProps) {
+  const { user } = useAuth();
+  return userHasFeature(user, feature) ? <Outlet /> : <FeatureDisabledNotice />;
 }

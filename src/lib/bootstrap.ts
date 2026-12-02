@@ -1,25 +1,26 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/authStore";
+import { API_BASE_URL as BASE_URL } from "@/lib/api-url";
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api";
+let bootstrapping: Promise<void> | null = null;
 
-/**
- * Called once on app startup.
- * If a refreshToken exists in the store, silently exchange it for a new
- * accessToken so the user stays logged in after a page reload.
- * If the refresh fails (expired / revoked), log the user out cleanly.
- */
-export async function bootstrapAuth(): Promise<void> {
-  const { refreshToken, setAccessToken, logout } = useAuthStore.getState();
-
-  if (!refreshToken) return;
+const refreshSession = async (): Promise<void> => {
+  const { isAuthenticated, setAccessToken, logout } = useAuthStore.getState();
+  if (!isAuthenticated) return;
 
   try {
-    const res = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
-    const newToken: string = res.data.data.accessToken;
-    setAccessToken(newToken);
+    const res = await axios.post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true });
+    setAccessToken(res.data.data.accessToken as string);
   } catch {
-    // Refresh token is expired or invalid — clear everything
     logout();
   }
-}
+};
+
+/**
+ * Called on app startup: exchanges the HttpOnly refresh cookie for a new access token so a reload keeps the
+ * session. Single-flight, because React StrictMode mounts twice in development and every refresh rotates the token.
+ */
+export const bootstrapAuth = (): Promise<void> => {
+  bootstrapping ??= refreshSession();
+  return bootstrapping;
+};

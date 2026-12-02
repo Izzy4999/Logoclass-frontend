@@ -1,6 +1,19 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
-import type { Exam, ExamQuestion, ExamAttempt } from "@/types/exam";
+import type {
+  AttemptIntegrity,
+  ClientExamEventType,
+  Exam,
+  ExamAttempt,
+  ExamAttemptRow,
+  ExamAttemptSession,
+  ExamQuestion,
+  MyExam,
+  SavedAnswers,
+} from "@/types/exam";
+import { EXAM_SESSION_HEADER } from "@/lib/exam-monitoring";
+
+const sessionHeaders = (sessionToken: string) => ({ headers: { [EXAM_SESSION_HEADER]: sessionToken } });
 
 export const examsApi = {
   list: (params?: PaginationParams & { classId?: string; status?: string }) =>
@@ -33,14 +46,33 @@ export const examsApi = {
   join: (id: string) =>
     apiClient.post<ApiResponse<{ token: string; url: string; roomName: string }>>(`/exams/${id}/join`),
 
-  submitAttempt: (id: string, answers: Record<string, string>) =>
-    apiClient.post<ApiResponse<ExamAttempt>>(`/exams/${id}/attempt`, { answers }),
+  mine: () => apiClient.get<ApiResponse<MyExam[]>>("/exams/mine"),
+
+  /** Resends the tab's token, if any, so a reload resumes instead of taking the session over. */
+  startAttempt: (id: string, sessionToken: string | null) =>
+    apiClient.post<ApiResponse<ExamAttemptSession>>(
+      `/exams/${id}/attempt/start`,
+      {},
+      sessionToken ? sessionHeaders(sessionToken) : undefined,
+    ),
+
+  saveAnswers: (id: string, sessionToken: string, answers: Record<string, string>) =>
+    apiClient.put<ApiResponse<SavedAnswers>>(`/exams/${id}/attempt/answers`, { answers }, sessionHeaders(sessionToken)),
+
+  submitAttempt: (id: string, sessionToken: string, answers: Record<string, string>) =>
+    apiClient.post<ApiResponse<ExamAttempt>>(`/exams/${id}/attempt`, { answers }, sessionHeaders(sessionToken)),
+
+  recordEvent: (id: string, sessionToken: string, event: { id: string; type: ClientExamEventType }) =>
+    apiClient.post<ApiResponse<{ id: string }>>(`/exams/${id}/attempt/events`, event, sessionHeaders(sessionToken)),
+
+  attemptIntegrity: (examId: string, attemptId: string) =>
+    apiClient.get<ApiResponse<AttemptIntegrity>>(`/exams/${examId}/attempts/${attemptId}/integrity`),
 
   getMyAttempt: (id: string) =>
     apiClient.get<ApiResponse<ExamAttempt>>(`/exams/${id}/my-attempt`),
 
   listAttempts: (id: string) =>
-    apiClient.get<ApiResponse<ExamAttempt[]>>(`/exams/${id}/attempts`),
+    apiClient.get<ApiResponse<ExamAttemptRow[]>>(`/exams/${id}/attempts`),
 
   gradeAttempt: (examId: string, attemptId: string, dto: { manualScore: number; teacherNotes?: string }) =>
     apiClient.patch<ApiResponse<ExamAttempt>>(`/exams/${examId}/attempts/${attemptId}/grade`, dto),

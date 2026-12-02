@@ -8,8 +8,12 @@ export interface User {
   email: string;
   phone: string | null;
   avatar: string | null;
+  /** Unique within the school; pupils sign in with it on their school's page. */
+  admissionNumber?: string | null;
   isActive: boolean;
   isSuperAdmin: boolean;
+  /** A parent account: belongs to no school; reaches children through confirmed guardian links. */
+  isParent?: boolean;
   role: Pick<Role, "id" | "name" | "permissions"> | null;
   tenant: Tenant | null;
   createdAt: string;
@@ -22,6 +26,7 @@ export interface CreateUserDto {
   email: string;
   roleId: string;
   phone?: string;
+  admissionNumber?: string;
 }
 
 export interface UpdateUserDto {
@@ -30,4 +35,8 @@ export interface UpdateUserDto {
   phone?: string;
   avatar?: string;
   roleId?: string;
+  admissionNumber?: string;
 }
+
+/** Users list status filter; empty string means any status. */
+export type UserStatusFilter = "" | "active" | "inactive";

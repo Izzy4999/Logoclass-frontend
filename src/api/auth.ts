@@ -2,19 +2,23 @@ import apiClient from "./client";
 import type { ApiResponse } from "@/types/api";
 import type { LoginDto, LoginResponse, RegisterDto, ForgotPasswordDto, ResetPasswordDto, ChangePasswordDto } from "@/types/auth";
 import type { User } from "@/types/user";
+import type { AdmissionLoginDto } from "@/types/school";
 
 export const authApi = {
   login: (dto: LoginDto) =>
     apiClient.post<ApiResponse<LoginResponse>>("/auth/login", dto),
 
+  loginWithAdmissionNumber: (dto: AdmissionLoginDto) =>
+    apiClient.post<ApiResponse<LoginResponse>>("/auth/login/admission-number", dto),
+
   register: (dto: RegisterDto) =>
     apiClient.post<ApiResponse<{ message: string }>>("/auth/register", dto),
 
-  refresh: (refreshToken: string) =>
-    apiClient.post<ApiResponse<{ accessToken: string }>>("/auth/refresh", { refreshToken }),
+  refresh: () =>
+    apiClient.post<ApiResponse<{ accessToken: string }>>("/auth/refresh"),
 
-  logout: (refreshToken: string) =>
-    apiClient.post<ApiResponse<{ message: string }>>("/auth/logout", { refreshToken }),
+  logout: () =>
+    apiClient.post<ApiResponse<{ message: string }>>("/auth/logout"),
 
   forgotPassword: (dto: ForgotPasswordDto) =>
     apiClient.post<ApiResponse<{ message: string }>>("/auth/forgot-password", dto),

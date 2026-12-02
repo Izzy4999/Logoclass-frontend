@@ -1,8 +1,13 @@
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
 export type PaymentMethod = "ONLINE" | "CASH" | "BANK_TRANSFER";
+export type ManualPaymentMethod = Exclude<PaymentMethod, "ONLINE">;
 export type PaymentProvider = "PAYSTACK" | "FLUTTERWAVE" | "STRIPE";
+export type OwnKeyProvider = Exclude<PaymentProvider, "STRIPE">;
 export type FeeCategory = "SCHOOL_FEES" | "EXAM_FEES" | "UNIFORM" | "BOOK_FEES" | "OTHER";
+export type InvoiceStatus = "DRAFT" | "ISSUED" | "VOID";
+export type CollectionMode = "PLATFORM" | "OWN_KEYS";
 
+/** A fee in the school's list. `amount` is in major units (naira); invoices use integer minor units. */
 export interface Fee {
   id: string;
   name: string;
@@ -10,39 +15,189 @@ export interface Fee {
   amount: number;
   currency: string;
   category: FeeCategory;
-  classId: string | null;
+  gradeLevelId: string | null;
+  academicYearId: string | null;
   termId: string | null;
   dueDate: string | null;
   isActive: boolean;
+  gradeLevel?: { id: string; name: string } | null;
+  academicYear?: { id: string; name: string } | null;
+  term?: { id: string; name: string } | null;
 }
 
-export interface FeeAssignment {
-  id: string;
-  fee: Fee;
-  student?: { id: string; firstName: string; lastName: string };
-  amountOverride: number | null;
-  dueDate: string | null;
-  status: PaymentStatus;
-  paidAt: string | null;
-  createdAt: string;
-}
-
-export interface Payment {
-  id: string;
-  reference: string;
-  user?: { id: string; firstName: string; lastName: string };
-  feeAssignment?: FeeAssignment;
+export interface FeeInput {
+  name: string;
+  description?: string;
   amount: number;
-  currency: string;
-  provider: PaymentProvider | null;
-  method: PaymentMethod;
-  status: PaymentStatus;
-  paymentUrl: string | null;
-  paidAt: string | null;
+  category: FeeCategory;
+  gradeLevelId?: string;
+  academicYearId?: string;
+  termId?: string;
+  dueDate?: string;
+  isActive?: boolean;
 }
 
-export interface PaymentConfig {
-  provider: PaymentProvider;
-  isActive: boolean;
+export interface InvoiceLine {
+  id: string;
+  feeId: string | null;
+  description: string;
+  amountMinor: number;
+}
+
+export interface InvoicePayment {
+  id: string;
+  amountMinor: number;
+  currency: string;
+  method: PaymentMethod;
+  provider: PaymentProvider | null;
+  status: PaymentStatus;
+  reference: string;
+  note: string | null;
+  paidAt: string | null;
   createdAt: string;
+  receipt: { id: string; number: number; issuedAt: string } | null;
+  reversal: { id: string; amountMinor: number; reason: string; createdAt: string } | null;
+}
+
+/** Every amount is integer minor units (kobo for NGN); the balance is derived on the server. */
+export interface Invoice {
+  id: string;
+  number: number;
+  status: InvoiceStatus;
+  currency: string;
+  dueDate: string | null;
+  note: string | null;
+  issuedAt: string | null;
+  voidedAt: string | null;
+  voidReason: string | null;
+  createdAt: string;
+  student: { id: string; firstName: string; lastName: string };
+  term: { id: string; name: string } | null;
+  lines: InvoiceLine[];
+  totalMinor: number;
+  paidMinor: number;
+  balanceMinor: number;
+  payments: InvoicePayment[];
+}
+
+export interface InvoiceLineInput {
+  feeId?: string;
+  description?: string;
+  amountMinor?: number;
+}
+
+export interface CreateInvoicesInput {
+  studentIds: string[];
+  termId?: string;
+  dueDate?: string;
+  note?: string;
+  lines: InvoiceLineInput[];
+}
+
+export interface RecordPaymentInput {
+  id: string;
+  amountMinor: number;
+  method: ManualPaymentMethod;
+  paidAt?: string;
+  note?: string;
+}
+
+export interface Receipt {
+  id: string;
+  number: number;
+  amountMinor: number;
+  currency: string;
+  issuedAt: string;
+  school: { name: string; address: string | null };
+  student: { id: string; firstName: string; lastName: string };
+  invoice: { id: string; number: number };
+  payment: {
+    id: string;
+    method: PaymentMethod;
+    provider: PaymentProvider | null;
+    reference: string;
+    paidAt: string | null;
+  };
+  reversed: boolean;
+}
+
+export interface PaymentListItem {
+  id: string;
+  invoiceId: string;
+  invoiceNumber: number;
+  student: { id: string; firstName: string; lastName: string };
+  recordedBy: { id: string; firstName: string; lastName: string };
+  amountMinor: number;
+  currency: string;
+  method: PaymentMethod;
+  provider: PaymentProvider | null;
+  status: PaymentStatus;
+  reference: string;
+  paidAt: string | null;
+  createdAt: string;
+  receiptNumber: number | null;
+  reversed: boolean;
+}
+
+export interface Checkout {
+  paymentUrl: string;
+  reference: string;
+  amountMinor: number;
+  currency: string;
+}
+
+export interface FeeSettings {
+  gateReportCards: boolean;
+}
+
+export interface FeeGateOverride {
+  id: string;
+  studentId: string;
+  termId: string;
+  reason: string;
+  createdAt: string;
+  student: { firstName: string; lastName: string };
+}
+
+export interface SchoolCollectionStatus {
+  mode: CollectionMode;
+  ready: boolean;
+}
+
+/** What the super-admin sees: keys and bank details only ever masked. */
+export interface PaymentCollection {
+  tenantId: string;
+  mode: CollectionMode;
+  ready: boolean;
+  ownKeys: {
+    provider: PaymentProvider;
+    secretKeyLast4: string;
+    publicKey: string | null;
+    hasWebhookSecret: boolean;
+  } | null;
+  settlementAccount: {
+    businessName: string;
+    accountNumberLast4: string;
+    subaccountCode: string;
+  } | null;
+  platformPercent: string | null;
+}
+
+export interface OwnKeysInput {
+  provider: OwnKeyProvider;
+  secretKey: string;
+  publicKey?: string;
+  webhookSecret?: string;
+}
+
+export interface SettlementAccountInput {
+  businessName: string;
+  bankCode: string;
+  accountNumber: string;
+}
+
+export interface FeeLock {
+  termId: string;
+  balanceMinor: number;
+  currency: string;
 }

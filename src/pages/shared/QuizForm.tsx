@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, ArrowLeft, Trash2, Plus, X } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
+import { AiHelpLevelPanel } from "@/components/ai/study-partner/AiHelpLevelPanel";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { quizzesApi } from "@/api/quizzes";
@@ -256,6 +257,8 @@ export default function QuizForm() {
           </button>
         }
       />
+
+      {quiz && <AiHelpLevelPanel kind="QUIZ" id={quiz.id} current={quiz.aiHelpLevel ?? null} />}
 
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
         {serverError && (

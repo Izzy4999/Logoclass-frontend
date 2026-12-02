@@ -1,7 +1,10 @@
+import type { AiHelpLevel } from "@/types/study-partner";
 export type AssignmentStatus = "DRAFT" | "PUBLISHED" | "CLOSED";
 export type SubmissionStatus = "SUBMITTED" | "GRADED";
 
 export interface Assignment {
+  /** Study partner help for questions matching this work; null = the school default. */
+  aiHelpLevel?: AiHelpLevel | null;
   id: string;
   title: string;
   description: string | null;

@@ -8,6 +8,7 @@ import Modal from "@/components/shared/Modal";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InfiniteSelect from "@/components/shared/InfiniteSelect";
 import { courseEnrollmentsApi, subjectsApi, academicYearsApi } from "@/api/classes";
+import { useCurrentAcademicYear } from "@/hooks/useCurrentAcademicYear";
 import { usersApi } from "@/api/users";
 import type { CourseEnrollment } from "@/types/class";
 import type { User } from "@/types/user";
@@ -21,10 +22,9 @@ const STATUS_COLORS: Record<string, string> = {
   CARRYOVER:   "bg-yellow-100 text-yellow-700",
 };
 const STATUSES = ["IN_PROGRESS", "PASSED", "FAILED", "CARRYOVER"];
-const GRADES   = ["A", "B", "C", "D", "E", "F"];
 
 const INIT_CREATE = { studentId: "", subjectId: "", academicYearId: "", termId: "" };
-const INIT_EDIT   = { score: "", grade: "", status: "IN_PROGRESS", isCarryover: false };
+const INIT_EDIT   = { status: "IN_PROGRESS", isCarryover: false };
 
 // ── Error helper ──────────────────────────────────────────────────────────────
 function apiErr(e: unknown) {
@@ -43,6 +43,7 @@ const subjectsFetcher = ({ page, search }: { page: number; search: string }) =>
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function CourseEnrollments() {
   const qc = useQueryClient();
+  const { currentYear } = useCurrentAcademicYear();
 
   // table filters / pagination
   const [page, setPage]           = useState(1);
@@ -55,6 +56,9 @@ export default function CourseEnrollments() {
 
   // forms
   const [createForm, setCreateForm] = useState(INIT_CREATE);
+
+  // The current academic year is the default until the user picks another.
+  const createYearId = createForm.academicYearId || currentYear?.id || "";
   const [editForm,   setEditForm]   = useState(INIT_EDIT);
   const [formErr,    setFormErr]    = useState("");
 
@@ -72,15 +76,15 @@ export default function CourseEnrollments() {
   });
 
   const { data: termsData } = useQuery({
-    queryKey: ["terms-for-year", createForm.academicYearId],
-    queryFn: () => academicYearsApi.listTerms(createForm.academicYearId),
-    enabled: !!createForm.academicYearId,
+    queryKey: ["terms-for-year", createYearId],
+    queryFn: () => academicYearsApi.listTerms(createYearId),
+    enabled: !!createYearId,
   });
 
   const enrollments: CourseEnrollment[] = data?.data?.data ?? [];
   const meta  = data?.data?.meta;
   const years = yearsData?.data?.data ?? [];
-  const terms = (termsData?.data as any)?.data ?? termsData?.data ?? [];
+  const terms = termsData?.data?.data ?? [];
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ["course-enrollments"] });
 
@@ -89,7 +93,7 @@ export default function CourseEnrollments() {
     mutationFn: () => courseEnrollmentsApi.create({
       studentId:      createForm.studentId,
       subjectId:      createForm.subjectId,
-      academicYearId: createForm.academicYearId,
+      academicYearId: createYearId,
       termId:         createForm.termId || undefined,
     }),
     onSuccess: () => { setCreateOpen(false); setCreateForm(INIT_CREATE); setFormErr(""); invalidate(); },
@@ -98,8 +102,6 @@ export default function CourseEnrollments() {
 
   const editMut = useMutation({
     mutationFn: () => courseEnrollmentsApi.update(editTarget!.id, {
-      score:       editForm.score ? parseFloat(editForm.score) : undefined,
-      grade:       editForm.grade || undefined,
       status:      editForm.status,
       isCarryover: editForm.isCarryover,
     }),
@@ -116,8 +118,6 @@ export default function CourseEnrollments() {
   const openEdit = (e: CourseEnrollment) => {
     setEditTarget(e);
     setEditForm({
-      score:       e.score !== null ? String(e.score) : "",
-      grade:       e.grade ?? "",
       status:      e.status,
       isCarryover: e.isCarryover,
     });
@@ -170,7 +170,7 @@ export default function CourseEnrollments() {
             <table className="w-full text-sm">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  {["Student", "Subject", "Academic Year", "Term", "Score", "Grade", "Status", "Actions"].map(h => (
+                  {["Student", "Subject", "Academic Year", "Term", "Old score", "Old grade", "Status", "Actions"].map(h => (
                     <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">{h}</th>
                   ))}
                 </tr>
@@ -276,7 +276,7 @@ export default function CourseEnrollments() {
             <div>
               <label className="text-xs font-medium text-muted-foreground">Academic Year *</label>
               <select
-                value={createForm.academicYearId}
+                value={createYearId}
                 onChange={e => setCreateForm(f => ({ ...f, academicYearId: e.target.value, termId: "" }))}
                 className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 bg-white"
               >
@@ -291,7 +291,7 @@ export default function CourseEnrollments() {
               <select
                 value={createForm.termId}
                 onChange={e => setCreateForm(f => ({ ...f, termId: e.target.value }))}
-                disabled={!createForm.academicYearId}
+                disabled={!createYearId}
                 className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 bg-white disabled:opacity-50"
               >
                 <option value="">— Select term —</option>
@@ -309,7 +309,7 @@ export default function CourseEnrollments() {
             </button>
             <button
               onClick={() => {
-                if (!createForm.studentId || !createForm.subjectId || !createForm.academicYearId)
+                if (!createForm.studentId || !createForm.subjectId || !createYearId)
                   return setFormErr("Student, subject, and academic year are required");
                 createMut.mutate();
               }}
@@ -333,25 +333,7 @@ export default function CourseEnrollments() {
               <p className="text-muted-foreground text-xs">{editTarget.subject.name} — {editTarget.academicYear.name}</p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Score (0–100)</label>
-                <input type="number" min="0" max="100"
-                  value={editForm.score}
-                  onChange={e => setEditForm(f => ({ ...f, score: e.target.value }))}
-                  placeholder="e.g. 75"
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Grade</label>
-                <select value={editForm.grade}
-                  onChange={e => setEditForm(f => ({ ...f, grade: e.target.value }))}
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 bg-white">
-                  <option value="">— Grade —</option>
-                  {GRADES.map(g => <option key={g} value={g}>{g}</option>)}
-                </select>
-              </div>
+            <div className="grid grid-cols-1 gap-3">
               <div>
                 <label className="text-xs font-medium text-muted-foreground">Status</label>
                 <select value={editForm.status}
