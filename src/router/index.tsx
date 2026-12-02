@@ -10,6 +10,7 @@ import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
 import { IMPORT_ROUTE } from "@/lib/imports";
+import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -97,6 +98,10 @@ export const router = createBrowserRouter([
               {
                 element: <FeatureRoute feature={FEATURE.BULK_IMPORT} />,
                 children: [{ path: IMPORT_ROUTE, element: L(() => import("@/pages/admin/BulkImport")) }],
+              },
+              {
+                element: <FeatureRoute feature={FEATURE.PARENT_ALERTS} />,
+                children: [{ path: PARENT_ALERTS_ROUTE, element: L(() => import("@/pages/admin/ParentAlerts")) }],
               },
             ],
           },

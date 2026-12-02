@@ -9,6 +9,9 @@ import type {
   Guardian,
   GuardianInput,
   GuardianInvitePreview,
+  ParentAlert,
+  ParentAlertChannel,
+  ParentAlertStatus,
   ParentChild,
 } from "@/types/guardian";
 
@@ -21,6 +24,17 @@ export const guardiansApi = {
 
   remove: (studentId: string, guardianId: string) =>
     apiClient.delete<ApiResponse<null>>(`/students/${studentId}/guardians/${guardianId}`),
+
+  setAlertChannel: (studentId: string, guardianId: string, channel: ParentAlertChannel) =>
+    apiClient.put<ApiResponse<{ channel: ParentAlertChannel }>>(
+      `/students/${studentId}/guardians/${guardianId}/alert-channel`,
+      { channel },
+    ),
+};
+
+export const parentAlertsApi = {
+  list: (params: PaginationParams & { status?: ParentAlertStatus }) =>
+    apiClient.get<PaginatedResponse<ParentAlert>>("/parent-alerts", { params }),
 };
 
 /** The token goes in the body so it stays out of URLs the server logs. */
@@ -56,6 +70,9 @@ export const parentPortalApi = {
 
   pay: (studentId: string, invoiceId: string, input: { callbackUrl: string; amountMinor?: number }) =>
     apiClient.post<ApiResponse<Checkout>>(`${child(studentId)}/invoices/${invoiceId}/pay`, input),
+
+  setAlertChannel: (studentId: string, channel: ParentAlertChannel) =>
+    apiClient.put<ApiResponse<{ channel: ParentAlertChannel }>>(`${child(studentId)}/alert-channel`, { channel }),
 
   verifyPayment: (studentId: string, reference: string) =>
     apiClient.post<ApiResponse<Invoice>>(`${child(studentId)}/payments/verify/${encodeURIComponent(reference)}`),

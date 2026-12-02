@@ -6,9 +6,12 @@ import EmptyState from "@/components/shared/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { AddGuardianModal } from "@/components/guardians/AddGuardianModal";
 import { GuardianStatusBadge } from "@/components/guardians/GuardianStatusBadge";
+import { AlertChannelSelect } from "@/components/parent-alerts/AlertChannelSelect";
+import { useAuth } from "@/hooks/useAuth";
 import { useGuardianMutations } from "@/hooks/useGuardianMutations";
 import { useStudentGuardians } from "@/hooks/useStudentGuardians";
 import { CARD, DANGER_ICON_BUTTON, PRIMARY_BUTTON } from "@/lib/form-styles";
+import { FEATURE, userHasFeature } from "@/lib/features";
 import { RELATIONSHIP_LABEL } from "@/lib/guardians";
 import { formatDate } from "@/lib/utils";
 import type { Guardian } from "@/types/guardian";
@@ -19,7 +22,9 @@ interface StudentGuardiansPanelProps {
 
 export const StudentGuardiansPanel = ({ studentId }: StudentGuardiansPanelProps) => {
   const { data: guardians, isLoading, isError } = useStudentGuardians(studentId);
-  const { remove } = useGuardianMutations(studentId);
+  const { remove, setAlertChannel } = useGuardianMutations(studentId);
+  const { user } = useAuth();
+  const alertsOn = userHasFeature(user, FEATURE.PARENT_ALERTS);
   const [isAdding, setIsAdding] = useState(false);
   const [removing, setRemoving] = useState<Guardian | null>(null);
 
@@ -64,6 +69,15 @@ export const StudentGuardiansPanel = ({ studentId }: StudentGuardiansPanelProps)
                   {guardian.inviteExpiresAt && <span>Link expires {formatDate(guardian.inviteExpiresAt)}</span>}
                 </p>
               </div>
+              {alertsOn && (
+                <AlertChannelSelect
+                  id={`alert-channel-${guardian.id}`}
+                  label="Alerts"
+                  value={guardian.alertChannel}
+                  disabled={!guardian.phone || setAlertChannel.isPending}
+                  onChange={(channel) => setAlertChannel.mutate({ guardianId: guardian.id, channel })}
+                />
+              )}
               <button
                 type="button"
                 className={DANGER_ICON_BUTTON}

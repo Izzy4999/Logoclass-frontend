@@ -4,7 +4,8 @@ import { guardiansApi } from "@/api/guardians";
 import { toastApiError } from "@/lib/api-error";
 import { GUARDIAN_QUERY_KEY } from "@/lib/guardians";
 import { toast } from "@/lib/toast";
-import type { GuardianInput } from "@/types/guardian";
+import { ALERT_CHANNEL_LABEL } from "@/lib/parent-alerts";
+import type { GuardianInput, ParentAlertChannel } from "@/types/guardian";
 
 export const useGuardianMutations = (studentId: string) => {
   const queryClient = useQueryClient();
@@ -29,5 +30,15 @@ export const useGuardianMutations = (studentId: string) => {
     onError: toastApiError("Could not remove the guardian"),
   });
 
-  return { add, remove };
+  const setAlertChannel = useMutation({
+    mutationFn: ({ guardianId, channel }: { guardianId: string; channel: ParentAlertChannel }) =>
+      guardiansApi.setAlertChannel(studentId, guardianId, channel),
+    onSuccess: async (_res, { channel }) => {
+      toast.success("Alerts updated", channel === "OFF" ? "This guardian gets no alerts." : `Alerts go by ${ALERT_CHANNEL_LABEL[channel]}.`);
+      await refresh();
+    },
+    onError: toastApiError("Could not change the alert channel"),
+  });
+
+  return { add, remove, setAlertChannel };
 };

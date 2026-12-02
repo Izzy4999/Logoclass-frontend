@@ -2,12 +2,13 @@ import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
-  MessageCircleQuestion,
+  MessageCircleQuestion, BellRing,
 } from "lucide-react";
 
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
+import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import type { SchoolLabels } from "@/types/academic";
@@ -67,6 +68,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
     items: [
       { label: "Users", path: "/users", icon: Users, permission: "MANAGE_USERS" },
       { label: "Bulk import", path: IMPORT_ROUTE, icon: FileUp, permission: "MANAGE_USERS", feature: FEATURE.BULK_IMPORT },
+      { label: "Parent alerts", path: PARENT_ALERTS_ROUTE, icon: BellRing, permission: "MANAGE_USERS", feature: FEATURE.PARENT_ALERTS },
       { label: "Roles", path: "/roles", icon: Shield, permission: "MANAGE_ROLES" },
       { label: "Fees", path: "/fees", icon: CreditCard, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
       { label: "Invoices", path: "/invoices", icon: Receipt, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },

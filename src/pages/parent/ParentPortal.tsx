@@ -3,6 +3,7 @@ import { Users } from "lucide-react";
 import EmptyState from "@/components/shared/EmptyState";
 import PageHeader from "@/components/shared/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ChildAlertSettings } from "@/components/parent/ChildAlertSettings";
 import { ChildAttendancePanel } from "@/components/parent/ChildAttendancePanel";
 import { ChildFeesPanel } from "@/components/parent/ChildFeesPanel";
 import { ChildResultsPanel } from "@/components/parent/ChildResultsPanel";
@@ -50,6 +51,7 @@ const ParentPortal = () => {
       {child && (
         <>
           <ChildSwitcher options={children} selectedId={child.studentId} onSelect={(studentId) => select({ child: studentId })} />
+          {child.sections.alerts && <ChildAlertSettings key={child.studentId} child={child} />}
           <PortalTabs active={activeTab} hidden={hidden} onSelect={(next) => select({ tab: next })} />
           <div key={`${child.studentId}-${activeTab}`}>
             {activeTab === "attendance" && <ChildAttendancePanel studentId={child.studentId} />}
