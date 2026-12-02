@@ -7,11 +7,12 @@ import { L } from "./lazy";
 import { FEATURE } from "@/lib/features";
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
-import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
+import { RESULTS_READER_PERMISSIONS, RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
 import { IMPORT_ROUTE } from "@/lib/imports";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
+import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -143,6 +144,19 @@ export const router = createBrowserRouter([
               {
                 element: <PermissionRoute permissions={["MANAGE_CLASSES"]} />,
                 children: [{ path: COURSE_REGISTRATION_ROUTE.SETUP, element: L(() => import("@/pages/admin/CourseRegistrationSetup")) }],
+              },
+            ],
+          },
+
+          // GPA and transcripts (T2)
+          {
+            element: <FeatureRoute feature={FEATURE.GPA_TRANSCRIPTS} />,
+            children: [
+              { path: ACADEMIC_RECORDS_ROUTE.MINE, element: L(() => import("@/pages/student/MyTranscript")) },
+              { path: ACADEMIC_RECORDS_ROUTE.VIEW, element: L(() => import("@/pages/TranscriptView")) },
+              {
+                element: <PermissionRoute permissions={RESULTS_READER_PERMISSIONS} />,
+                children: [{ path: ACADEMIC_RECORDS_ROUTE.STAFF, element: L(() => import("@/pages/admin/Transcripts")) }],
               },
             ],
           },

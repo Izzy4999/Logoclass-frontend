@@ -2,7 +2,7 @@ import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
-  MessageCircleQuestion, BellRing, BookOpenCheck,
+  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap,
 } from "lucide-react";
 
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
@@ -10,7 +10,8 @@ import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
-import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
+import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
+import { RESULTS_READER_PERMISSIONS, RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import type { SchoolLabels } from "@/types/academic";
 import type { NavGroup, NavItem } from "@/types/navigation";
@@ -51,6 +52,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
       { label: "Timetable", path: "/timetable", icon: CalendarDays, permission: "MANAGE_TIMETABLE" },
       { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
       { label: "Results", path: RESULTS_ROUTE.ENTRY, icon: Award, anyPermission: RESULTS_STAFF_PERMISSIONS, feature: FEATURE.RESULTS },
+      { label: "GPA and transcripts", path: ACADEMIC_RECORDS_ROUTE.STAFF, icon: GraduationCap, anyPermission: RESULTS_READER_PERMISSIONS, feature: FEATURE.GPA_TRANSCRIPTS },
       { label: "Results setup", path: RESULTS_ROUTE.SETUP, icon: SlidersHorizontal, permission: "MANAGE_RESULTS", feature: FEATURE.RESULTS },
     ],
   },
@@ -100,6 +102,7 @@ export const TEACHER_NAV: NavGroup[] = [
     title: NAV_GROUP.ACADEMICS,
     items: [
       { label: "Results", path: RESULTS_ROUTE.ENTRY, icon: Award, anyPermission: RESULTS_STAFF_PERMISSIONS, feature: FEATURE.RESULTS },
+      { label: "GPA and transcripts", path: ACADEMIC_RECORDS_ROUTE.STAFF, icon: GraduationCap, anyPermission: RESULTS_READER_PERMISSIONS, feature: FEATURE.GPA_TRANSCRIPTS },
       { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
     ],
   },
@@ -116,6 +119,7 @@ export const STUDENT_NAV: NavGroup[] = [
       { label: "Quizzes", path: "/quizzes", icon: PenTool, alwaysShow: true, feature: FEATURE.QUIZZES },
       { label: "Exams", path: "/exams", icon: FileText, alwaysShow: true },
       { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.MINE, icon: BookOpenCheck, alwaysShow: true, feature: FEATURE.COURSE_REGISTRATION },
+      { label: "Transcript", path: ACADEMIC_RECORDS_ROUTE.MINE, icon: GraduationCap, alwaysShow: true, feature: FEATURE.GPA_TRANSCRIPTS },
     ],
   },
   {

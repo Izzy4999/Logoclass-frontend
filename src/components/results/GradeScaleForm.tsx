@@ -13,18 +13,18 @@ import { gradeScaleSchema, type GradeScaleForm as GradeScaleValues } from "@/sch
 import type { GradeBand } from "@/types/result";
 
 const STARTER_SCALE: GradeScaleValues["bands"] = [
-  { grade: "A", minScore: "70", remark: "Excellent" },
-  { grade: "B", minScore: "60", remark: "Very good" },
-  { grade: "C", minScore: "50", remark: "Credit" },
-  { grade: "D", minScore: "45", remark: "Pass" },
-  { grade: "E", minScore: "40", remark: "Weak pass" },
-  { grade: "F", minScore: "0", remark: "Fail" },
+  { grade: "A", minScore: "70", remark: "Excellent", gradePoint: "" },
+  { grade: "B", minScore: "60", remark: "Very good", gradePoint: "" },
+  { grade: "C", minScore: "50", remark: "Credit", gradePoint: "" },
+  { grade: "D", minScore: "45", remark: "Pass", gradePoint: "" },
+  { grade: "E", minScore: "40", remark: "Weak pass", gradePoint: "" },
+  { grade: "F", minScore: "0", remark: "Fail", gradePoint: "" },
 ];
 
 const valuesOf = (bands: GradeBand[] | undefined): GradeScaleValues => ({
   bands:
     bands && bands.length > 0
-      ? bands.map((b) => ({ grade: b.grade, minScore: String(Number(b.minScore)), remark: b.remark ?? "" }))
+      ? bands.map((b) => ({ grade: b.grade, minScore: String(Number(b.minScore)), remark: b.remark ?? "", gradePoint: b.gradePoint === null ? "" : String(Number(b.gradePoint)) }))
       : STARTER_SCALE,
 });
 
@@ -42,28 +42,37 @@ export const GradeScaleForm = () => {
   }, [bands, reset]);
 
   const submit = (form: GradeScaleValues): void =>
-    save.mutate(form.bands.map((b) => ({ grade: b.grade, minScore: b.minScore, ...(b.remark && { remark: b.remark }) })));
+    save.mutate(
+      form.bands.map((b) => ({
+        grade: b.grade,
+        minScore: b.minScore,
+        ...(b.remark && { remark: b.remark }),
+        ...(b.gradePoint && { gradePoint: b.gradePoint }),
+      })),
+    );
 
   return (
     <section className={cn(CARD, "p-5")} aria-labelledby="grade-scale-heading">
       <h2 id="grade-scale-heading" className="text-base font-semibold">Grade scale</h2>
       <p className="text-sm text-muted-foreground mt-0.5 mb-4">
-        A total earns the grade of the highest band it reaches. One band must start at 0.
+        A total earns the grade of the highest band it reaches. One band must start at 0. Grade points are optional and
+        drive GPA; above 0 counts as a pass.
         {bands?.length === 0 && " A common Nigerian scale is filled in for you; save it or change it."}
       </p>
       {isLoading && <Skeleton className="h-40 w-full" />}
       {isError && <p className="text-sm text-destructive">The grade scale could not be loaded.</p>}
       {!isLoading && !isError && (
         <form onSubmit={handleSubmit(submit)} className="space-y-2">
-          <div className="grid grid-cols-[5rem_7rem_1fr_2rem] gap-2 text-xs font-medium text-muted-foreground">
+          <div className="grid grid-cols-[5rem_7rem_5rem_1fr_2rem] gap-2 text-xs font-medium text-muted-foreground">
             <span>Grade</span>
             <span>From total</span>
+            <span>Points</span>
             <span>Remark</span>
           </div>
           {fields.map((field, i) => {
             const bandErrors = errors.bands?.[i];
             return (
-              <div key={field.id} className="grid grid-cols-[5rem_7rem_1fr_2rem] items-start gap-2">
+              <div key={field.id} className="grid grid-cols-[5rem_7rem_5rem_1fr_2rem] items-start gap-2">
                 <div>
                   <input aria-label={`Grade ${i + 1}`} {...register(`bands.${i}.grade`)} className={cn(inputClass(Boolean(bandErrors?.grade)), "mt-0")} />
                   {bandErrors?.grade && <p className="text-xs text-destructive mt-1">{bandErrors.grade.message}</p>}
@@ -71,6 +80,10 @@ export const GradeScaleForm = () => {
                 <div>
                   <input aria-label={`Lowest total for grade ${i + 1}`} inputMode="decimal" {...register(`bands.${i}.minScore`)} className={cn(inputClass(Boolean(bandErrors?.minScore)), "mt-0 tabular-nums")} />
                   {bandErrors?.minScore && <p className="text-xs text-destructive mt-1">{bandErrors.minScore.message}</p>}
+                </div>
+                <div>
+                  <input aria-label={`Grade points for grade ${i + 1}`} inputMode="decimal" {...register(`bands.${i}.gradePoint`)} className={cn(inputClass(Boolean(bandErrors?.gradePoint)), "mt-0 tabular-nums")} />
+                  {bandErrors?.gradePoint && <p className="text-xs text-destructive mt-1">{bandErrors.gradePoint.message}</p>}
                 </div>
                 <input aria-label={`Remark ${i + 1}`} {...register(`bands.${i}.remark`)} className={cn(inputClass(Boolean(bandErrors?.remark)), "mt-0")} />
                 <button type="button" className={cn(DANGER_ICON_BUTTON, "mt-1.5")} aria-label={`Remove band ${i + 1}`} onClick={() => remove(i)}>
@@ -86,7 +99,7 @@ export const GradeScaleForm = () => {
               type="button"
               className={SECONDARY_BUTTON}
               disabled={fields.length >= MAX_GRADE_BANDS}
-              onClick={() => append({ grade: "", minScore: "", remark: "" })}
+              onClick={() => append({ grade: "", minScore: "", remark: "", gradePoint: "" })}
             >
               <Plus className="h-4 w-4" /> Add band
             </button>

@@ -32,12 +32,14 @@ export interface GradeBand {
   grade: string;
   minScore: string;
   remark: string | null;
+  gradePoint: string | null;
 }
 
 export interface GradeBandInput {
   grade: string;
   minScore: string;
   remark?: string;
+  gradePoint?: string;
 }
 
 export interface ClassTermKey {

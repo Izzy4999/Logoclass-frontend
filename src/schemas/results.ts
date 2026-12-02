@@ -23,6 +23,8 @@ export const assessmentComponentSchema = z.object({
 });
 export type AssessmentComponentForm = z.infer<typeof assessmentComponentSchema>;
 
+const GRADE_POINT = /^(10(\.0{1,2})?|\d(\.\d{1,2})?)$/;
+
 export const gradeScaleSchema = z
   .object({
     bands: z
@@ -31,6 +33,7 @@ export const gradeScaleSchema = z
           grade: z.string().trim().min(1, "Grade is required").max(GRADE_MAX),
           minScore: decimal.refine((v) => Number(v) <= WEIGHTS_WHOLE, `At most ${WEIGHTS_WHOLE}`),
           remark: z.string().trim().max(REMARK_MAX),
+          gradePoint: z.string().trim().regex(GRADE_POINT, "0 to 10, up to 2 decimals").or(z.literal("")),
         }),
       )
       .min(1, "Add at least one band")
@@ -39,6 +42,10 @@ export const gradeScaleSchema = z
   .superRefine(({ bands }, ctx) => {
     if (!bands.some((b) => Number(b.minScore) === 0)) {
       ctx.addIssue({ code: "custom", path: ["bands"], message: "One band must start at 0 so every total gets a grade" });
+    }
+    const withPoints = bands.filter((b) => b.gradePoint !== "").length;
+    if (withPoints > 0 && withPoints < bands.length) {
+      ctx.addIssue({ code: "custom", path: ["bands"], message: "Give every band a grade point, or none" });
     }
     const seen = new Set<string>();
     bands.forEach((band, i) => {
