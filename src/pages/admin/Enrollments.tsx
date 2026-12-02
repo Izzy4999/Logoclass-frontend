@@ -9,6 +9,7 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import Modal from "@/components/shared/Modal";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import InfiniteSelect from "@/components/shared/InfiniteSelect";
+import { ProgrammeOptions } from "@/components/course-registration/ProgrammeOptions";
 import { enrollmentsApi, gradeLevelsApi, classesApi, academicYearsApi } from "@/api/classes";
 import { useCurrentAcademicYear } from "@/hooks/useCurrentAcademicYear";
 import { usersApi } from "@/api/users";
@@ -28,6 +29,7 @@ const createSchema = z.object({
   studentId: z.string().min(1, "Student is required"),
   gradeLevelId: z.string().min(1, "Grade level is required"),
   classSectionId: z.string().optional(),
+  programmeId: z.string().optional(),
   academicYearId: z.string().min(1, "Academic year is required"),
 });
 type CreateEnrollmentForm = z.infer<typeof createSchema>;
@@ -35,6 +37,7 @@ type CreateEnrollmentForm = z.infer<typeof createSchema>;
 const editSchema = z.object({
   status: z.string().optional(),
   classSectionId: z.string().optional(),
+  programmeId: z.string().optional(),
   note: z.string().optional(),
 });
 type EditEnrollmentForm = z.infer<typeof editSchema>;
@@ -102,6 +105,7 @@ export default function Enrollments() {
       studentId: data.studentId,
       gradeLevelId: data.gradeLevelId,
       classSectionId: data.classSectionId || undefined,
+      programmeId: data.programmeId || undefined,
       academicYearId: data.academicYearId,
     }),
     onSuccess: () => { setCreateOpen(false); resetCreate(); setServerError(""); invalidate(); },
@@ -112,6 +116,7 @@ export default function Enrollments() {
     mutationFn: (data: EditEnrollmentForm) => enrollmentsApi.update(editTarget!.id, {
       status: data.status || undefined,
       classSectionId: data.classSectionId || undefined,
+      programmeId: data.programmeId || undefined,
       note: data.note || undefined,
     }),
     onSuccess: () => { setEditTarget(null); invalidate(); },
@@ -184,7 +189,7 @@ export default function Enrollments() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
-                        <button onClick={() => { setEditTarget(e); resetEdit({ status: e.status, classSectionId: e.classSection?.id ?? "", note: e.note ?? "" }); }}
+                        <button onClick={() => { setEditTarget(e); resetEdit({ status: e.status, classSectionId: e.classSection?.id ?? "", programmeId: e.programme?.id ?? "", note: e.note ?? "" }); }}
                           className="p-1.5 rounded text-muted-foreground hover:bg-slate-100"><Edit2 className="h-3.5 w-3.5" /></button>
                         <button onClick={() => setDeleteTarget(e)} className="p-1.5 rounded text-red-500 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>
@@ -251,6 +256,14 @@ export default function Enrollments() {
               {classes.map(c => <option key={c.id} value={c.id}>{c.name} {c.section ?? ""}</option>)}
             </select>
           </div>
+          <div>
+            <label className="text-xs font-medium text-muted-foreground">Programme (optional)</label>
+            <select {...registerCreate("programmeId")}
+              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 bg-white">
+              <option value="">— None —</option>
+              <ProgrammeOptions />
+            </select>
+          </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setCreateOpen(false)} className="px-3 py-1.5 text-sm border border-slate-200 rounded-lg text-muted-foreground hover:bg-slate-50">Cancel</button>
             <button type="submit" disabled={createMut.isPending} className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50">
@@ -276,6 +289,14 @@ export default function Enrollments() {
               className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 bg-white">
               <option value="">— Not assigned —</option>
               {classes.map(c => <option key={c.id} value={c.id}>{c.name} {c.section ?? ""}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted-foreground">Programme (optional)</label>
+            <select {...registerEdit("programmeId")}
+              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/30 bg-white">
+              <option value="">— None —</option>
+              <ProgrammeOptions />
             </select>
           </div>
           <div>

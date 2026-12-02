@@ -11,6 +11,7 @@ import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
 import { IMPORT_ROUTE } from "@/lib/imports";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
+import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -131,6 +132,18 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permissions={["MANAGE_LESSONS"]} />,
             children: [
               { path: "/curriculum", element: L(() => import("@/pages/admin/Curriculum")) },
+            ],
+          },
+
+          // Course registration (T1)
+          {
+            element: <FeatureRoute feature={FEATURE.COURSE_REGISTRATION} />,
+            children: [
+              { path: COURSE_REGISTRATION_ROUTE.MINE, element: L(() => import("@/pages/student/CourseRegistration")) },
+              {
+                element: <PermissionRoute permissions={["MANAGE_CLASSES"]} />,
+                children: [{ path: COURSE_REGISTRATION_ROUTE.SETUP, element: L(() => import("@/pages/admin/CourseRegistrationSetup")) }],
+              },
             ],
           },
 

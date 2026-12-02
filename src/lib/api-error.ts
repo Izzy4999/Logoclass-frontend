@@ -9,3 +9,7 @@ const FALLBACK_MESSAGE = "Please try again.";
 export const toastApiError = (title: string) => (error: AxiosError<ApiError>): void => {
   toast.error(title, error.response?.data?.message ?? FALLBACK_MESSAGE);
 };
+
+/** The server's message for a failed request, for inline notices on a page that could not load. */
+export const apiErrorMessage = (error: unknown, fallback: string): string =>
+  (error as AxiosError<ApiError> | null)?.response?.data?.message ?? fallback;

@@ -2,13 +2,14 @@ import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
-  MessageCircleQuestion, BellRing,
+  MessageCircleQuestion, BellRing, BookOpenCheck,
 } from "lucide-react";
 
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
+import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 import { RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import type { SchoolLabels } from "@/types/academic";
@@ -46,6 +47,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
       { label: "Curriculum", path: "/curriculum", icon: ListTree, permission: "MANAGE_LESSONS" },
       { label: "Academic years", path: "/academic-years", icon: Calendar, permission: "MANAGE_CLASSES" },
       { label: "Enrolments", path: "/enrollments", icon: UserCheck, permission: "MANAGE_CLASSES" },
+      { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.SETUP, icon: BookOpenCheck, permission: "MANAGE_CLASSES", feature: FEATURE.COURSE_REGISTRATION },
       { label: "Timetable", path: "/timetable", icon: CalendarDays, permission: "MANAGE_TIMETABLE" },
       { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
       { label: "Results", path: RESULTS_ROUTE.ENTRY, icon: Award, anyPermission: RESULTS_STAFF_PERMISSIONS, feature: FEATURE.RESULTS },
@@ -113,6 +115,7 @@ export const STUDENT_NAV: NavGroup[] = [
       { label: "Assignments", path: "/assignments", icon: ClipboardList, alwaysShow: true },
       { label: "Quizzes", path: "/quizzes", icon: PenTool, alwaysShow: true, feature: FEATURE.QUIZZES },
       { label: "Exams", path: "/exams", icon: FileText, alwaysShow: true },
+      { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.MINE, icon: BookOpenCheck, alwaysShow: true, feature: FEATURE.COURSE_REGISTRATION },
     ],
   },
   {

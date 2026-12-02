@@ -60,6 +60,10 @@ export interface Term {
   startDate: string;
   endDate: string;
   isCurrent: boolean;
+  registrationOpensAt?: string | null;
+  registrationClosesAt?: string | null;
+  minCreditLoad?: number | null;
+  maxCreditLoad?: number | null;
 }
 
 export interface StudentEnrollment {
@@ -67,6 +71,7 @@ export interface StudentEnrollment {
   student: { id: string; firstName: string; lastName: string };
   gradeLevel: GradeLevel;
   classSection: ClassSection | null;
+  programme: { id: string; name: string } | null;
   academicYear: AcademicYear;
   status: "ENROLLED" | "PROMOTED" | "REPEATED" | "GRADUATED" | "TRANSFERRED" | "WITHDRAWN";
   promotedAt: string | null;
