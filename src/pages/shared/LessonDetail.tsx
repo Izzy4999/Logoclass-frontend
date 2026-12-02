@@ -8,6 +8,8 @@ import { AskPanel } from "@/components/ai/ask/AskPanel";
 import { LessonAiSourcesPanel } from "@/components/ai/LessonAiSourcesPanel";
 import { LessonPassageSearch } from "@/components/ai/LessonPassageSearch";
 import { StudyPackPanel } from "@/components/ai/study-pack/StudyPackPanel";
+import { LessonNotePanel } from "@/components/ai/teacher-tools/LessonNotePanel";
+import { QuestionBankPanel } from "@/components/ai/teacher-tools/QuestionBankPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { FEATURE, userHasFeature } from "@/lib/features";
 import { lessonsApi } from "@/api/lessons";
@@ -34,7 +36,8 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function LessonDetail() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
+  const { user, can } = useAuth();
+  const showTeacherTools = userHasFeature(user, FEATURE.AI_TOOLS);
   const showAi = userHasFeature(user, FEATURE.AI_STUDY_PACK);
   const showAsk = userHasFeature(user, FEATURE.AI_STUDY_PARTNER);
 
@@ -132,6 +135,9 @@ export default function LessonDetail() {
           </div>
         )}
       </div>
+
+      {showTeacherTools && can("MANAGE_LESSONS") && <LessonNotePanel lessonId={lesson.id} />}
+      {showTeacherTools && (can("MANAGE_QUIZZES") || can("MANAGE_EXAMS")) && <QuestionBankPanel lessonId={lesson.id} />}
 
       {showAsk && <AskPanel lessonId={lesson.id} subject={lesson.subject ?? null} />}
 
