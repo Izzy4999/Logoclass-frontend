@@ -7,14 +7,15 @@ import {
 } from "recharts";
 import {
   Users, School, UserCheck, ClipboardList,
-  Wallet, Video, TrendingUp, TrendingDown,
+  Wallet, Video,
 } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
+import EmptyState from "@/components/shared/EmptyState";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  overviewStats, attendanceTrend, enrollmentTrend, paymentTrend,
-  assignmentCompletion, roleDistribution, quizPerformance,
-} from "@/lib/analyticsData";
+import { useSchoolAnalytics } from "@/hooks/useSchoolAnalytics";
+
+const ROLE_COLORS = ["#6366f1", "#22c55e", "#f97316", "#1e40af", "#0ea5e9", "#a855f7", "#94a3b8"];
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 const fmt = (n: number) =>
@@ -67,15 +68,32 @@ function CustomTooltip({ active, payload, label }: {
 // ─── main component ───────────────────────────────────────────────────────────
 export default function AnalyticsPage() {
   const { user } = useAuth();
-  const s = overviewStats;
+  const { data, isLoading, isError, refetch } = useSchoolAnalytics();
+
+  if (isLoading) return <LoadingSpinner />;
+  if (isError || !data) {
+    return (
+      <EmptyState
+        title="Couldn't load analytics"
+        description="Something went wrong. Please try again."
+        action={
+          <button onClick={() => refetch()} className="px-3 py-1.5 text-xs border rounded-md hover:bg-muted">
+            Retry
+          </button>
+        }
+      />
+    );
+  }
+
+  const s = data.overview;
 
   const topStats = [
-    { title: "Total Users",        value: s.totalUsers,                  sub: "All roles",            icon: Users,       color: "text-primary",    bg: "bg-blue-50",    trend: +8  },
-    { title: "Class Sections",     value: s.totalClasses,                sub: "Active classes",       icon: School,      color: "text-purple-600", bg: "bg-purple-50",  trend: +2  },
-    { title: "Avg Attendance",     value: `${s.avgAttendanceRate}%`,     sub: "This month",           icon: UserCheck,   color: "text-green-600",  bg: "bg-green-50",   trend: +5  },
-    { title: "Assignments",        value: s.totalAssignments,            sub: `${s.pendingAssignments} pending`, icon: ClipboardList, color: "text-orange-600", bg: "bg-orange-50", trend: -3 },
-    { title: "Revenue Collected",  value: fmt(s.revenueCollected),       sub: "Academic year",        icon: Wallet,      color: "text-emerald-600",bg: "bg-emerald-50", trend: +12 },
-    { title: "Live Classes Held",  value: s.liveClassesHeld,             sub: "This semester",        icon: Video,       color: "text-sky-600",    bg: "bg-sky-50",     trend: +6  },
+    { title: "Total Users",        value: s.totalUsers,                  sub: "All roles",            icon: Users,       color: "text-primary",    bg: "bg-blue-50"    },
+    { title: "Class Sections",     value: s.totalClasses,                sub: "All classes",          icon: School,      color: "text-purple-600", bg: "bg-purple-50"  },
+    { title: "Avg Attendance",     value: `${s.attendanceRateThisMonth}%`, sub: "This month",         icon: UserCheck,   color: "text-green-600",  bg: "bg-green-50"   },
+    { title: "Assignments",        value: s.totalAssignments,            sub: "All time",             icon: ClipboardList, color: "text-orange-600", bg: "bg-orange-50" },
+    { title: "Revenue Collected",  value: fmt(s.revenueCollected),       sub: "Last 7 months",        icon: Wallet,      color: "text-emerald-600",bg: "bg-emerald-50" },
+    { title: "Live Classes Held",  value: s.liveClassesHeld,             sub: "All time",             icon: Video,       color: "text-sky-600",    bg: "bg-sky-50"     },
   ];
 
   return (
@@ -101,16 +119,7 @@ export default function AnalyticsPage() {
             </div>
             <p className="text-xs text-muted-foreground font-medium truncate">{s.title}</p>
             <p className="text-xl font-bold text-foreground mt-0.5">{s.value}</p>
-            <div className="flex items-center gap-1 mt-1">
-              {s.trend > 0
-                ? <TrendingUp className="h-3 w-3 text-green-500" />
-                : <TrendingDown className="h-3 w-3 text-red-500" />
-              }
-              <span className={`text-xs font-medium ${s.trend > 0 ? "text-green-600" : "text-red-600"}`}>
-                {Math.abs(s.trend)}% vs last month
-              </span>
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">{s.sub}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{s.sub}</p>
           </motion.div>
         ))}
       </div>
@@ -120,7 +129,7 @@ export default function AnalyticsPage() {
         <div className="lg:col-span-2">
           <ChartCard title="Attendance Trend" subtitle="Monthly attendance rate (%)">
             <ResponsiveContainer width="100%" height={240}>
-              <AreaChart data={attendanceTrend}>
+              <AreaChart data={data.attendanceTrend}>
                 <defs>
                   <linearGradient id="attGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%"  stopColor="#1e40af" stopOpacity={0.18} />
@@ -129,7 +138,7 @@ export default function AnalyticsPage() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis domain={[60, 100]} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} unit="%" />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} unit="%" />
                 <Tooltip content={<CustomTooltip />} />
                 <Area type="monotone" dataKey="rate" name="Attendance %" stroke="#1e40af" strokeWidth={2.5} fill="url(#attGrad)" dot={{ r: 3, fill: "#1e40af" }} />
               </AreaChart>
@@ -140,9 +149,9 @@ export default function AnalyticsPage() {
         <ChartCard title="User Distribution" subtitle="By role">
           <ResponsiveContainer width="100%" height={240}>
             <PieChart>
-              <Pie data={roleDistribution} cx="50%" cy="45%" innerRadius={55} outerRadius={85} paddingAngle={3} dataKey="value">
-                {roleDistribution.map((entry, i) => (
-                  <Cell key={i} fill={entry.color} />
+              <Pie data={data.roleDistribution} cx="50%" cy="45%" innerRadius={55} outerRadius={85} paddingAngle={3} dataKey="value">
+                {data.roleDistribution.map((entry, i) => (
+                  <Cell key={entry.name} fill={ROLE_COLORS[i % ROLE_COLORS.length]} />
                 ))}
               </Pie>
               <Tooltip formatter={(v) => [`${v} users`]} />
@@ -154,23 +163,21 @@ export default function AnalyticsPage() {
 
       {/* ── Row 2: Payments + Assignment completion ──────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-        <ChartCard title="Payment Collection" subtitle="Monthly collected vs outstanding (₦)">
+        <ChartCard title="Payment Collection" subtitle="Paid in each month (₦)">
           <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={paymentTrend} barSize={14} barGap={4}>
+            <BarChart data={data.paymentTrend} barSize={20}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
               <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}K`} />
               <Tooltip content={<CustomTooltip />} />
-              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey="collected"   name="Collected"   fill="#22c55e" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="outstanding" name="Outstanding" fill="#f97316" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="collected" name="Collected" fill="#22c55e" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
 
         <ChartCard title="Assignment Submission Rate" subtitle="By class (%)">
           <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={assignmentCompletion} layout="vertical" barSize={14}>
+            <BarChart data={data.submissionRates} layout="vertical" barSize={14}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
               <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} unit="%" />
               <YAxis dataKey="class" type="category" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={52} />
@@ -186,16 +193,16 @@ export default function AnalyticsPage() {
       {/* ── Row 3: Enrollment growth + Quiz performance ──────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2">
-          <ChartCard title="Enrollment Growth" subtitle="Students and teachers over time">
+          <ChartCard title="User Growth" subtitle="Total users and new sign-ups, last 7 months">
             <ResponsiveContainer width="100%" height={240}>
-              <LineChart data={enrollmentTrend}>
+              <LineChart data={data.userGrowth}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
-                <Line type="monotone" dataKey="students" name="Students" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="teachers"  name="Teachers"  stroke="#22c55e" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="total"         name="Total users" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="registrations" name="New users"   stroke="#22c55e" strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -203,7 +210,7 @@ export default function AnalyticsPage() {
 
         <ChartCard title="Quiz Performance" subtitle="Avg score vs pass rate (%)">
           <ResponsiveContainer width="100%" height={240}>
-            <RadarChart data={quizPerformance}>
+            <RadarChart data={data.quizPerformance}>
               <PolarGrid stroke="#f1f5f9" />
               <PolarAngleAxis dataKey="name" tick={{ fontSize: 9 }} />
               <Radar name="Avg Score" dataKey="avg"      stroke="#1e40af" fill="#1e40af" fillOpacity={0.2} />

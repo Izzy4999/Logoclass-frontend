@@ -7,9 +7,17 @@ import {
 } from "recharts";
 import { Building2, CheckCircle2, Clock, Ban, Users, TrendingUp } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
-import {
-  platformStats, schoolRegistrationTrend, platformSchoolStatus,
-} from "@/lib/analyticsData";
+import EmptyState from "@/components/shared/EmptyState";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { usePlatformStats } from "@/hooks/usePlatformStats";
+import type { TenantStatus } from "@/types/tenant";
+
+const STATUS_SLICES: { status: TenantStatus; name: string; color: string }[] = [
+  { status: "ACTIVE",    name: "Active",    color: "#22c55e" },
+  { status: "PENDING",   name: "Pending",   color: "#f59e0b" },
+  { status: "SUSPENDED", name: "Suspended", color: "#f97316" },
+  { status: "DISABLED",  name: "Disabled",  color: "#94a3b8" },
+];
 
 function ChartCard({ title, subtitle, children }: {
   title: string; subtitle?: string; children: React.ReactNode;
@@ -50,15 +58,34 @@ const CARD_VARIANTS = {
 };
 
 export default function SuperAnalytics() {
-  const p = platformStats;
+  const { data: p, isLoading, isError, refetch } = usePlatformStats();
+
+  if (isLoading) return <LoadingSpinner />;
+  if (isError || !p) {
+    return (
+      <EmptyState
+        title="Couldn't load platform analytics"
+        description="Something went wrong. Please try again."
+        action={
+          <button onClick={() => refetch()} className="px-3 py-1.5 text-xs border rounded-md hover:bg-muted">
+            Retry
+          </button>
+        }
+      />
+    );
+  }
+
+  const statusSlices = STATUS_SLICES
+    .map((s) => ({ ...s, value: p.statusCounts[s.status] ?? 0 }))
+    .filter((s) => s.value > 0);
 
   const topStats = [
     { title: "Total Schools",    value: p.totalSchools,    icon: Building2,   bg: "bg-blue-50",    color: "text-primary",    sub: `${p.newThisMonth} new this month` },
-    { title: "Active Schools",   value: p.activeSchools,   icon: CheckCircle2,bg: "bg-green-50",   color: "text-green-600",  sub: "Currently active" },
-    { title: "Pending Approval", value: p.pendingSchools,  icon: Clock,       bg: "bg-yellow-50",  color: "text-yellow-600", sub: "Awaiting review" },
-    { title: "Suspended",        value: p.suspendedSchools,icon: Ban,         bg: "bg-orange-50",  color: "text-orange-600", sub: "Needs action" },
+    { title: "Active Schools",   value: p.statusCounts.ACTIVE ?? 0,   icon: CheckCircle2,bg: "bg-green-50",   color: "text-green-600",  sub: "Currently active" },
+    { title: "Pending Approval", value: p.statusCounts.PENDING ?? 0,  icon: Clock,       bg: "bg-yellow-50",  color: "text-yellow-600", sub: "Awaiting review" },
+    { title: "Suspended",        value: p.statusCounts.SUSPENDED ?? 0,icon: Ban,         bg: "bg-orange-50",  color: "text-orange-600", sub: "Needs action" },
     { title: "Platform Users",   value: p.totalUsers.toLocaleString(), icon: Users, bg: "bg-purple-50", color: "text-purple-600", sub: "Across all schools" },
-    { title: "Growth Rate",      value: "+14%",            icon: TrendingUp,  bg: "bg-emerald-50", color: "text-emerald-600", sub: "Month over month" },
+    { title: "Growth Rate",      value: `${p.growthRate >= 0 ? "+" : ""}${p.growthRate}%`,            icon: TrendingUp,  bg: "bg-emerald-50", color: "text-emerald-600", sub: "Month over month" },
   ];
 
   return (
@@ -92,9 +119,9 @@ export default function SuperAnalytics() {
       {/* ── Row 1: School registrations + Status distribution ─────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
         <div className="lg:col-span-2">
-          <ChartCard title="School Growth" subtitle="New registrations and total active schools">
+          <ChartCard title="School Growth" subtitle="New registrations and total schools, last 7 months">
             <ResponsiveContainer width="100%" height={260}>
-              <AreaChart data={schoolRegistrationTrend}>
+              <AreaChart data={p.trend}>
                 <defs>
                   <linearGradient id="activeGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%"  stopColor="#1e40af" stopOpacity={0.15} />
@@ -106,7 +133,7 @@ export default function SuperAnalytics() {
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
-                <Area type="monotone" dataKey="active"        name="Active Schools"      stroke="#1e40af" strokeWidth={2.5} fill="url(#activeGrad)" dot={{ r: 3 }} />
+                <Area type="monotone" dataKey="total"         name="Total Schools"      stroke="#1e40af" strokeWidth={2.5} fill="url(#activeGrad)" dot={{ r: 3 }} />
                 <Bar  dataKey="registrations" name="New Registrations" fill="#22c55e" radius={[4, 4, 0, 0]} />
               </AreaChart>
             </ResponsiveContainer>
@@ -117,7 +144,7 @@ export default function SuperAnalytics() {
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>
               <Pie
-                data={platformSchoolStatus}
+                data={statusSlices}
                 cx="50%" cy="42%"
                 innerRadius={60} outerRadius={90}
                 paddingAngle={4}
@@ -125,8 +152,8 @@ export default function SuperAnalytics() {
                 label={({ name, value }) => `${name}: ${value}`}
                 labelLine={false}
               >
-                {platformSchoolStatus.map((entry, i) => (
-                  <Cell key={i} fill={entry.color} />
+                {statusSlices.map((entry) => (
+                  <Cell key={entry.status} fill={entry.color} />
                 ))}
               </Pie>
               <Tooltip formatter={(v) => [`${v} schools`]} />
@@ -139,7 +166,7 @@ export default function SuperAnalytics() {
       {/* ── Row 2: Monthly new registrations bar ─────────────────────────── */}
       <ChartCard title="Monthly School Registrations" subtitle="New schools joining the platform each month">
         <ResponsiveContainer width="100%" height={220}>
-          <BarChart data={schoolRegistrationTrend} barSize={32}>
+          <BarChart data={p.trend} barSize={32}>
             <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
             <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />

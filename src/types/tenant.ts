@@ -46,3 +46,18 @@ export interface UpdateTenantDto {
   brandSecondaryColor?: string | null;
   recordingConsent?: boolean;
 }
+
+export interface MonthlyGrowthPoint {
+  month: string;
+  registrations: number;
+  total: number;
+}
+
+export interface PlatformStats {
+  totalSchools: number;
+  statusCounts: Record<TenantStatus, number>;
+  totalUsers: number;
+  newThisMonth: number;
+  growthRate: number;
+  trend: MonthlyGrowthPoint[];
+}
