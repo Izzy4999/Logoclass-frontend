@@ -202,3 +202,35 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Native select: replace the browser arrow with a spaced chevron (select-chevron-spacing skill).
+   Unlayered with (0,2,1) specificity so it beats px-3/px-2 utilities; multi/list selects have no arrow. */
+select:not([multiple]):not([size]) {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  /* inset 12px (matches px-3) + icon 16px + 12px gap before the text */
+  padding-inline-end: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234D5E6C' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  text-overflow: ellipsis;
+}
+
+.dark select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%239FAFBC' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+[dir="rtl"] select:not([multiple]):not([size]) {
+  background-position: left 0.75rem center;
+}
+
+select:not([multiple]):not([size]):disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+select::-ms-expand {
+  display: none;
+}
