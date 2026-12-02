@@ -1,70 +1,46 @@
-import { useQuery } from "@tanstack/react-query";
-import { tenantsApi } from "@/api/tenants";
 import PageHeader from "@/components/shared/PageHeader";
-import StatsCard from "@/components/shared/StatsCard";
-import { Building2, CheckCircle2, Clock, XCircle } from "lucide-react";
-import { formatDate } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { QueryErrorPanel } from "@/components/super/QueryErrorPanel";
+import { AttentionRegister } from "@/components/super/overview/AttentionRegister";
+import { MoneyPanel } from "@/components/super/overview/MoneyPanel";
+import { UsagePanel } from "@/components/super/overview/UsagePanel";
+import { Panel } from "@/components/ui/Panel";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { usePlatformOverview } from "@/hooks/usePlatformOverview";
 
-export default function SuperDashboard() {
-  const { data: tenants } = useQuery({
-    queryKey: ["tenants", {}],
-    queryFn: () => tenantsApi.list({ page: 1, limit: 100 }),
-  });
+const OverviewSkeleton = () => (
+  <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]" aria-busy="true">
+    <Panel className="space-y-3 p-6">
+      <Skeleton className="h-6 w-1/3" />
+      {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+    </Panel>
+    <div className="grid gap-5">
+      <Panel className="space-y-3 p-6"><Skeleton className="h-6 w-1/4" /><Skeleton className="h-28 w-full" /></Panel>
+      <Panel className="space-y-3 p-6"><Skeleton className="h-6 w-1/4" /><Skeleton className="h-24 w-full" /></Panel>
+    </div>
+  </div>
+);
 
-  const all = tenants?.data.data ?? [];
-  const active = all.filter((t) => t.status === "ACTIVE").length;
-  const pending = all.filter((t) => t.status === "PENDING").length;
-  const suspended = all.filter((t) => t.status === "SUSPENDED").length;
+const SuperDashboard = () => {
+  const overview = usePlatformOverview();
 
   return (
     <div>
-      <PageHeader title="Super Admin Dashboard" description="Overview of all schools on LogosClass" />
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatsCard title="Total Schools" value={all.length} icon={Building2} />
-        <StatsCard title="Active" value={active} icon={CheckCircle2} iconColor="text-cta" />
-        <StatsCard title="Pending Approval" value={pending} icon={Clock} iconColor="text-orange-500" />
-        <StatsCard title="Suspended" value={suspended} icon={XCircle} iconColor="text-destructive" />
-      </div>
-
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-        <h3 className="font-semibold text-foreground mb-4">Recent Schools</h3>
-        {all.slice(0, 10).length ? (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-100">
-                <th className="text-left py-2 text-muted-foreground font-medium">School</th>
-                <th className="text-left py-2 text-muted-foreground font-medium">Status</th>
-                <th className="text-left py-2 text-muted-foreground font-medium">Created</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {all.slice(0, 10).map((t) => (
-                <tr key={t.id} className="border-b border-slate-50 hover:bg-slate-50 transition">
-                  <td className="py-2.5 font-medium text-foreground">{t.name}</td>
-                  <td className="py-2.5">
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                      t.status === "ACTIVE" ? "bg-green-100 text-green-700" :
-                      t.status === "PENDING" ? "bg-yellow-100 text-yellow-700" :
-                      "bg-red-100 text-red-700"
-                    }`}>{t.status}</span>
-                  </td>
-                  <td className="py-2.5 text-muted-foreground">{t.createdAt ? formatDate(t.createdAt) : "—"}</td>
-                  <td className="py-2.5">
-                    <Link to={`/super/tenants/${t.id}`} className="text-primary hover:underline text-xs">
-                      Manage
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p className="text-sm text-muted-foreground">No schools yet.</p>
-        )}
-      </div>
+      <PageHeader title="Overview" description="What needs you today, then money and usage across every school." />
+      {overview.isPending ? (
+        <OverviewSkeleton />
+      ) : overview.isError ? (
+        <QueryErrorPanel title="We could not load the overview." error={overview.error} onRetry={() => overview.refetch()} />
+      ) : (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+          <AttentionRegister attention={overview.data.attention} />
+          <div className="grid gap-5">
+            <MoneyPanel money={overview.data.money} />
+            <UsagePanel usage={overview.data.usage} />
+          </div>
+        </div>
+      )}
     </div>
   );
-}
+};
+
+export default SuperDashboard;

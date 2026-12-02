@@ -2,12 +2,13 @@ import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
-  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap, Route,
+  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap, Route, ShieldCheck,
 } from "lucide-react";
 
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
+import { PLATFORM_ROUTE } from "@/lib/platform";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
@@ -24,6 +25,8 @@ export const NAV_GROUP = {
   LEARNING: "Learning",
   SCHOOL_OFFICE: "School office",
   PLATFORM: "Platform",
+  BILLING: "Billing",
+  PEOPLE: "People",
   ACCOUNT: "Account",
 } as const;
 
@@ -155,11 +158,24 @@ export const SUPER_ADMIN_NAV: NavGroup[] = [
   {
     title: NAV_GROUP.PLATFORM,
     items: [
-      { label: "Dashboard", path: "/super/dashboard", icon: LayoutDashboard, alwaysShow: true },
-      { label: "Schools", path: "/super/tenants", icon: Building2, alwaysShow: true },
-      { label: "Users", path: "/super/users", icon: Users, alwaysShow: true },
-      { label: "Analytics", path: "/super/analytics", icon: BarChart2, alwaysShow: true },
-      { label: "Plans", path: PLANS_ROUTE, icon: CreditCard, alwaysShow: true },
+      { label: "Overview", path: PLATFORM_ROUTE.OVERVIEW, icon: LayoutDashboard, alwaysShow: true },
+      { label: "Schools", path: PLATFORM_ROUTE.SCHOOLS, icon: Building2, alwaysShow: true },
+    ],
+  },
+  {
+    title: NAV_GROUP.BILLING,
+    items: [
+      { label: "Plans", path: PLANS_ROUTE, icon: ScrollText, alwaysShow: true },
+      { label: "Subscriptions", path: PLATFORM_ROUTE.SUBSCRIPTIONS, icon: Receipt, alwaysShow: true },
+      { label: "Collections", path: PLATFORM_ROUTE.COLLECTIONS, icon: Landmark, alwaysShow: true },
+    ],
+  },
+  {
+    title: NAV_GROUP.PEOPLE,
+    items: [
+      { label: "Users", path: PLATFORM_ROUTE.USERS, icon: Users, alwaysShow: true },
+      { label: "Analytics", path: PLATFORM_ROUTE.ANALYTICS, icon: BarChart2, alwaysShow: true },
+      { label: "Team", path: PLATFORM_ROUTE.TEAM, icon: ShieldCheck, platformAction: "MANAGE_STAFF" },
     ],
   },
 ];
