@@ -22,9 +22,9 @@ export interface LoginDto {
 
 export interface RegisterDto {
   schoolName: string;
-  email: string;
-  firstName: string;
-  lastName: string;
+  adminFirstName: string;
+  adminLastName: string;
+  adminEmail: string;
 }
 
 export interface ForgotPasswordDto {
