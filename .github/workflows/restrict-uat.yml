@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Check branch
         run: |
-          if [[ "${{ github.head_ref }}" != "uat" ]]; then
-            echo "❌ Only UAT branch can be merged into main"
+          if [[ "${{ github.head_ref }}" != "UAT" ]]; then
+            echo "❌ Only the UAT branch can be merged into master"
             exit 1
           fi
