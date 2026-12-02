@@ -1,20 +1,22 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CheckCircle2, Loader2, Building2, User, Mail, ArrowRight, AlertCircle } from "lucide-react";
-import { authApi } from "@/api/auth";
-import { cn } from "@/lib/utils";
+import { CheckCircle2, Loader2, Building2, User, Mail, ArrowRight, MapPin, Globe, Phone, Layers } from "lucide-react";
 
-const schema = z.object({
-  schoolName: z.string().min(2, "School name must be at least 2 characters"),
-  adminFirstName: z.string().min(1, "First name is required"),
-  adminLastName:  z.string().min(1, "Last name is required"),
-  adminEmail:     z.string().email("Enter a valid email"),
-});
-type FormData = z.infer<typeof schema>;
+import { PlanPicker } from "@/components/auth/PlanPicker";
+import { useOfferedPlans } from "@/hooks/useOfferedPlans";
+import { useRegisterSchool } from "@/hooks/useRegisterSchool";
+import { INSTITUTION_TYPE_LABEL } from "@/lib/academic";
+import { cn } from "@/lib/utils";
+import {
+  registerSchoolSchema,
+  type RegisterSchoolInput,
+  type RegisterSchoolValues,
+} from "@/schemas/register-school";
+import type { InstitutionType } from "@/types/academic";
+
+const INSTITUTION_TYPES = Object.keys(INSTITUTION_TYPE_LABEL) as InstitutionType[];
 
 function Field({
   label, icon: Icon, error, children,
@@ -51,22 +53,18 @@ const inputCls = (hasError?: boolean) =>
   );
 
 export default function Register() {
-  const [success, setSuccess] = useState(false);
-  const [serverError, setServerError] = useState("");
+  const offeredPlans = useOfferedPlans();
+  const registerSchool = useRegisterSchool();
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } =
-    useForm<FormData>({ resolver: zodResolver(schema) });
+  const { register, handleSubmit, control, formState: { errors } } =
+    useForm<RegisterSchoolInput, unknown, RegisterSchoolValues>({
+      resolver: zodResolver(registerSchoolSchema),
+      defaultValues: { institutionType: "SCHOOL", schoolAddress: "", schoolWebsite: "", adminPhone: "" },
+    });
+  const institutionType = useWatch({ control, name: "institutionType" });
 
-  const onSubmit = async (data: FormData) => {
-    setServerError("");
-    try {
-      await authApi.register(data);
-      setSuccess(true);
-    } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      setServerError(e?.response?.data?.message ?? "Registration failed.");
-    }
-  };
+  const submit = handleSubmit((values) => registerSchool.mutate(values));
+  const success = registerSchool.isSuccess;
 
   // ── Success screen ────────────────────────────────────────────
   if (success) {
@@ -109,18 +107,7 @@ export default function Register() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {serverError && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2 p-3 rounded-xl bg-red-50 text-red-700 text-sm border border-red-200"
-          >
-            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-            {serverError}
-          </motion.div>
-        )}
-
+      <form onSubmit={submit} className="space-y-4">
         {/* School name */}
         <Field label="School name" icon={Building2} error={errors.schoolName?.message}>
           <input
@@ -129,6 +116,41 @@ export default function Register() {
             className={inputCls(!!errors.schoolName)}
           />
         </Field>
+
+        {/* Institution type */}
+        <Field label="What do you run?" icon={Layers} error={errors.institutionType?.message}>
+          <select {...register("institutionType")} className={inputCls(!!errors.institutionType)}>
+            {INSTITUTION_TYPES.map((type) => (
+              <option key={type} value={type}>{INSTITUTION_TYPE_LABEL[type]}</option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Address (optional)" icon={MapPin} error={errors.schoolAddress?.message}>
+          <input
+            {...register("schoolAddress")}
+            placeholder="12 Admiralty Way, Lekki, Lagos"
+            className={inputCls(!!errors.schoolAddress)}
+          />
+        </Field>
+
+        <Field label="Website (optional)" icon={Globe} error={errors.schoolWebsite?.message}>
+          <input
+            {...register("schoolWebsite")}
+            type="url"
+            placeholder="https://school.edu.ng"
+            className={inputCls(!!errors.schoolWebsite)}
+          />
+        </Field>
+
+        <PlanPicker
+          plans={offeredPlans.data}
+          isLoading={offeredPlans.isLoading}
+          isError={offeredPlans.isError}
+          institutionType={institutionType}
+          registration={register("planId")}
+          error={errors.planId?.message}
+        />
 
         {/* First + Last name */}
         <div className="grid grid-cols-2 gap-3">
@@ -159,10 +181,20 @@ export default function Register() {
           />
         </Field>
 
+        <Field label="Phone number (optional)" icon={Phone} error={errors.adminPhone?.message}>
+          <input
+            {...register("adminPhone")}
+            type="tel"
+            autoComplete="tel"
+            placeholder="+234 801 234 5678"
+            className={inputCls(!!errors.adminPhone)}
+          />
+        </Field>
+
         {/* Submit */}
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={registerSchool.isPending || !offeredPlans.data?.length}
           className={cn(
             "w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm",
             "bg-gradient-to-r from-[#1E40AF] to-[#2563EB] hover:from-[#1E3A8A] hover:to-[#1E40AF]",
@@ -170,7 +202,7 @@ export default function Register() {
             "disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none"
           )}
         >
-          {isSubmitting ? (
+          {registerSchool.isPending ? (
             <><Loader2 className="h-4 w-4 animate-spin" /> Submitting…</>
           ) : (
             <>Register school <ArrowRight className="h-4 w-4" /></>

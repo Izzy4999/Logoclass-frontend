@@ -1,8 +1,16 @@
 import type { AxiosError } from "axios";
 
+import { formatMinor } from "@/lib/money";
 import { toast, useToastStore } from "@/lib/toast";
+import type { InstitutionType } from "@/types/academic";
 import type { ApiError } from "@/types/api";
-import type { BillingBasis, BillingStatus, CreditEntryKind, PlatformInvoiceStatus } from "@/types/billing";
+import type {
+  BillingBasis,
+  BillingStatus,
+  CreditEntryKind,
+  OfferedPlan,
+  PlatformInvoiceStatus,
+} from "@/types/billing";
 
 export const BILLING_ROUTE = "/billing";
 export const PLANS_ROUTE = "/super/plans";
@@ -14,6 +22,14 @@ export const BILLING_QUERY_KEY = {
   MINE: ["billing"] as const,
   tenant: (tenantId: string) => ["billing", "tenant", tenantId] as const,
   PLANS: ["plans"] as const,
+  OFFERED_PLANS: ["plans", "offered"] as const,
+};
+
+/** Headline price for the sign-up plan cards: academies pay per enrolment from the cheapest length band. */
+export const planPriceLabel = (plan: OfferedPlan, type: InstitutionType): string => {
+  if (type !== "ACADEMY") return `${formatMinor(plan.pricePerStudentMinor, plan.currency)} per student / session`;
+  const cheapest = Math.min(...plan.lengthBands.map((band) => band.priceMinor));
+  return `From ${formatMinor(cheapest, plan.currency)} per learner / programme`;
 };
 
 type Tone = "neutral" | "ink" | "success" | "warning" | "danger";
