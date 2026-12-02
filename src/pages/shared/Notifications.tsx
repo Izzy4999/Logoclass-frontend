@@ -4,32 +4,36 @@ import EmptyState from "@/components/shared/EmptyState";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { notificationsApi } from "@/api/notifications";
 import { formatRelative } from "@/lib/utils";
+import { toastApiError } from "@/lib/api-error";
 import type { Notification } from "@/types/notification";
 
 export default function Notifications() {
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["notifications"],
     queryFn: () => notificationsApi.list(),
   });
 
-  const { mutate: markAllRead } = useMutation({
+  const { mutate: markAllRead, isPending: isMarkingAll } = useMutation({
     mutationFn: () => notificationsApi.markAllRead(),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    onError: toastApiError("Could not mark notifications as read"),
   });
 
   const notifications: Notification[] = data?.data?.data ?? [];
+  const hasUnread = notifications.some((n) => !n.isRead);
 
   return (
-    <div className="p-6 max-w-2xl">
+    <div className="mx-auto max-w-3xl">
       <PageHeader
         title="Notifications"
         description="Stay up to date with recent activity"
         action={
           <button
             onClick={() => markAllRead()}
-            className="px-3 py-1.5 text-xs border rounded-md hover:bg-muted"
+            disabled={!hasUnread || isMarkingAll}
+            className="px-3 py-1.5 text-xs border rounded-md hover:bg-muted disabled:opacity-50 disabled:pointer-events-none"
           >
             Mark All Read
           </button>
@@ -38,7 +42,19 @@ export default function Notifications() {
 
       {isLoading && <LoadingSpinner />}
 
-      {!isLoading && notifications.length === 0 && (
+      {isError && (
+        <EmptyState
+          title="Couldn't load notifications"
+          description="Something went wrong. Please try again."
+          action={
+            <button onClick={() => refetch()} className="px-3 py-1.5 text-xs border rounded-md hover:bg-muted">
+              Retry
+            </button>
+          }
+        />
+      )}
+
+      {!isLoading && !isError && notifications.length === 0 && (
         <EmptyState title="No notifications" description="You're all caught up!" />
       )}
 

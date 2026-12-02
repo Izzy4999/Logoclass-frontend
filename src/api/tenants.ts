@@ -1,10 +1,13 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
-import type { Tenant, UpdateTenantDto, TenantFeature, FeatureKey } from "@/types/tenant";
+import type { Tenant, UpdateTenantDto, TenantFeature, FeatureKey, PlatformStats } from "@/types/tenant";
 
 export const tenantsApi = {
   list: (params?: PaginationParams & { status?: string }) =>
     apiClient.get<PaginatedResponse<Tenant>>("/tenants", { params }),
+
+  platformStats: () =>
+    apiClient.get<ApiResponse<PlatformStats>>("/tenants/platform-stats"),
 
   getById: (id: string) =>
     apiClient.get<ApiResponse<Tenant>>(`/tenants/${id}`),
