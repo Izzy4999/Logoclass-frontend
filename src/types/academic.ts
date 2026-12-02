@@ -1,3 +1,4 @@
+import type { UnlockRule } from "@/types/academy";
 export type InstitutionType = "SCHOOL" | "UNIVERSITY" | "ACADEMY";
 
 export interface LabelPair {
@@ -73,6 +74,10 @@ export interface CurriculumNode {
   title: string;
   typeLabel: string;
   order: number;
+  unlockRule?: UnlockRule;
+  unlockAt?: string | null;
+  unlockAfterDays?: number | null;
+  unlockMinScore?: string | null;
   _count: { children: number; lessons: number };
 }
 

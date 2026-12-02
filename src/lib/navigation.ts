@@ -2,7 +2,7 @@ import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
-  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap,
+  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap, Route,
 } from "lucide-react";
 
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
@@ -11,6 +11,7 @@ import { IMPORT_ROUTE } from "@/lib/imports";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
+import { ACADEMY_ROUTE } from "@/lib/academy";
 import { RESULTS_READER_PERMISSIONS, RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import type { SchoolLabels } from "@/types/academic";
@@ -49,6 +50,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
       { label: "Academic years", path: "/academic-years", icon: Calendar, permission: "MANAGE_CLASSES" },
       { label: "Enrolments", path: "/enrollments", icon: UserCheck, permission: "MANAGE_CLASSES" },
       { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.SETUP, icon: BookOpenCheck, permission: "MANAGE_CLASSES", feature: FEATURE.COURSE_REGISTRATION },
+      { label: "Academy delivery", path: ACADEMY_ROUTE.SETUP, icon: Route, permission: "MANAGE_CLASSES", feature: FEATURE.ACADEMY_DELIVERY },
       { label: "Timetable", path: "/timetable", icon: CalendarDays, permission: "MANAGE_TIMETABLE" },
       { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
       { label: "Results", path: RESULTS_ROUTE.ENTRY, icon: Award, anyPermission: RESULTS_STAFF_PERMISSIONS, feature: FEATURE.RESULTS },
@@ -120,6 +122,7 @@ export const STUDENT_NAV: NavGroup[] = [
       { label: "Exams", path: "/exams", icon: FileText, alwaysShow: true },
       { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.MINE, icon: BookOpenCheck, alwaysShow: true, feature: FEATURE.COURSE_REGISTRATION },
       { label: "Transcript", path: ACADEMIC_RECORDS_ROUTE.MINE, icon: GraduationCap, alwaysShow: true, feature: FEATURE.GPA_TRANSCRIPTS },
+      { label: "My programmes", path: ACADEMY_ROUTE.MINE, icon: Route, alwaysShow: true, feature: FEATURE.ACADEMY_DELIVERY },
     ],
   },
   {

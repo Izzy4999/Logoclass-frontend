@@ -13,6 +13,7 @@ import { IMPORT_ROUTE } from "@/lib/imports";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
+import { ACADEMY_ROUTE } from "@/lib/academy";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -36,7 +37,10 @@ export const router = createBrowserRouter([
   {
     element: <AuthLayout />,
     errorElement: <RouteError />,
-    children: [{ path: GUARDIAN_INVITE_ROUTE, element: L(() => import("@/pages/auth/GuardianInvite")) }],
+    children: [
+      { path: GUARDIAN_INVITE_ROUTE, element: L(() => import("@/pages/auth/GuardianInvite")) },
+      { path: ACADEMY_ROUTE.VERIFY, element: L(() => import("@/pages/auth/VerifyCertificate")) },
+    ],
   },
 
   // ─── Force password change ──────────────────────────────────────────────────
@@ -144,6 +148,19 @@ export const router = createBrowserRouter([
               {
                 element: <PermissionRoute permissions={["MANAGE_CLASSES"]} />,
                 children: [{ path: COURSE_REGISTRATION_ROUTE.SETUP, element: L(() => import("@/pages/admin/CourseRegistrationSetup")) }],
+              },
+            ],
+          },
+
+          // Academy delivery (T3)
+          {
+            element: <FeatureRoute feature={FEATURE.ACADEMY_DELIVERY} />,
+            children: [
+              { path: ACADEMY_ROUTE.MINE, element: L(() => import("@/pages/student/MyProgrammes")) },
+              { path: ACADEMY_ROUTE.PROGRAMME, element: L(() => import("@/pages/student/ProgrammeProgress")) },
+              {
+                element: <PermissionRoute permissions={["MANAGE_CLASSES"]} />,
+                children: [{ path: ACADEMY_ROUTE.SETUP, element: L(() => import("@/pages/admin/AcademySetup")) }],
               },
             ],
           },
