@@ -61,7 +61,7 @@ const ClassesPage = () => {
         <RecordsEmpty icon={School} title={`No ${klass.plural.toLowerCase()} found`} description={`Create ${klass.plural.toLowerCase()} to organise students.`} />
       ) : (
         <>
-          <RecordTable headings={[klass.singular, `${level.singular} / unit`, ...(usesCohorts ? ["Dates"] : []), "Capacity", "Status", "Teacher", "Actions"]}>
+          <RecordTable headings={[klass.singular, `${level.singular} / unit`, ...(usesCohorts ? ["Dates"] : []), "Capacity", ...(usesCohorts ? ["Status"] : []), "Teacher", "Actions"]}>
             {data.items.map((row) => (
               <tr key={row.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 font-medium">
@@ -73,14 +73,23 @@ const ClassesPage = () => {
                 </td>
                 {usesCohorts && <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{formatDateRange(row.startDate, row.endDate) || "—"}</td>}
                 <td className="px-4 py-3 text-muted-foreground tabular-nums">{row.capacity ?? 0}</td>
-                <td className="px-4 py-3">
-                  <span className={cn("text-xs font-medium px-2 py-0.5 rounded", STATUS_STYLE[row.status])}>{statusLabel(row.status)}</span>
-                </td>
+                {usesCohorts && (
+                  <td className="px-4 py-3">
+                    <span className={cn("text-xs font-medium px-2 py-0.5 rounded", STATUS_STYLE[row.status])}>{statusLabel(row.status)}</span>
+                  </td>
+                )}
                 <td className="px-4 py-3">
                   {row.teacher ? (
                     <span className="font-medium">{row.teacher.firstName} {row.teacher.lastName}</span>
                   ) : (
                     <span className="text-muted-foreground text-xs">Unassigned</span>
+                  )}
+                  {row.subjectTeachers && row.subjectTeachers.length > 0 && (
+                    <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                      {row.subjectTeachers.map((st) => (
+                        <li key={st.subject}>{st.subject} · {st.teacher}</li>
+                      ))}
+                    </ul>
                   )}
                 </td>
                 <td className="px-4 py-3">

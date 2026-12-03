@@ -18,13 +18,14 @@ export const IMPORT_FILE_ACCEPT = ".xlsx,.csv,text/csv,application/vnd.openxmlfo
 export const CSV_MIME = "text/csv;charset=utf-8";
 
 /** Each kind's dropdowns read what the kinds before it created: staff teach classes, classes hold students. */
-export const IMPORT_KIND_ORDER: readonly ImportKind[] = ["staff", "subjects", "classes", "students", "guardians"];
+export const IMPORT_KIND_ORDER: readonly ImportKind[] = ["staff", "subjects", "classes", "subject-teachers", "students", "guardians"];
 
 /** Lists refreshed after an import of each kind. */
 export const IMPORTED_LIST_KEYS: Record<ImportKind, readonly string[]> = {
   staff: USERS_QUERY_ROOT,
   subjects: ACADEMIC_QUERY_KEY.SUBJECTS,
   classes: ACADEMIC_QUERY_KEY.CLASSES,
+  "subject-teachers": ACADEMIC_QUERY_KEY.CLASSES,
   students: USERS_QUERY_ROOT,
   guardians: GUARDIANS_QUERY_ROOT,
 };
@@ -42,6 +43,13 @@ export const IMPORT_KINDS: Record<ImportKind, ImportKindSpec> = {
     description: "One row per class arm, such as JSS 1A. The class teacher must already be on your staff list.",
     required: ["name", "class_teacher_email"],
     optional: ["level", "section"],
+    permission: "MANAGE_CLASSES",
+  },
+  "subject-teachers": {
+    label: "Subject teachers",
+    description: "Who teaches each subject to each class, one teacher per class and subject. Import staff, subjects and classes first.",
+    required: ["teacher_email", "class", "subject"],
+    optional: [],
     permission: "MANAGE_CLASSES",
   },
   students: {

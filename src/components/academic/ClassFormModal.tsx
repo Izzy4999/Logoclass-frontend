@@ -27,7 +27,7 @@ interface ClassFormModalProps {
 const TEACHER_QUERY_KEY = ["users", "teacher-select"];
 
 export const ClassFormModal = ({ open, klass, onClose }: ClassFormModalProps) => {
-  const { labels, usesCohorts } = useSchoolLabels();
+  const { labels, usesCohorts, usesProgrammes } = useSchoolLabels();
   const { data: levels } = useGradeLevels();
   const { create, update } = useClassMutations();
   const { register, control, handleSubmit, reset, formState: { errors } } = useForm<ClassForm>({
@@ -65,9 +65,11 @@ export const ClassFormModal = ({ open, klass, onClose }: ClassFormModalProps) =>
               {levels?.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
             </select>
           </FormField>
-          <FormField label={`${PROGRAMME_LABEL} (optional)`} htmlFor="class-unit" error={errors.unitId?.message}>
-            <UnitSelect id="class-unit" emptyLabel="— None —" hasError={Boolean(errors.unitId)} {...register("unitId")} />
-          </FormField>
+          {usesProgrammes && (
+            <FormField label={`${PROGRAMME_LABEL} (optional)`} htmlFor="class-unit" error={errors.unitId?.message}>
+              <UnitSelect id="class-unit" emptyLabel="— None —" hasError={Boolean(errors.unitId)} {...register("unitId")} />
+            </FormField>
+          )}
         </div>
         <FormField label="Teacher *" htmlFor="class-teacher" error={errors.teacherId?.message}>
           <Controller
@@ -104,11 +106,13 @@ export const ClassFormModal = ({ open, klass, onClose }: ClassFormModalProps) =>
           <FormField label="Capacity" htmlFor="class-capacity" error={errors.capacity?.message}>
             <input id="class-capacity" inputMode="numeric" {...register("capacity")} placeholder="e.g. 30" className={inputClass(Boolean(errors.capacity))} />
           </FormField>
-          <FormField label="Status" htmlFor="class-status" error={errors.status?.message}>
-            <select id="class-status" {...register("status")} className={inputClass(Boolean(errors.status))}>
-              {CLASS_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
-          </FormField>
+          {usesCohorts && (
+            <FormField label="Status" htmlFor="class-status" error={errors.status?.message}>
+              <select id="class-status" {...register("status")} className={inputClass(Boolean(errors.status))}>
+                {CLASS_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </FormField>
+          )}
         </fieldset>
         <FormActions onCancel={onClose} submitLabel={klass ? "Save changes" : `Create ${noun}`} isPending={create.isPending || update.isPending} />
       </form>

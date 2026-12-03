@@ -1,6 +1,6 @@
 import type { Permission } from "@/types/role";
 
-export type ImportKind = "staff" | "subjects" | "classes" | "students" | "guardians";
+export type ImportKind = "staff" | "subjects" | "classes" | "subject-teachers" | "students" | "guardians";
 
 export interface ImportProblem {
   line: number;

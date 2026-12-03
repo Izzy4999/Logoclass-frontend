@@ -7,6 +7,7 @@ import { tenantsApi } from "@/api/tenants";
 import { CollectionStatusNotice } from "@/components/fees/CollectionStatusNotice";
 import { SchoolBrandingPanel } from "@/components/school-identity/SchoolBrandingPanel";
 import { RecordingConsentPanel } from "@/components/live-classes/RecordingConsentPanel";
+import { ShowAllFeaturesPanel } from "@/components/academic/ShowAllFeaturesPanel";
 import { StudyPartnerSettingsPanel } from "@/components/ai/study-partner/StudyPartnerSettingsPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { FEATURE, userHasFeature } from "@/lib/features";
@@ -165,6 +166,7 @@ export default function Settings() {
         </div>
       )}
       {tab === "school" && tenant && <RecordingConsentPanel consentAt={tenant.recordingConsentAt ?? null} />}
+      {tab === "school" && tenant && <ShowAllFeaturesPanel />}
       {tab === "school" && showStudyPartner && <StudyPartnerSettingsPanel />}
 
       {tab === "signin" && <SchoolBrandingPanel />}
