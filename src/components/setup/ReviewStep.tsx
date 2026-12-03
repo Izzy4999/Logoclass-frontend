@@ -17,7 +17,7 @@ export const ReviewStep = ({ stages, presets }: ReviewStepProps) => {
   const subjects = form.subjects.filter((s) => s.selected && form.stages.includes(s.stage));
   const rows = [
     ["Levels", `${levels.length}: ${levels.join(", ")}`],
-    ["Classes", arms.length ? `${levels.length * arms.length} (${arms.join(", ")} in each level)` : "None yet"],
+    ["Classes", arms.length ? `${levels.length * arms.length} (${arms.join(", ")} in each level)` : `${levels.length} (one per level, no arms)`],
     ["Subjects", `${subjects.length} per stage list, added to each level`],
     ["Session", `${form.year.name}, current term: ${form.year.terms[form.year.currentTerm]?.name ?? ""}`],
     ["Grade scale", presets.find((p) => p.key === form.gradePreset)?.name ?? "Your own"],

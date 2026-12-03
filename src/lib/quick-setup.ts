@@ -50,14 +50,27 @@ export const initialSetupForm = (defaults: QuickSetupDefaults, today = new Date(
   };
 };
 
+/** A one-letter arm reads as a section letter (A); a longer one keeps its own casing (Gold). */
+const armLabel = (arm: string): string => (arm.length === 1 ? arm.toUpperCase() : arm);
+
 export const splitArms = (arms: string): string[] => [
   ...new Set(
     arms
       .split(",")
-      .map((arm) => arm.trim().toUpperCase())
+      .map((arm) => armLabel(arm.trim().replace(/\s+/g, " ")))
       .filter(Boolean),
   ),
 ];
+
+/** Mirrors the API: "Primary 1A" for letter arms, "Primary 1 Gold" for word arms, "Primary 1" with no arms. */
+export const classNameOf = (level: string, arm: string | null): string => {
+  if (!arm) return level;
+  return arm.length === 1 ? `${level}${arm}` : `${level} ${arm}`;
+};
+
+/** Every class quick setup will create: each arm in each level, or one class per level when there are no arms. */
+export const classNamesFor = (levels: string[], arms: string[]): string[] =>
+  levels.flatMap((level) => (arms.length > 0 ? arms : [null]).map((arm) => classNameOf(level, arm)));
 
 /** Only ticked subjects of ticked stages are sent; an empty grade preset means keep the school's own. */
 export const toQuickSetupInput = (form: QuickSetupForm): QuickSetupInput => ({
