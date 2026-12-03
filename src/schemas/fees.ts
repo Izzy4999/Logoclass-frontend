@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { OTHER_BANK } from "@/lib/banks";
 import { MAX_STUDENTS_PER_BATCH } from "@/lib/fees";
 import { majorToMinor } from "@/lib/money";
 
@@ -56,11 +57,20 @@ export const ownKeysSchema = z.object({
   webhookSecret: z.string().trim().max(MAX_KEY).optional(),
 });
 
-export const settlementAccountSchema = z.object({
-  businessName: z.string().trim().min(1, "Enter the account name").max(100),
-  bankCode: z.string().trim().regex(/^\d{3,6}$/, "Bank code is 3 to 6 digits"),
-  accountNumber: z.string().trim().regex(/^\d{10}$/, "Account number is 10 digits"),
-});
+const BANK_CODE = /^\d{3,6}$/;
+
+export const settlementAccountSchema = z
+  .object({
+    businessName: z.string().trim().min(1, "Enter the account name").max(100),
+    bankCode: z.string().min(1, "Choose your bank"),
+    /** Only when the bank is not in the list. */
+    otherBankCode: z.string().trim().optional(),
+    accountNumber: z.string().trim().regex(/^\d{10}$/, "Account number is 10 digits"),
+  })
+  .refine((form) => form.bankCode !== OTHER_BANK || BANK_CODE.test(form.otherBankCode ?? ""), {
+    message: "Bank code is 3 to 6 digits",
+    path: ["otherBankCode"],
+  });
 
 export type CreateInvoicesForm = z.infer<typeof createInvoicesSchema>;
 export type RecordPaymentForm = z.infer<typeof recordPaymentSchema>;

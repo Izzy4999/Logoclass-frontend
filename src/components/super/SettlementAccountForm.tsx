@@ -1,7 +1,8 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/ui/Button";
+import { NIGERIAN_BANKS, OTHER_BANK } from "@/lib/banks";
 import { inputClass } from "@/lib/form-styles";
 import { settlementAccountSchema, type SettlementAccountForm as SettlementValues } from "@/schemas/fees";
 import type { SettlementAccountInput } from "@/types/payment";
@@ -13,13 +14,15 @@ interface SettlementAccountFormProps {
 
 /** The school's bank, registered with Bachs as where its wallet withdrawals are paid; stored encrypted, shown back as the last four digits. */
 export const SettlementAccountForm = ({ isPending, onSubmit }: SettlementAccountFormProps) => {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<SettlementValues>({
+  const { register, control, handleSubmit, reset, formState: { errors } } = useForm<SettlementValues>({
     resolver: zodResolver(settlementAccountSchema),
+    defaultValues: { bankCode: "" },
   });
+  const isOtherBank = useWatch({ control, name: "bankCode" }) === OTHER_BANK;
 
-  const submit = (values: SettlementValues): void => {
-    onSubmit(values);
-    reset({ businessName: values.businessName, bankCode: "", accountNumber: "" });
+  const submit = ({ businessName, bankCode, otherBankCode, accountNumber }: SettlementValues): void => {
+    onSubmit({ businessName, accountNumber, bankCode: bankCode === OTHER_BANK ? otherBankCode ?? "" : bankCode });
+    reset({ businessName, bankCode: "", otherBankCode: "", accountNumber: "" });
   };
 
   return (
@@ -30,9 +33,21 @@ export const SettlementAccountForm = ({ isPending, onSubmit }: SettlementAccount
         {errors.businessName && <span className="mt-1 block text-xs text-destructive">{errors.businessName.message}</span>}
       </label>
       <label className="block text-[13px] font-medium">
-        Bank code
-        <input inputMode="numeric" placeholder="058" {...register("bankCode")} className={inputClass(!!errors.bankCode)} />
+        Bank
+        <select {...register("bankCode")} className={inputClass(!!errors.bankCode)}>
+          <option value="" disabled>Choose your bank</option>
+          {NIGERIAN_BANKS.map((bank) => (
+            <option key={bank.code} value={bank.code}>{bank.name}</option>
+          ))}
+          <option value={OTHER_BANK}>Other bank (enter its code)</option>
+        </select>
         {errors.bankCode && <span className="mt-1 block text-xs text-destructive">{errors.bankCode.message}</span>}
+        {isOtherBank && (
+          <>
+            <input inputMode="numeric" placeholder="Bank code" aria-label="Bank code" {...register("otherBankCode")} className={`mt-2 ${inputClass(!!errors.otherBankCode)}`} />
+            {errors.otherBankCode && <span className="mt-1 block text-xs text-destructive">{errors.otherBankCode.message}</span>}
+          </>
+        )}
       </label>
       <label className="block text-[13px] font-medium sm:col-span-2">
         Account number
