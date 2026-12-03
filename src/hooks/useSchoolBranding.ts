@@ -15,7 +15,9 @@ export const useSchoolBranding = () => {
   const queryClient = useQueryClient();
   const school = useQuery({
     queryKey: TENANT_ME_KEY,
-    queryFn: async () => (await tenantsApi.getMe()).data.data,
+    // Same cached shape as every other "tenant-me" reader (the whole response), unwrapped per reader.
+    queryFn: () => tenantsApi.getMe(),
+    select: (response) => response.data.data,
   });
   const refresh = (): void => {
     void queryClient.invalidateQueries({ queryKey: TENANT_ME_KEY });

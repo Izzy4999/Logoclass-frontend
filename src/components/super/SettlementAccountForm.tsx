@@ -40,7 +40,7 @@ export const SettlementAccountForm = ({ isPending, onSubmit }: SettlementAccount
         {errors.accountNumber && <span className="mt-1 block text-xs text-destructive">{errors.accountNumber.message}</span>}
       </label>
       <div className="flex justify-end sm:col-span-3">
-        <Button type="submit" variant="secondary" disabled={isPending}>Create sub-account</Button>
+        <Button type="submit" variant="secondary" disabled={isPending}>Save bank account</Button>
       </div>
     </form>
   );

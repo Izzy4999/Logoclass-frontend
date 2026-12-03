@@ -72,7 +72,7 @@ const ClassesPage = () => {
                   {[row.gradeLevel?.name, row.unit?.name].filter(Boolean).join(" · ") || "—"}
                 </td>
                 {usesCohorts && <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{formatDateRange(row.startDate, row.endDate) || "—"}</td>}
-                <td className="px-4 py-3 text-muted-foreground tabular-nums">{row.capacity ?? 0}</td>
+                <td className="px-4 py-3 text-muted-foreground tabular-nums">{row.capacity || "No limit"}</td>
                 {usesCohorts && (
                   <td className="px-4 py-3">
                     <span className={cn("text-xs font-medium px-2 py-0.5 rounded", STATUS_STYLE[row.status])}>{statusLabel(row.status)}</span>
