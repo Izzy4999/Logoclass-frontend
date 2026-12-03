@@ -100,7 +100,7 @@ export default function Settings() {
   ];
 
   return (
-    <div className={tab === "signin" ? "max-w-4xl" : "max-w-2xl"}>
+    <div className="w-full">
       <PageHeader title="Settings" description="Manage your school's configuration and integrations" />
 
       {/* Toast */}
