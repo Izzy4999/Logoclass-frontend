@@ -12,6 +12,7 @@ import { assignmentsApi } from "@/api/assignments";
 import { classesApi, academicYearsApi } from "@/api/classes";
 import { lessonsApi } from "@/api/lessons";
 import type { ClassSection, Term, AcademicYear } from "@/types/class";
+import { toDateTimeInput } from "@/lib/course-registration";
 
 const schema = z.object({
   classId: z.string().min(1, "Class is required"),
@@ -84,7 +85,7 @@ export default function AssignmentForm() {
         termId: assignment.termId ?? "",
         title: assignment.title,
         description: assignment.description ?? "",
-        dueDate: assignment.dueDate ? assignment.dueDate.slice(0, 16) : "",
+        dueDate: toDateTimeInput(assignment.dueDate),
         totalMarks: assignment.totalMarks ?? undefined,
         status: assignment.status,
       });
@@ -99,7 +100,7 @@ export default function AssignmentForm() {
         termId: data.termId || undefined,
         title: data.title,
         description: data.description || undefined,
-        dueDate: data.dueDate || undefined,
+        dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
         totalMarks: data.totalMarks,
         status: data.status,
       }),
@@ -116,7 +117,7 @@ export default function AssignmentForm() {
       assignmentsApi.update(id!, {
         title: data.title,
         description: data.description || undefined,
-        dueDate: data.dueDate || undefined,
+        dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
         totalMarks: data.totalMarks,
         status: data.status,
       }),

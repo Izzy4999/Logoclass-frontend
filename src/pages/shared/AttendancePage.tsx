@@ -8,7 +8,7 @@ import PageHeader from "@/components/shared/PageHeader";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import Modal from "@/components/shared/Modal";
 import { attendanceApi } from "@/api/attendance";
-import { classesApi } from "@/api/classes";
+import { classesApi, enrollmentsApi } from "@/api/classes";
 import { formatDate } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import type { AttendanceRecord, AttendanceStatus } from "@/types/attendance";
@@ -80,8 +80,9 @@ export default function AttendancePage() {
     : records;
 
   const { data: classStudentsData } = useQuery({
-    queryKey: ["class-for-bulk-mark", markClassId],
-    queryFn: () => attendanceApi.listForClass(markClassId, { limit: 100 }),
+    queryKey: ["class-roster-for-mark", markClassId],
+    // The roster comes from enrolments; past attendance records are empty for a new class.
+    queryFn: () => enrollmentsApi.list({ classSectionId: markClassId, status: "ENROLLED", limit: 100 }),
     enabled: !!markClassId,
   });
 
