@@ -22,6 +22,9 @@ type CreateUserInput = z.input<typeof createUserSchema>;
 const LABEL = "text-sm font-medium text-foreground";
 const ERROR = "mt-1 text-xs font-medium text-destructive";
 
+// Parents are platform-wide accounts made by accepting a guardian invite; a school "Parent" user can never be linked to a child.
+const SCHOOL_PARENT_ROLE = "Parent";
+
 export const CreateUserModal = ({ open, roles, isSaving, onClose, onSubmit }: CreateUserModalProps) => {
   const { register, handleSubmit, reset, formState: { errors } } = useForm<CreateUserInput, unknown, CreateUserForm>({
     resolver: zodResolver(createUserSchema),
@@ -75,10 +78,11 @@ export const CreateUserModal = ({ open, roles, isSaving, onClose, onSubmit }: Cr
           <label htmlFor="new-role" className={LABEL}>Role</label>
           <select id="new-role" {...register("roleId")} className={inputClass(Boolean(errors.roleId))}>
             <option value="">Choose a role</option>
-            {roles.map((role) => (
+            {roles.filter((role) => role.name !== SCHOOL_PARENT_ROLE).map((role) => (
               <option key={role.id} value={role.id}>{role.name}</option>
             ))}
           </select>
+          <p className="mt-1 text-xs text-muted-foreground">To add a parent, open the pupil and use Add guardian.</p>
           {errors.roleId && <p className={ERROR}>{errors.roleId.message}</p>}
         </div>
         <p className="rounded-lg bg-muted px-3 py-2.5 text-[13px] text-muted-foreground">
