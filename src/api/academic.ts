@@ -1,5 +1,6 @@
 import apiClient from "./client";
 import { LIST_PAGE_SIZE } from "@/lib/academic";
+import { USER_ROLE_NAME } from "@/lib/users";
 import type { ApiResponse, PaginatedResponse } from "@/types/api";
 import type { AcademicUnit, AcademicUnitInput, AppliedTemplate, ApplyTemplateInput, CurriculumLessonInput, CurriculumNode, CurriculumNodeInput, CurriculumOwner, InstitutionTemplate, QuickSetupDefaults, QuickSetupInput, QuickSetupResult } from "@/types/academic";
 import type { Subject } from "@/types/class";
@@ -53,7 +54,7 @@ export const curriculumApi = {
 /** One page of subjects in the shape InfiniteSelect reads. */
 export const fetchSubjectsPage = async ({ page, search }: { page: number; search: string }) => {
   const response = await apiClient.get<PaginatedResponse<Subject>>("/subjects", {
-    params: { page, search: search || undefined, limit: LIST_PAGE_SIZE },
+    params: { page, search: search || undefined, limit: LIST_PAGE_SIZE, roleName: USER_ROLE_NAME.TEACHER },
   });
   return { data: response.data.data, meta: response.data.meta };
 };
