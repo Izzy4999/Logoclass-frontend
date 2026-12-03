@@ -75,6 +75,7 @@ export const feeSchema = z.object({
   name: z.string().trim().min(1, "Fee name is required").max(MAX_TEXT),
   amount: majorAmount,
   category: z.enum(FEE_CATEGORIES),
+  gradeLevelId: z.string().optional(),
   termId: z.string().optional(),
   dueDate: z.string().optional(),
   description: z.string().trim().max(MAX_REASON).optional(),
