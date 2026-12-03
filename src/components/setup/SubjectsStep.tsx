@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { inputClass } from "@/lib/form-styles";
+import { levelRangeLabel } from "@/lib/quick-setup";
 import type { QuickSetupForm } from "@/schemas/quick-setup";
 import type { SchoolStage, SchoolStageKey } from "@/types/academic";
 
@@ -14,7 +15,7 @@ export const SubjectsStep = ({ stages }: { stages: SchoolStage[] }) => {
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-muted-foreground">Core subjects start ticked. Each subject is added to every level in its stage.</p>
+      <p className="text-sm text-muted-foreground">Core subjects start ticked. Each subject is added to every level in its stage, unless it shows a level range. The list follows NERDC's 2025 curriculum.</p>
       {stages
         .filter((stage) => ticked.includes(stage.key))
         .map((stage) => (
@@ -36,6 +37,7 @@ export const SubjectsStep = ({ stages }: { stages: SchoolStage[] }) => {
                       placeholder="Subject name"
                       className={`${inputClass(Boolean(errors.subjects?.[index]?.name))} h-8 flex-1`}
                     />
+                    {field.levels && <span className="shrink-0 text-xs text-muted-foreground">{levelRangeLabel(field.levels)}</span>}
                     <select {...register(`subjects.${index}.category`)} aria-label="Core or elective" className="h-8 rounded-md border border-input bg-transparent px-2 text-xs">
                       <option value="CORE">Core</option>
                       <option value="ELECTIVE">Elective</option>

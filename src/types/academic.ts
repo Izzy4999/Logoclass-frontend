@@ -116,6 +116,8 @@ export type TreeItem<T> = T & { depth: number; children: TreeItem<T>[] };
 export interface DefaultSubject {
   name: string;
   category: "CORE" | "ELECTIVE";
+  /** Limits the subject to these levels of its stage, e.g. Primary 4 to 6. */
+  levels?: string[];
 }
 
 export interface GradeBandPreset {
@@ -142,7 +144,7 @@ export interface QuickSetupDefaults {
 export interface QuickSetupInput {
   stages: SchoolStageKey[];
   arms: string[];
-  subjects: { stage: SchoolStageKey; name: string; category: "CORE" | "ELECTIVE" }[];
+  subjects: { stage: SchoolStageKey; name: string; category: "CORE" | "ELECTIVE"; levels?: string[] }[];
   academicYear?: {
     name: string;
     startDate: string;
