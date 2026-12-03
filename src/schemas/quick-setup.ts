@@ -10,7 +10,10 @@ export const quickSetupSchema = z
     stages: z.array(STAGE).min(1, "Tick at least one stage you run"),
     arms: z
       .string()
-      .regex(/^\s*([A-Za-z0-9]{1,5}(\s*,\s*[A-Za-z0-9]{1,5}){0,9})?\s*$/, "List up to 10 arms, each up to 5 letters or numbers, e.g. A, B, C"),
+      .regex(
+        /^\s*([A-Za-z0-9]+( [A-Za-z0-9]+)*(\s*,\s*[A-Za-z0-9]+( [A-Za-z0-9]+)*){0,9})?\s*$/,
+        "List up to 10 arms separated by commas, using letters and numbers, e.g. A, B, C or Gold, Silver",
+      ),
     subjects: z.array(
       z.object({
         stage: STAGE,
