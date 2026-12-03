@@ -22,14 +22,15 @@ export const TopUpForm = ({ creditPriceMinor, currency, isPending, onSubmit }: T
   const credits = Number(useWatch({ control, name: "credits" })) || 0;
 
   return (
-    <form onSubmit={handleSubmit((values) => onSubmit(Number(values.credits)))} className="mt-4 space-y-2">
+    <form onSubmit={handleSubmit((values) => onSubmit(Number(values.credits)))} className="mt-5 space-y-2 border-t border-border pt-4">
       <label className="block text-[13px] font-medium">
         Buy credits
-        <input inputMode="numeric" placeholder="500" {...register("credits")} className={inputClass(!!errors.credits)} />
+        <input inputMode="numeric" placeholder="e.g. 500" {...register("credits")} className={inputClass(!!errors.credits)} />
         {errors.credits && <span className="mt-1 block text-xs text-destructive">{errors.credits.message}</span>}
       </label>
-      <Button type="submit" size="sm" disabled={isPending} className="w-full">
-        Pay {formatMinor(credits * creditPriceMinor, currency)}
+      <p className="text-xs text-muted-foreground">{formatMinor(creditPriceMinor, currency)} per credit</p>
+      <Button type="submit" size="sm" disabled={isPending || credits === 0} className="w-full">
+        {credits === 0 ? "Enter credits to buy" : `Pay ${formatMinor(credits * creditPriceMinor, currency)}`}
       </Button>
     </form>
   );
