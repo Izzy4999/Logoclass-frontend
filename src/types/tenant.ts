@@ -30,6 +30,8 @@ export interface Tenant {
   features?: TenantFeature[];
   /** When the school confirmed it holds consent to record classes; null means classes are not recorded. */
   recordingConsentAt?: string | null;
+  /** Show every menu and field, not only those that fit the institution type. */
+  showAllFeatures?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -45,6 +47,7 @@ export interface UpdateTenantDto {
   brandPrimaryColor?: string | null;
   brandSecondaryColor?: string | null;
   recordingConsent?: boolean;
+  showAllFeatures?: boolean;
 }
 
 export interface MonthlyGrowthPoint {

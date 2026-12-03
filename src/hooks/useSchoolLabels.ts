@@ -12,6 +12,10 @@ interface SchoolLabelsState {
   institutionType: InstitutionType | undefined;
   /** Only academies run dated cohorts; schools and universities never see start and end dates on a class. */
   usesCohorts: boolean;
+  /** Universities and academies group classes under programmes; schools do not. */
+  usesProgrammes: boolean;
+  /** The school asked to see every menu and field, whatever its type. */
+  showAllFeatures: boolean;
   isLoading: boolean;
 }
 
@@ -28,7 +32,10 @@ export const useSchoolLabels = (): SchoolLabelsState => {
   return {
     labels: data?.labels ?? DEFAULT_LABELS,
     institutionType: data?.institutionType,
-    usesCohorts: data?.institutionType === INSTITUTION.ACADEMY,
+    usesCohorts: Boolean(data?.showAllFeatures) || data?.institutionType === INSTITUTION.ACADEMY,
+    usesProgrammes:
+      Boolean(data?.showAllFeatures) || (data?.institutionType !== undefined && data.institutionType !== INSTITUTION.SCHOOL),
+    showAllFeatures: Boolean(data?.showAllFeatures),
     isLoading,
   };
 };

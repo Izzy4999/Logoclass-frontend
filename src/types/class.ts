@@ -29,6 +29,8 @@ export interface ClassSection {
     lastName: string;
     email: string;
   } | null;
+  /** Who teaches each subject to this class. */
+  subjectTeachers?: { subject: string; teacher: string }[];
 }
 
 export interface Subject {
