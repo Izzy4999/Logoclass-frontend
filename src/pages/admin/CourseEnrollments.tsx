@@ -10,6 +10,7 @@ import InfiniteSelect from "@/components/shared/InfiniteSelect";
 import { courseEnrollmentsApi, subjectsApi, academicYearsApi } from "@/api/classes";
 import { useCurrentAcademicYear } from "@/hooks/useCurrentAcademicYear";
 import { usersApi } from "@/api/users";
+import { USER_ROLE_NAME } from "@/lib/users";
 import type { CourseEnrollment } from "@/types/class";
 import type { User } from "@/types/user";
 import type { Subject } from "@/types/class";
@@ -33,7 +34,7 @@ function apiErr(e: unknown) {
 
 // ── InfiniteSelect fetchers (max 100 per page) ────────────────────────────────
 const usersFetcher = ({ page, search }: { page: number; search: string }) =>
-  usersApi.list({ page, limit: 100, search: search || undefined })
+  usersApi.list({ page, limit: 100, search: search || undefined, roleName: USER_ROLE_NAME.STUDENT })
     .then(r => ({ data: r.data.data, meta: r.data.meta }));
 
 const subjectsFetcher = ({ page, search }: { page: number; search: string }) =>

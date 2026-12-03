@@ -13,6 +13,7 @@ import { ProgrammeOptions } from "@/components/course-registration/ProgrammeOpti
 import { enrollmentsApi, gradeLevelsApi, classesApi, academicYearsApi } from "@/api/classes";
 import { useCurrentAcademicYear } from "@/hooks/useCurrentAcademicYear";
 import { usersApi } from "@/api/users";
+import { USER_ROLE_NAME } from "@/lib/users";
 import type { StudentEnrollment } from "@/types/class";
 import type { User } from "@/types/user";
 
@@ -89,7 +90,7 @@ export default function Enrollments() {
     }
   }, [currentYear]);
   const studentFetcher = ({ page, search }: { page: number; search: string }) =>
-    usersApi.list({ page, limit: 100, search: search || undefined })
+    usersApi.list({ page, limit: 100, search: search || undefined, roleName: USER_ROLE_NAME.STUDENT })
       .then(r => ({ data: r.data.data, meta: r.data.meta }));
 
   const enrollments = enrollData?.data?.data ?? [];

@@ -1,6 +1,9 @@
 import type { UserAction } from "@/hooks/useUserActions";
 import type { User, UserStatusFilter } from "@/types/user";
 
+// Matched case-insensitively by GET /users?roleName=
+export const USER_ROLE_NAME = { STUDENT: "Student", TEACHER: "Teacher" } as const;
+
 export const USER_STATUS_FILTER = { ALL: "", ACTIVE: "active", INACTIVE: "inactive" } as const satisfies Record<string, UserStatusFilter>;
 
 const STATUS_VALUES: readonly string[] = Object.values(USER_STATUS_FILTER);
