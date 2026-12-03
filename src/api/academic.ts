@@ -1,17 +1,7 @@
 import apiClient from "./client";
 import { LIST_PAGE_SIZE } from "@/lib/academic";
 import type { ApiResponse, PaginatedResponse } from "@/types/api";
-import type {
-  AcademicUnit,
-  AcademicUnitInput,
-  AppliedTemplate,
-  CurriculumLessonInput,
-  CurriculumNode,
-  CurriculumNodeInput,
-  CurriculumOwner,
-  InstitutionTemplate,
-  InstitutionType,
-} from "@/types/academic";
+import type { AcademicUnit, AcademicUnitInput, AppliedTemplate, ApplyTemplateInput, CurriculumLessonInput, CurriculumNode, CurriculumNodeInput, CurriculumOwner, InstitutionTemplate } from "@/types/academic";
 import type { Subject } from "@/types/class";
 import type { Lesson } from "@/types/lesson";
 import type { User } from "@/types/user";
@@ -20,8 +10,8 @@ export const academicSetupApi = {
   listTemplates: () =>
     apiClient.get<ApiResponse<InstitutionTemplate[]>>("/academic-setup/templates"),
 
-  applyTemplate: (institutionType: InstitutionType) =>
-    apiClient.post<ApiResponse<AppliedTemplate>>("/academic-setup/apply-template", { institutionType }),
+  applyTemplate: ({ type, stages }: ApplyTemplateInput) =>
+    apiClient.post<ApiResponse<AppliedTemplate>>("/academic-setup/apply-template", { institutionType: type, stages }),
 };
 
 export const academicUnitsApi = {

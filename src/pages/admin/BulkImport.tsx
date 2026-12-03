@@ -46,7 +46,7 @@ const BulkImportPage = () => {
     <div className="space-y-6">
       <PageHeader
         title="Bulk import"
-        description="Add many students, staff or guardians from one spreadsheet. A file is imported only when every row is correct."
+        description="Set up your school from spreadsheets: staff, subjects, classes, students and guardians, in that order. A file is imported only when every row is correct."
         className="mb-0"
         action={<ImportKindTabs kinds={kinds} active={kind} onChange={setKind} />}
       />

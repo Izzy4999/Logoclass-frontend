@@ -4,12 +4,12 @@ import { academicSetupApi } from "@/api/academic";
 import { ACADEMIC_QUERY_KEY, INSTITUTION_TYPE_LABEL } from "@/lib/academic";
 import { toastApiError } from "@/lib/api-error";
 import { toast } from "@/lib/toast";
-import type { InstitutionType } from "@/types/academic";
+import type { ApplyTemplateInput } from "@/types/academic";
 
 export const useApplyTemplate = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (type: InstitutionType) => academicSetupApi.applyTemplate(type),
+    mutationFn: (input: ApplyTemplateInput) => academicSetupApi.applyTemplate(input),
     onSuccess: (response) => {
       const { institutionType, levelsCreated } = response.data.data;
       toast.success(

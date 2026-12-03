@@ -5,6 +5,7 @@ import {
   MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap, Route, ShieldCheck,
 } from "lucide-react";
 
+import { INSTITUTION } from "@/lib/academic";
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
@@ -16,7 +17,13 @@ import { ACADEMY_ROUTE } from "@/lib/academy";
 import { RESULTS_READER_PERMISSIONS, RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import type { SchoolLabels } from "@/types/academic";
+import type { InstitutionType } from "@/types/academic";
 import type { NavGroup, NavItem } from "@/types/navigation";
+
+const UNIVERSITY_ONLY: InstitutionType[] = [INSTITUTION.UNIVERSITY];
+const ACADEMY_ONLY: InstitutionType[] = [INSTITUTION.ACADEMY];
+// Academies have no levels: learners join programmes and cohorts instead.
+const WITH_LEVELS: InstitutionType[] = [INSTITUTION.SCHOOL, INSTITUTION.UNIVERSITY];
 
 export const NAV_GROUP = {
   OVERVIEW: "Overview",
@@ -47,17 +54,17 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
     items: [
       { label: "Academic setup", path: "/academic-setup", icon: GitBranch, permission: "MANAGE_CLASSES" },
       { label: labels.class.plural, path: "/classes", icon: School, permission: "MANAGE_CLASSES" },
-      { label: labels.level.plural, path: "/grade-levels", icon: Layers, permission: "MANAGE_CLASSES" },
+      { label: labels.level.plural, path: "/grade-levels", icon: Layers, permission: "MANAGE_CLASSES", institutionTypes: WITH_LEVELS },
       { label: labels.subject.plural, path: "/subjects", icon: FileText, permission: "MANAGE_CLASSES" },
       { label: "Curriculum", path: "/curriculum", icon: ListTree, permission: "MANAGE_LESSONS" },
       { label: "Academic years", path: "/academic-years", icon: Calendar, permission: "MANAGE_CLASSES" },
       { label: "Enrolments", path: "/enrollments", icon: UserCheck, permission: "MANAGE_CLASSES" },
-      { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.SETUP, icon: BookOpenCheck, permission: "MANAGE_CLASSES", feature: FEATURE.COURSE_REGISTRATION },
-      { label: "Academy delivery", path: ACADEMY_ROUTE.SETUP, icon: Route, permission: "MANAGE_CLASSES", feature: FEATURE.ACADEMY_DELIVERY },
+      { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.SETUP, icon: BookOpenCheck, permission: "MANAGE_CLASSES", feature: FEATURE.COURSE_REGISTRATION, institutionTypes: UNIVERSITY_ONLY },
+      { label: "Academy delivery", path: ACADEMY_ROUTE.SETUP, icon: Route, permission: "MANAGE_CLASSES", feature: FEATURE.ACADEMY_DELIVERY, institutionTypes: ACADEMY_ONLY },
       { label: "Timetable", path: "/timetable", icon: CalendarDays, permission: "MANAGE_TIMETABLE" },
       { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
       { label: "Results", path: RESULTS_ROUTE.ENTRY, icon: Award, anyPermission: RESULTS_STAFF_PERMISSIONS, feature: FEATURE.RESULTS },
-      { label: "GPA and transcripts", path: ACADEMIC_RECORDS_ROUTE.STAFF, icon: GraduationCap, anyPermission: RESULTS_READER_PERMISSIONS, feature: FEATURE.GPA_TRANSCRIPTS },
+      { label: "GPA and transcripts", path: ACADEMIC_RECORDS_ROUTE.STAFF, icon: GraduationCap, anyPermission: RESULTS_READER_PERMISSIONS, feature: FEATURE.GPA_TRANSCRIPTS, institutionTypes: UNIVERSITY_ONLY },
       { label: "Results setup", path: RESULTS_ROUTE.SETUP, icon: SlidersHorizontal, permission: "MANAGE_RESULTS", feature: FEATURE.RESULTS },
     ],
   },
@@ -107,7 +114,7 @@ export const TEACHER_NAV: NavGroup[] = [
     title: NAV_GROUP.ACADEMICS,
     items: [
       { label: "Results", path: RESULTS_ROUTE.ENTRY, icon: Award, anyPermission: RESULTS_STAFF_PERMISSIONS, feature: FEATURE.RESULTS },
-      { label: "GPA and transcripts", path: ACADEMIC_RECORDS_ROUTE.STAFF, icon: GraduationCap, anyPermission: RESULTS_READER_PERMISSIONS, feature: FEATURE.GPA_TRANSCRIPTS },
+      { label: "GPA and transcripts", path: ACADEMIC_RECORDS_ROUTE.STAFF, icon: GraduationCap, anyPermission: RESULTS_READER_PERMISSIONS, feature: FEATURE.GPA_TRANSCRIPTS, institutionTypes: UNIVERSITY_ONLY },
       { label: "Attendance", path: "/attendance", icon: UserCheck, permission: "MARK_ATTENDANCE" },
     ],
   },
@@ -123,9 +130,9 @@ export const STUDENT_NAV: NavGroup[] = [
       { label: "Assignments", path: "/assignments", icon: ClipboardList, alwaysShow: true },
       { label: "Quizzes", path: "/quizzes", icon: PenTool, alwaysShow: true, feature: FEATURE.QUIZZES },
       { label: "Exams", path: "/exams", icon: FileText, alwaysShow: true },
-      { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.MINE, icon: BookOpenCheck, alwaysShow: true, feature: FEATURE.COURSE_REGISTRATION },
-      { label: "Transcript", path: ACADEMIC_RECORDS_ROUTE.MINE, icon: GraduationCap, alwaysShow: true, feature: FEATURE.GPA_TRANSCRIPTS },
-      { label: "My programmes", path: ACADEMY_ROUTE.MINE, icon: Route, alwaysShow: true, feature: FEATURE.ACADEMY_DELIVERY },
+      { label: "Course registration", path: COURSE_REGISTRATION_ROUTE.MINE, icon: BookOpenCheck, alwaysShow: true, feature: FEATURE.COURSE_REGISTRATION, institutionTypes: UNIVERSITY_ONLY },
+      { label: "Transcript", path: ACADEMIC_RECORDS_ROUTE.MINE, icon: GraduationCap, alwaysShow: true, feature: FEATURE.GPA_TRANSCRIPTS, institutionTypes: UNIVERSITY_ONLY },
+      { label: "My programmes", path: ACADEMY_ROUTE.MINE, icon: Route, alwaysShow: true, feature: FEATURE.ACADEMY_DELIVERY, institutionTypes: ACADEMY_ONLY },
     ],
   },
   {

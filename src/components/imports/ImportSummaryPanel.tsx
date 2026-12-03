@@ -5,6 +5,8 @@ import { IMPORT_KINDS } from "@/lib/imports";
 import type { ImportKind } from "@/types/import";
 
 const NEXT_STEP: Record<ImportKind, string> = {
+  subjects: "Your subjects are ready. Import your classes next so each one has a class teacher.",
+  classes: "Your classes are ready. Download a fresh students template: its class dropdown now lists them.",
   students: "Each pupil has been emailed a link to choose a password. The link lasts 7 days.",
   staff: "Each member of staff has been emailed a link to choose a password. The link lasts 7 days.",
   guardians: "Each guardian has been emailed an invitation. They show as pending on the pupil's page until they confirm.",

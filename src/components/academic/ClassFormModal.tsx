@@ -27,7 +27,7 @@ interface ClassFormModalProps {
 const TEACHER_QUERY_KEY = ["users", "teacher-select"];
 
 export const ClassFormModal = ({ open, klass, onClose }: ClassFormModalProps) => {
-  const { labels } = useSchoolLabels();
+  const { labels, usesCohorts } = useSchoolLabels();
   const { data: levels } = useGradeLevels();
   const { create, update } = useClassMutations();
   const { register, control, handleSubmit, reset, formState: { errors } } = useForm<ClassForm>({
@@ -52,7 +52,7 @@ export const ClassFormModal = ({ open, klass, onClose }: ClassFormModalProps) =>
       <form onSubmit={handleSubmit(submit)} className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <FormField label="Name *" htmlFor="class-name" error={errors.name?.message}>
-            <input id="class-name" {...register("name")} placeholder="e.g. SS1A, Cohort 3" className={inputClass(Boolean(errors.name))} />
+            <input id="class-name" {...register("name")} placeholder={usesCohorts ? "e.g. Cohort 3" : "e.g. SS1A"} className={inputClass(Boolean(errors.name))} />
           </FormField>
           <FormField label="Section (optional)" htmlFor="class-section" error={errors.section?.message}>
             <input id="class-section" {...register("section")} placeholder="e.g. A" className={inputClass(Boolean(errors.section))} />
@@ -91,12 +91,16 @@ export const ClassFormModal = ({ open, klass, onClose }: ClassFormModalProps) =>
         </FormField>
         <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4 pt-1">
           <legend className="sr-only">Dates and size</legend>
-          <FormField label="Starts" htmlFor="class-start" error={errors.startDate?.message}>
-            <input id="class-start" type="date" {...register("startDate")} className={inputClass(Boolean(errors.startDate))} />
-          </FormField>
-          <FormField label="Ends" htmlFor="class-end" error={errors.endDate?.message}>
-            <input id="class-end" type="date" {...register("endDate")} className={inputClass(Boolean(errors.endDate))} />
-          </FormField>
+          {usesCohorts && (
+            <>
+              <FormField label="Starts" htmlFor="class-start" error={errors.startDate?.message}>
+                <input id="class-start" type="date" {...register("startDate")} className={inputClass(Boolean(errors.startDate))} />
+              </FormField>
+              <FormField label="Ends" htmlFor="class-end" error={errors.endDate?.message}>
+                <input id="class-end" type="date" {...register("endDate")} className={inputClass(Boolean(errors.endDate))} />
+              </FormField>
+            </>
+          )}
           <FormField label="Capacity" htmlFor="class-capacity" error={errors.capacity?.message}>
             <input id="class-capacity" inputMode="numeric" {...register("capacity")} placeholder="e.g. 30" className={inputClass(Boolean(errors.capacity))} />
           </FormField>

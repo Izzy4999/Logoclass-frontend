@@ -4,17 +4,12 @@ import type { AxiosError } from "axios";
 
 import { importsApi } from "@/api/imports";
 import { toastApiError } from "@/lib/api-error";
-import { GUARDIANS_QUERY_ROOT, USERS_QUERY_ROOT } from "@/lib/imports";
+import { IMPORTED_LIST_KEYS } from "@/lib/imports";
 import { toast } from "@/lib/toast";
 import type { ApiError } from "@/types/api";
 import type { ImportKind } from "@/types/import";
 
 const PERCENT = 100;
-const IMPORTED_LIST_KEYS: Record<ImportKind, readonly string[]> = {
-  students: USERS_QUERY_ROOT,
-  staff: USERS_QUERY_ROOT,
-  guardians: GUARDIANS_QUERY_ROOT,
-};
 
 /** Check, then import the same file: the server re-checks it and writes all rows or none. */
 export const useBulkImport = (kind: ImportKind) => {

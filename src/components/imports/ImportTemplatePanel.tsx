@@ -2,8 +2,8 @@ import { Download } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Panel, PanelHeader } from "@/components/ui/Panel";
-import { saveBlob } from "@/lib/download";
-import { CSV_MIME, formatBytes, IMPORT_KINDS, IMPORT_LIMITS, templateFileName, templateHeader } from "@/lib/imports";
+import { useImportTemplate } from "@/hooks/useImportTemplate";
+import { formatBytes, IMPORT_KINDS, IMPORT_LIMITS } from "@/lib/imports";
 import type { ImportKind } from "@/types/import";
 
 const ColumnChip = ({ name, required }: { name: string; required: boolean }) => (
@@ -20,7 +20,7 @@ const ColumnChip = ({ name, required }: { name: string; required: boolean }) => 
 
 export const ImportTemplatePanel = ({ kind }: { kind: ImportKind }) => {
   const spec = IMPORT_KINDS[kind];
-  const download = (): void => saveBlob(new Blob([`${templateHeader(kind)}\r\n`], { type: CSV_MIME }), templateFileName(kind));
+  const download = useImportTemplate(kind);
 
   return (
     <Panel>
@@ -28,8 +28,8 @@ export const ImportTemplatePanel = ({ kind }: { kind: ImportKind }) => {
         title="1. Fill in the template"
         description={spec.description}
         action={
-          <Button variant="secondary" size="sm" onClick={download}>
-            <Download aria-hidden="true" /> Template
+          <Button variant="secondary" size="sm" onClick={() => download.mutate()} disabled={download.isPending}>
+            <Download aria-hidden="true" /> {download.isPending ? "Preparing…" : "Excel template"}
           </Button>
         }
       />
@@ -39,8 +39,9 @@ export const ImportTemplatePanel = ({ kind }: { kind: ImportKind }) => {
           {spec.optional.map((name) => <ColumnChip key={name} name={name} required={false} />)}
         </div>
         <p className="text-[13px] text-muted-foreground">
-          Filled columns are required; dashed ones may be left out. Up to {IMPORT_LIMITS.MAX_ROWS.toLocaleString()} rows and{" "}
-          {formatBytes(IMPORT_LIMITS.MAX_FILE_BYTES)}, saved as CSV (UTF-8). Never add a password column: everyone chooses their own.
+          Filled columns are required; dashed ones may be left out. Columns with a dropdown only accept what your school already has,
+          so download a fresh template after each step. Up to {IMPORT_LIMITS.MAX_ROWS.toLocaleString()} rows and{" "}
+          {formatBytes(IMPORT_LIMITS.MAX_FILE_BYTES)}; a CSV with the same columns works too. Never add a password column: everyone chooses their own.
         </p>
       </div>
     </Panel>

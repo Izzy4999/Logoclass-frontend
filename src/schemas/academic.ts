@@ -89,3 +89,8 @@ export const classSchema = z
     path: ["endDate"],
   });
 export type ClassForm = z.infer<typeof classSchema>;
+
+export const schoolStagesSchema = z.object({
+  stages: z.array(z.enum(["NURSERY", "PRIMARY", "JUNIOR_SECONDARY", "SENIOR_SECONDARY"])).min(1, "Tick at least one stage you run"),
+});
+export type SchoolStagesForm = z.infer<typeof schoolStagesSchema>;
