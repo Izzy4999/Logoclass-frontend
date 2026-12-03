@@ -5,7 +5,7 @@ import { toastApiError } from "@/lib/api-error";
 import { BILLING_QUERY_KEY, billingCallbackUrl } from "@/lib/billing";
 import { toast } from "@/lib/toast";
 
-/** The school's own Logoclass bill: status, invoices, credits; paying opens Paystack's hosted page. */
+/** The school's own Logoclass bill: status, invoices, credits; paying opens Bachs's hosted checkout. */
 export const useSchoolBilling = () => {
   const queryClient = useQueryClient();
   const refresh = (): Promise<void> => queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEY.MINE });
@@ -29,12 +29,12 @@ export const useSchoolBilling = () => {
   });
 
   const verify = useMutation({
-    mutationFn: ({ invoiceId, reference }: { invoiceId: string; reference: string }) =>
-      billingApi.verify(invoiceId, reference),
+    mutationFn: ({ invoiceId, checkoutId }: { invoiceId: string; checkoutId: string }) =>
+      billingApi.verify(invoiceId, checkoutId),
     onSuccess: async (res) => {
       await refresh();
       if (res.data.data.status === "PAID") toast.success("Payment received", "Thank you. Your account is up to date.");
-      else toast.info("Payment not confirmed yet", "Paystack has not confirmed it. Check again in a moment.");
+      else toast.info("Payment not confirmed yet", "Bachs has not confirmed it. Check again in a moment.");
     },
     onError: toastApiError("Could not check the payment"),
   });

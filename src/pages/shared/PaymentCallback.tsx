@@ -3,17 +3,17 @@ import { ArrowLeft } from "lucide-react";
 
 import { PaymentReturnNotice } from "@/components/fees/PaymentReturnNotice";
 import EmptyState from "@/components/shared/EmptyState";
-import { FEES_ROUTE, PROVIDER_REFERENCE_PARAMS } from "@/lib/fees";
+import { CHECKOUT_ID_PARAM, FEES_ROUTE } from "@/lib/fees";
 
 /** Where the provider sends a student back after paying. */
 const PaymentCallback = () => {
   const [params] = useSearchParams();
-  const reference = PROVIDER_REFERENCE_PARAMS.map((key) => params.get(key)).find(Boolean) ?? null;
+  const checkoutId = params.get(CHECKOUT_ID_PARAM);
 
   return (
     <div className="mx-auto max-w-xl space-y-4 py-6">
-      {reference ? (
-        <PaymentReturnNotice reference={reference} />
+      {checkoutId ? (
+        <PaymentReturnNotice checkoutId={checkoutId} />
       ) : (
         <EmptyState title="No payment to check" description="This page opens when the payment provider sends you back after paying." />
       )}

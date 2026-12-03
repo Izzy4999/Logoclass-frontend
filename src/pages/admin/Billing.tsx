@@ -45,7 +45,7 @@ const BillingPage = () => {
             invoices={invoices}
             actions={(invoice) => (
               <Button size="sm" disabled={paying} onClick={() => pay.mutate(invoice.id)}>
-                Pay with Paystack
+                Pay with Bachs
               </Button>
             )}
           />

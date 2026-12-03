@@ -21,7 +21,7 @@ export const FEES_QUERY_KEY = {
   COLLECTION_STATUS: ["payments", "collection"] as const,
   payments: (page: number) => ["payments", page] as const,
   collection: (tenantId: string) => ["payment-collection", tenantId] as const,
-  verify: (reference: string) => ["payment-verify", reference] as const,
+  verify: (checkoutId: string) => ["payment-verify", checkoutId] as const,
 };
 
 /** Codes the API answers with that screens explain in their own words. */
@@ -45,11 +45,11 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
 export const MANUAL_METHODS: readonly ManualPaymentMethod[] = ["CASH", "BANK_TRANSFER"];
 
 export const COLLECTION_MODE_LABEL: Record<CollectionMode, string> = {
-  PLATFORM: "Through Logoclass (sub-account)",
+  PLATFORM: "Through Logoclass (Bachs)",
   OWN_KEYS: "School's own keys",
 };
 
 export const INVOICE_PAGE_SIZE = 20;
 export const MAX_STUDENTS_PER_BATCH = 500;
-/** Query parameter Paystack (reference, trxref) and Flutterwave (tx_ref) add to the callback URL. */
-export const PROVIDER_REFERENCE_PARAMS = ["reference", "trxref", "tx_ref"] as const;
+/** Query parameter Bachs adds to the return URL after its hosted checkout. */
+export const CHECKOUT_ID_PARAM = "checkout_id";

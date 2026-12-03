@@ -5,7 +5,7 @@ const CAPABILITIES = [
   "Lessons, live classes and recordings",
   "Assignments, quizzes and monitored exams",
   "Attendance, results and report cards",
-  "Fees and Paystack payments for parents",
+  "Fees and online payments for parents",
 ] as const;
 
 /** The platform's own side panel on the neutral sign-in page. */

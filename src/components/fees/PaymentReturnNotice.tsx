@@ -11,17 +11,18 @@ import { GUARDIAN_QUERY_KEY } from "@/lib/guardians";
 import { formatMinor } from "@/lib/money";
 
 interface PaymentReturnNoticeProps {
-  reference: string;
+  /** The checkout_id Bachs sent the payer back with. */
+  checkoutId: string;
   /** Set when a parent returns from paying for a child. */
   studentId?: string;
   onDismiss?: () => void;
 }
 
 /** After the provider's page: the server checks with the provider, and only its answer is shown. */
-export const PaymentReturnNotice = ({ reference, studentId, onDismiss }: PaymentReturnNoticeProps) => {
+export const PaymentReturnNotice = ({ checkoutId, studentId, onDismiss }: PaymentReturnNoticeProps) => {
   const queryClient = useQueryClient();
-  const { data: invoice, isLoading, isError } = useVerifyPayment(reference, studentId);
-  const payment = invoice?.payments.find((p) => p.reference === reference);
+  const { data: invoice, isLoading, isError } = useVerifyPayment(checkoutId, studentId);
+  const payment = invoice?.payments.find((p) => p.reference === invoice.reference);
   const counted = payment?.status === "PAID";
 
   useEffect(() => {

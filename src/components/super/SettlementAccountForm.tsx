@@ -11,7 +11,7 @@ interface SettlementAccountFormProps {
   onSubmit: (input: SettlementAccountInput) => void;
 }
 
-/** Only what Paystack needs to open the school's sub-account; stored encrypted, shown back as the last four digits. */
+/** The school's bank, registered with Bachs as where its wallet withdrawals are paid; stored encrypted, shown back as the last four digits. */
 export const SettlementAccountForm = ({ isPending, onSubmit }: SettlementAccountFormProps) => {
   const { register, handleSubmit, reset, formState: { errors } } = useForm<SettlementValues>({
     resolver: zodResolver(settlementAccountSchema),
