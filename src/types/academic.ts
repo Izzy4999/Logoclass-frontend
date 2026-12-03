@@ -46,6 +46,7 @@ export interface AppliedTemplate {
   institutionType: InstitutionType;
   labels: SchoolLabels;
   levelsCreated: number;
+  coursesCreated: number;
 }
 
 export interface UnitSummary {
