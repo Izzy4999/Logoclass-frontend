@@ -1,4 +1,4 @@
-import type { CLASS_STATUS, SUBJECT_CATEGORY } from "@/lib/academic";
+import type { CLASS_STATUS, GRADE_DELETE_STUDENTS, SUBJECT_CATEGORY } from "@/lib/academic";
 import type { UnitSummary } from "@/types/academic";
 
 export interface GradeLevel {
@@ -8,7 +8,11 @@ export interface GradeLevel {
   description?: string | null;
   unit?: UnitSummary | null;
   classCount?: number;
+  /** Enrolment records in this level, all years included */
+  studentCount?: number;
 }
+
+export type GradeDeleteStudents = (typeof GRADE_DELETE_STUDENTS)[keyof typeof GRADE_DELETE_STUDENTS];
 
 export type ClassStatus = (typeof CLASS_STATUS)[keyof typeof CLASS_STATUS];
 export type SubjectCategory = (typeof SUBJECT_CATEGORY)[keyof typeof SUBJECT_CATEGORY];

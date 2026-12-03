@@ -43,6 +43,12 @@ export const LABEL_KEY_DESCRIPTION: Record<(typeof LABEL_KEYS)[number], string> 
   term: "Part of the year: Term 1, First Semester",
 };
 
+/** What happens to students enrolled in a level when the level is deleted. */
+export const GRADE_DELETE_STUDENTS = {
+  UNENROL: "unenrol",
+  DELETE: "delete",
+} as const;
+
 export const CLASS_STATUS = {
   UPCOMING: "UPCOMING",
   RUNNING: "RUNNING",
