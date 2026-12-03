@@ -14,6 +14,7 @@ import { lessonsApi } from "@/api/lessons";
 import { useAuth } from "@/hooks/useAuth";
 import type { ClassSection, Term, AcademicYear } from "@/types/class";
 import type { Lesson } from "@/types/lesson";
+import { toDateTimeInput } from "@/lib/course-registration";
 
 const schema = z.object({
   classId: z.string().min(1, "Class is required"),
@@ -90,7 +91,7 @@ export default function LiveClassForm() {
         lessonId: lc.lessonId ?? "",
         title: lc.title,
         description: lc.description ?? "",
-        scheduledAt: lc.scheduledAt ? lc.scheduledAt.slice(0, 16) : "",
+        scheduledAt: toDateTimeInput(lc.scheduledAt),
         duration: lc.duration ?? undefined,
         joinUrl: lc.joinUrl ?? "",
       });
@@ -106,7 +107,7 @@ export default function LiveClassForm() {
         lessonId: data.lessonId || undefined,
         title: data.title,
         description: data.description || undefined,
-        scheduledAt: data.scheduledAt,
+        scheduledAt: new Date(data.scheduledAt).toISOString(),
         duration: data.duration,
         joinUrl: data.joinUrl || undefined,
       }),
@@ -126,7 +127,7 @@ export default function LiveClassForm() {
         title: data.title,
         description: data.description || undefined,
         duration: data.duration,
-        scheduledAt: data.scheduledAt,
+        scheduledAt: new Date(data.scheduledAt).toISOString(),
         joinUrl: data.joinUrl || undefined,
         lessonId: data.lessonId || null,
       }),

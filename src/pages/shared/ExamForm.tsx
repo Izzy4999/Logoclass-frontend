@@ -14,6 +14,7 @@ import { classesApi, academicYearsApi } from "@/api/classes";
 import type { ExamQuestion } from "@/types/exam";
 import type { ClassSection, Term, AcademicYear } from "@/types/class";
 import { MONITORING_SETTING_HINT } from "@/lib/exam-monitoring";
+import { toDateTimeInput } from "@/lib/course-registration";
 
 const examSchema = z.object({
   classId: z.string().optional(),
@@ -102,7 +103,7 @@ export default function ExamForm() {
         description: exam.description ?? "",
         instructions: exam.instructions ?? "",
         duration: exam.duration,
-        scheduledAt: exam.scheduledAt ? exam.scheduledAt.slice(0, 16) : "",
+        scheduledAt: toDateTimeInput(exam.scheduledAt),
         totalMarks: exam.totalMarks,
         passMark: exam.passMark ?? undefined,
         roomOpenMinutesBefore: exam.roomOpenMinutesBefore,
@@ -124,7 +125,7 @@ export default function ExamForm() {
         description: data.description || undefined,
         instructions: data.instructions || undefined,
         duration: data.duration,
-        scheduledAt: data.scheduledAt,
+        scheduledAt: new Date(data.scheduledAt).toISOString(),
         totalMarks: data.totalMarks,
         passMark: data.passMark,
         roomOpenMinutesBefore: data.roomOpenMinutesBefore,
@@ -149,7 +150,7 @@ export default function ExamForm() {
         description: data.description || undefined,
         instructions: data.instructions || undefined,
         duration: data.duration,
-        scheduledAt: data.scheduledAt,
+        scheduledAt: new Date(data.scheduledAt).toISOString(),
         totalMarks: data.totalMarks,
         passMark: data.passMark,
         roomOpenMinutesBefore: data.roomOpenMinutesBefore,
