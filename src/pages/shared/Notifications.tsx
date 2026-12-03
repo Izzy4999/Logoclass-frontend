@@ -3,7 +3,7 @@ import PageHeader from "@/components/shared/PageHeader";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { notificationsApi } from "@/api/notifications";
-import { formatRelative } from "@/lib/utils";
+import { NotificationRow } from "@/components/notifications/NotificationRow";
 import { toastApiError } from "@/lib/api-error";
 import type { Notification } from "@/types/notification";
 
@@ -61,27 +61,7 @@ export default function Notifications() {
       {!isLoading && notifications.length > 0 && (
         <div className="rounded-md border divide-y">
           {notifications.map((notif) => (
-            <div
-              key={notif.id}
-              className={`p-4 flex gap-3 items-start transition-colors ${
-                notif.isRead ? "opacity-60" : "bg-primary/5"
-              }`}
-            >
-              <div
-                className={`h-2 w-2 rounded-full mt-2 flex-shrink-0 ${
-                  notif.isRead ? "bg-muted-foreground" : "bg-primary"
-                }`}
-              />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2 mb-0.5">
-                  <p className="text-sm font-medium truncate">{notif.title}</p>
-                  <p className="text-xs text-muted-foreground flex-shrink-0">
-                    {formatRelative(notif.createdAt)}
-                  </p>
-                </div>
-                <p className="text-xs text-muted-foreground">{notif.body}</p>
-              </div>
-            </div>
+            <NotificationRow key={notif.id} notification={notif} />
           ))}
         </div>
       )}
