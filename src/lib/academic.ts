@@ -81,3 +81,9 @@ export const parseNameList = (value: string): string[] =>
   value.split(",").map((name) => name.trim()).filter(Boolean);
 
 export const formatNameList = (names: string[]): string => names.join(", ");
+
+/** "6 levels and 6 general courses added", or nothing when the template added neither. */
+export const appliedTemplateDetail = (levels: number, courses: number): string | undefined => {
+  const parts = [levels > 0 && `${levels} levels`, courses > 0 && `${courses} general courses`].filter(Boolean);
+  return parts.length > 0 ? `${parts.join(" and ")} added` : undefined;
+};

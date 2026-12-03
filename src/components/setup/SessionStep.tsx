@@ -1,4 +1,4 @@
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import { FormField } from "@/components/academic/FormField";
 import { inputClass } from "@/lib/form-styles";
@@ -7,7 +7,9 @@ import type { QuickSetupForm } from "@/schemas/quick-setup";
 const TERM_INDEXES = [0, 1, 2] as const;
 
 export const SessionStep = () => {
-  const { register, formState: { errors } } = useFormContext<QuickSetupForm>();
+  const { register, setValue, control, formState: { errors } } = useFormContext<QuickSetupForm>();
+  // Set as a number by hand: RHF ignores valueAsNumber on radios and would store "0", failing the schema silently.
+  const currentTerm = useWatch({ control, name: "year.currentTerm" });
   const yearErrors = errors.year;
   return (
     <div className="space-y-4">
@@ -38,7 +40,13 @@ export const SessionStep = () => {
                 <input id={`setup-term-${index}-end`} type="date" {...register(`year.terms.${index}.endDate`)} className={inputClass(Boolean(termErrors?.endDate))} />
               </FormField>
               <label className="flex items-center gap-2 pb-2 text-xs text-muted-foreground">
-                <input type="radio" value={index} {...register("year.currentTerm", { valueAsNumber: true })} className="accent-primary" />
+                <input
+                  type="radio"
+                  name="setup-current-term"
+                  checked={currentTerm === index}
+                  onChange={() => setValue("year.currentTerm", index, { shouldValidate: true })}
+                  className="accent-primary"
+                />
                 Running now
               </label>
             </div>

@@ -28,6 +28,7 @@ export const initialSetupForm = (defaults: QuickSetupDefaults, today = new Date(
         stage: stage.key,
         name: subject.name,
         category: subject.category,
+        levels: subject.levels,
         selected: subject.category === "CORE",
       })),
     ),
@@ -48,6 +49,12 @@ export const initialSetupForm = (defaults: QuickSetupDefaults, today = new Date(
     gradePreset: DEFAULT_GRADE_PRESET,
     components: defaults.components.map((component) => ({ ...component })),
   };
+};
+
+/** "Primary 4–6" for a subject limited to some levels of its stage. */
+export const levelRangeLabel = (levels: string[]): string => {
+  const last = levels[levels.length - 1];
+  return levels.length === 1 ? levels[0] : `${levels[0]}–${last.split(" ").pop()}`;
 };
 
 /** A one-letter arm reads as a section letter (A); a longer one keeps its own casing (Gold). */
@@ -78,7 +85,7 @@ export const toQuickSetupInput = (form: QuickSetupForm): QuickSetupInput => ({
   arms: splitArms(form.arms),
   subjects: form.subjects
     .filter((subject) => subject.selected && form.stages.includes(subject.stage))
-    .map(({ stage, name, category }) => ({ stage, name: name.trim(), category })),
+    .map(({ stage, name, category, levels }) => ({ stage, name: name.trim(), category, levels })),
   academicYear: form.year,
   gradePreset: form.gradePreset || undefined,
   components: form.components,
