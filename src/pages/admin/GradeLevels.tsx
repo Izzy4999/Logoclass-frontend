@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { GraduationCap, Plus } from "lucide-react";
 
-import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import PageHeader from "@/components/shared/PageHeader";
+import { DeleteGradeLevelDialog } from "@/components/academic/DeleteGradeLevelDialog";
 import { GradeLevelFormModal } from "@/components/academic/GradeLevelFormModal";
 import { RecordActions } from "@/components/academic/RecordActions";
 import { RecordsEmpty } from "@/components/academic/RecordsEmpty";
 import { RecordTable } from "@/components/academic/RecordTable";
-import { useGradeLevelMutations } from "@/hooks/useAcademicRecordMutations";
 import { useGradeLevels } from "@/hooks/useGradeLevels";
 import { useSchoolLabels } from "@/hooks/useSchoolLabels";
 import { PRIMARY_BUTTON } from "@/lib/form-styles";
@@ -19,7 +18,6 @@ type FormState = { open: false } | { open: true; level: GradeLevel | null };
 const GradeLevelsPage = () => {
   const { labels } = useSchoolLabels();
   const { data: levels, isLoading, isError } = useGradeLevels();
-  const { remove } = useGradeLevelMutations();
   const [form, setForm] = useState<FormState>({ open: false });
   const [deleteTarget, setDeleteTarget] = useState<GradeLevel | null>(null);
   const { level, class: klass } = labels;
@@ -62,15 +60,7 @@ const GradeLevelsPage = () => {
       )}
 
       <GradeLevelFormModal open={form.open} level={form.open ? form.level : null} onClose={() => setForm({ open: false })} />
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={() => deleteTarget && remove.mutate(deleteTarget.id, { onSettled: () => setDeleteTarget(null) })}
-        loading={remove.isPending}
-        title={`Delete ${level.singular.toLowerCase()}`}
-        message={`Delete "${deleteTarget?.name}"? A ${level.singular.toLowerCase()} that still has ${klass.plural.toLowerCase()} is kept.`}
-        confirmLabel="Delete"
-      />
+      <DeleteGradeLevelDialog key={deleteTarget?.id} level={deleteTarget} onClose={() => setDeleteTarget(null)} />
     </div>
   );
 };

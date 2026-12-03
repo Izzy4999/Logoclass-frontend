@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { CLASS_STATUS, MAX_CREDIT_UNITS, SUBJECT_CATEGORY } from "@/lib/academic";
+import { CLASS_STATUS, GRADE_DELETE_STUDENTS, MAX_CREDIT_UNITS, SUBJECT_CATEGORY } from "@/lib/academic";
 
 const NAME_MAX = 150;
 const CODE_MAX = 20;
@@ -94,3 +94,8 @@ export const schoolStagesSchema = z.object({
   stages: z.array(z.enum(["NURSERY", "PRIMARY", "JUNIOR_SECONDARY", "SENIOR_SECONDARY"])).min(1, "Tick at least one stage you run"),
 });
 export type SchoolStagesForm = z.infer<typeof schoolStagesSchema>;
+
+export const deleteGradeLevelSchema = z.object({
+  students: z.enum([GRADE_DELETE_STUDENTS.UNENROL, GRADE_DELETE_STUDENTS.DELETE]),
+});
+export type DeleteGradeLevelForm = z.infer<typeof deleteGradeLevelSchema>;
