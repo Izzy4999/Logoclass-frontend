@@ -85,7 +85,8 @@ function PasswordInput({
 
 export default function ForceChangePassword() {
   const navigate = useNavigate();
-  const logout = useAuthStore((s) => s.logout);
+  const setAuth = useAuthStore((s) => s.setAuth);
+  const setMustChangePassword = useAuthStore((s) => s.setMustChangePassword);
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew]         = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -98,15 +99,14 @@ export default function ForceChangePassword() {
   const onSubmit = async (data: FormData) => {
     setServerError("");
     try {
-      await authApi.changePassword({
+      const response = await authApi.changePasswordAndStay({
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       });
-      logout();
-      navigate("/login", {
-        replace: true,
-        state: { message: "Password changed successfully. Please sign in with your new password." },
-      });
+      const { accessToken, user } = response.data.data;
+      setAuth(user, accessToken);
+      setMustChangePassword(false);
+      navigate("/dashboard", { replace: true });
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
       setServerError(e?.response?.data?.message ?? "Failed to change password. Please try again.");
