@@ -1,6 +1,6 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
-import type { ClassSection, GradeLevel, Subject, AcademicYear, Term, StudentEnrollment, CourseEnrollment, ClassInput, GradeLevelInput, SubjectInput } from "@/types/class";
+import type { ClassSection, GradeLevel, Subject, AcademicYear, Term, StudentEnrollment, CourseEnrollment, ClassInput, GradeDeleteStudents, GradeLevelInput, SubjectInput } from "@/types/class";
 
 export const classesApi = {
   list: (params?: PaginationParams & { gradeLevelId?: string; teacherId?: string; unitId?: string }) =>
@@ -32,8 +32,8 @@ export const gradeLevelsApi = {
   update: (id: string, dto: Partial<GradeLevelInput> & { order?: number }) =>
     apiClient.patch<ApiResponse<GradeLevel>>(`/grade-levels/${id}`, dto),
 
-  delete: (id: string) =>
-    apiClient.delete<ApiResponse<{ message: string }>>(`/grade-levels/${id}`),
+  delete: (id: string, students?: GradeDeleteStudents) =>
+    apiClient.delete<ApiResponse<{ message: string }>>(`/grade-levels/${id}`, { params: { students } }),
 };
 
 export const subjectsApi = {
