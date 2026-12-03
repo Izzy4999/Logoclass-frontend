@@ -161,6 +161,21 @@ export interface FeeGateOverride {
   student: { firstName: string; lastName: string };
 }
 
+/** A bank from Bachs's list, by the code a payout destination takes. */
+export interface Bank {
+  name: string;
+  code: string;
+}
+
+export interface BankAccountLookup {
+  bankCode: string;
+  accountNumber: string;
+}
+
+export interface ResolvedBankAccount {
+  accountName: string | null;
+}
+
 export interface SchoolCollectionStatus {
   mode: CollectionMode;
   ready: boolean;

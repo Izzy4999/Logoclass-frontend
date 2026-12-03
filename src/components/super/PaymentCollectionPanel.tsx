@@ -49,7 +49,7 @@ export const PaymentCollectionPanel = ({ tenantId }: { tenantId: string }) => {
           ) : (
             <p className="text-sm text-muted-foreground">Online payment stays off for this school until a payout bank is saved.</p>
           )}
-          <SettlementAccountForm isPending={saveSettlementAccount.isPending} onSubmit={(input) => saveSettlementAccount.mutate(input)} />
+          <SettlementAccountForm tenantId={tenantId} isPending={saveSettlementAccount.isPending} onSubmit={(input) => saveSettlementAccount.mutate(input)} />
         </section>
 
         {/* Own keys are switched off for now: every school collects through Logoclass's Bachs account.

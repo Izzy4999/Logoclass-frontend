@@ -19,6 +19,8 @@ export const FEES_QUERY_KEY = {
   SETTINGS: ["fee-settings"] as const,
   overrides: (termId?: string) => ["fee-gate-overrides", termId ?? "all"] as const,
   COLLECTION_STATUS: ["payments", "collection"] as const,
+  banks: (scope: string) => ["banks", scope] as const,
+  resolvedAccount: (bankCode: string, accountNumber: string) => ["bank-account", bankCode, accountNumber] as const,
   payments: (page: number) => ["payments", page] as const,
   collection: (tenantId: string) => ["payment-collection", tenantId] as const,
   verify: (checkoutId: string) => ["payment-verify", checkoutId] as const,

@@ -56,10 +56,12 @@ export const ownKeysSchema = z.object({
   webhookSecret: z.string().trim().max(MAX_KEY).optional(),
 });
 
+export const ACCOUNT_NUMBER_PATTERN = /^\d{10}$/;
+
+/** The account name is not typed: it comes from the bank once the number is looked up. */
 export const settlementAccountSchema = z.object({
-  businessName: z.string().trim().min(1, "Enter the account name").max(100),
-  bankCode: z.string().trim().regex(/^\d{3,6}$/, "Bank code is 3 to 6 digits"),
-  accountNumber: z.string().trim().regex(/^\d{10}$/, "Account number is 10 digits"),
+  bankCode: z.string().min(1, "Choose your bank"),
+  accountNumber: z.string().trim().regex(ACCOUNT_NUMBER_PATTERN, "Account number is 10 digits"),
 });
 
 export type CreateInvoicesForm = z.infer<typeof createInvoicesSchema>;

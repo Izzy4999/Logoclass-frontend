@@ -17,6 +17,9 @@ import type {
   SchoolCollectionStatus,
   SettlementAccountInput,
   VerifiedInvoice,
+  Bank,
+  BankAccountLookup,
+  ResolvedBankAccount,
 } from "@/types/payment";
 
 export interface InvoiceListParams extends PaginationParams {
@@ -63,6 +66,9 @@ export const paymentsApi = {
   collectionStatus: () => apiClient.get<ApiResponse<SchoolCollectionStatus>>("/payments/config"),
   saveSettlementAccount: (input: SettlementAccountInput) =>
     apiClient.put<ApiResponse<SchoolCollectionStatus>>("/payments/config/settlement-account", input),
+  banks: () => apiClient.get<ApiResponse<Bank[]>>("/payments/banks"),
+  resolveBankAccount: (input: BankAccountLookup) =>
+    apiClient.post<ApiResponse<ResolvedBankAccount>>("/payments/banks/resolve", input),
   list: (params?: PaginationParams & { status?: PaymentStatus }) =>
     apiClient.get<PaginatedResponse<PaymentListItem>>("/payments", { params }),
   initiate: (input: { invoiceId: string; callbackUrl: string; amountMinor?: number }) =>
@@ -82,4 +88,7 @@ export const paymentCollectionApi = {
   //   apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/mode`, { mode }),
   saveSettlementAccount: (tenantId: string, input: SettlementAccountInput) =>
     apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/settlement-account`, input),
+  banks: (tenantId: string) => apiClient.get<ApiResponse<Bank[]>>(`${collection(tenantId)}/banks`),
+  resolveBankAccount: (tenantId: string, input: BankAccountLookup) =>
+    apiClient.post<ApiResponse<ResolvedBankAccount>>(`${collection(tenantId)}/banks/resolve`, input),
 };
