@@ -1,13 +1,13 @@
 import apiClient from "./client";
 import { uploadFile as upload, type OnUploadProgress as OnProgress } from "./upload";
-import type { ImportCheck, ImportKind, ImportResult } from "@/types/import";
+import type { ImportCheck, ImportResult } from "@/types/import";
 
+/** Paths come from importsPath, so the same calls serve a school and platform staff acting for one. */
 export const importsApi = {
-  check: (kind: ImportKind, file: File) => upload<ImportCheck>(`/imports/${kind}/check`, file),
+  check: (path: string, file: File) => upload<ImportCheck>(path, file),
 
-  run: (kind: ImportKind, file: File, onUploadProgress: OnProgress) =>
-    upload<ImportResult>(`/imports/${kind}`, file, onUploadProgress),
+  run: (path: string, file: File, onUploadProgress: OnProgress) => upload<ImportResult>(path, file, onUploadProgress),
 
-  /** An Excel template whose dropdowns hold this school's own classes, roles, levels and staff. */
-  template: (kind: ImportKind) => apiClient.get<Blob>(`/imports/${kind}/template`, { responseType: "blob" }),
+  /** An Excel template whose dropdowns hold the school's own classes, roles, levels and staff. */
+  template: (path: string) => apiClient.get<Blob>(path, { responseType: "blob" }),
 };

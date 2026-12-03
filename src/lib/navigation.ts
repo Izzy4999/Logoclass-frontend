@@ -2,13 +2,14 @@ import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
-  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap, Route, ShieldCheck,
+  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap, Route, ShieldCheck, Wand2,
 } from "lucide-react";
 
 import { INSTITUTION } from "@/lib/academic";
 import { BILLING_ROUTE, PLANS_ROUTE } from "@/lib/billing";
 import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
+import { SETUP_ROUTE } from "@/lib/setup-target";
 import { PLATFORM_ROUTE } from "@/lib/platform";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
@@ -52,6 +53,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
   {
     title: NAV_GROUP.ACADEMICS,
     items: [
+      { label: "School setup", path: SETUP_ROUTE, icon: Wand2, permission: "MANAGE_TENANT_SETTINGS" },
       { label: "Academic setup", path: "/academic-setup", icon: GitBranch, permission: "MANAGE_CLASSES" },
       { label: labels.class.plural, path: "/classes", icon: School, permission: "MANAGE_CLASSES" },
       { label: labels.level.plural, path: "/grade-levels", icon: Layers, permission: "MANAGE_CLASSES", institutionTypes: WITH_LEVELS },

@@ -112,3 +112,53 @@ export interface CurriculumLessonInput {
 
 /** A node of any tree with its children attached, for rendering. */
 export type TreeItem<T> = T & { depth: number; children: TreeItem<T>[] };
+
+export interface DefaultSubject {
+  name: string;
+  category: "CORE" | "ELECTIVE";
+}
+
+export interface GradeBandPreset {
+  key: string;
+  name: string;
+  bands: { grade: string; minScore: number; remark: string }[];
+}
+
+export interface AssessmentComponentInput {
+  name: string;
+  maxScore: number;
+  weight: number;
+}
+
+export interface QuickSetupDefaults {
+  stages: SchoolStage[];
+  subjects: Record<SchoolStageKey, DefaultSubject[]>;
+  gradePresets: GradeBandPreset[];
+  components: AssessmentComponentInput[];
+  arms: string[];
+  termNames: string[];
+}
+
+export interface QuickSetupInput {
+  stages: SchoolStageKey[];
+  arms: string[];
+  subjects: { stage: SchoolStageKey; name: string; category: "CORE" | "ELECTIVE" }[];
+  academicYear?: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    terms: { name: string; startDate: string; endDate: string }[];
+    currentTerm: number;
+  };
+  gradePreset?: string;
+  components?: AssessmentComponentInput[];
+}
+
+export interface QuickSetupResult {
+  levelsCreated: number;
+  classesCreated: number;
+  subjectsCreated: number;
+  termsCreated: number;
+  gradeBandsCreated: number;
+  componentsCreated: number;
+}

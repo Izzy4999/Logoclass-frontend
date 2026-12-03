@@ -10,6 +10,7 @@ import { STUDY_PARTNER_QUESTIONS_ROUTE } from "@/lib/study-partner";
 import { RESULTS_READER_PERMISSIONS, RESULTS_ROUTE, RESULTS_STAFF_PERMISSIONS } from "@/lib/results";
 import { GUARDIAN_INVITE_ROUTE } from "@/lib/guardians";
 import { IMPORT_ROUTE } from "@/lib/imports";
+import { SETUP_ROUTE } from "@/lib/setup-target";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
@@ -307,6 +308,7 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permissions={["MANAGE_TENANT_SETTINGS"]} />,
             children: [
               { path: "/settings", element: L(() => import("@/pages/admin/Settings")) },
+              { path: SETUP_ROUTE, element: L(() => import("@/pages/admin/SchoolSetup")) },
               { path: BILLING_ROUTE, element: L(() => import("@/pages/admin/Billing")) },
             ],
           },

@@ -1,7 +1,7 @@
 import apiClient from "./client";
 import { LIST_PAGE_SIZE } from "@/lib/academic";
 import type { ApiResponse, PaginatedResponse } from "@/types/api";
-import type { AcademicUnit, AcademicUnitInput, AppliedTemplate, ApplyTemplateInput, CurriculumLessonInput, CurriculumNode, CurriculumNodeInput, CurriculumOwner, InstitutionTemplate } from "@/types/academic";
+import type { AcademicUnit, AcademicUnitInput, AppliedTemplate, ApplyTemplateInput, CurriculumLessonInput, CurriculumNode, CurriculumNodeInput, CurriculumOwner, InstitutionTemplate, QuickSetupDefaults, QuickSetupInput, QuickSetupResult } from "@/types/academic";
 import type { Subject } from "@/types/class";
 import type { Lesson } from "@/types/lesson";
 import type { User } from "@/types/user";
@@ -12,6 +12,12 @@ export const academicSetupApi = {
 
   applyTemplate: ({ type, stages }: ApplyTemplateInput) =>
     apiClient.post<ApiResponse<AppliedTemplate>>("/academic-setup/apply-template", { institutionType: type, stages }),
+};
+
+/** Paths come from quickSetupPaths, so a school and platform staff acting for one share these calls. */
+export const quickSetupApi = {
+  defaults: (path: string) => apiClient.get<ApiResponse<QuickSetupDefaults>>(path),
+  run: (path: string, input: QuickSetupInput) => apiClient.post<ApiResponse<QuickSetupResult>>(path, input),
 };
 
 export const academicUnitsApi = {

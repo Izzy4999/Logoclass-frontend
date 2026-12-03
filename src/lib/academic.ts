@@ -9,6 +9,7 @@ export const ACADEMIC_QUERY_KEY = {
   CLASSES: ["classes"],
   SUBJECTS: ["subjects"],
   LESSONS: ["lessons"],
+  QUICK_SETUP_DEFAULTS: ["quick-setup-defaults"],
 } as const;
 
 /** What every school saw before institution types existed; shown until the school's own labels load. */
