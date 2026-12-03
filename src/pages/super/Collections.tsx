@@ -1,5 +1,6 @@
 import PageHeader from "@/components/shared/PageHeader";
 import { type BillingColumn, SchoolsBillingTable } from "@/components/super/SchoolsBillingTable";
+import { WithdrawalQueue } from "@/components/super/WithdrawalQueue";
 import { Badge } from "@/components/ui/Badge";
 import { formatMinor } from "@/lib/money";
 
@@ -12,8 +13,9 @@ const COLUMNS: BillingColumn[] = [
 ];
 
 const Collections = () => (
-  <div>
-    <PageHeader title="Collections" description="How each school collects fees, and what came in over the last 30 days." />
+  <div className="space-y-5">
+    <PageHeader title="Collections" description="Fees schools collect through Logoclass's Bachs account, and the withdrawals they ask for." className="mb-0" />
+    <WithdrawalQueue />
     <SchoolsBillingTable
       columns={COLUMNS}
       tab="subscription"

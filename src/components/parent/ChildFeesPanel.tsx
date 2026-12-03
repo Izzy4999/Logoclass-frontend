@@ -15,11 +15,11 @@ interface ChildFeesPanelProps {
 
 export const ChildFeesPanel = ({ studentId }: ChildFeesPanelProps) => {
   const { data: invoices, isLoading, isError } = useChildFees(studentId);
-  const { reference, receiptId, receiptHref, closeReceipt, clearReference } = usePortalFeeParams();
+  const { checkoutId, receiptId, receiptHref, closeReceipt, clearCheckout } = usePortalFeeParams();
 
   return (
     <div className="space-y-5">
-      {reference && <PaymentReturnNotice reference={reference} studentId={studentId} onDismiss={clearReference} />}
+      {checkoutId && <PaymentReturnNotice checkoutId={checkoutId} studentId={studentId} onDismiss={clearCheckout} />}
       {isLoading && <Skeleton className="h-60 w-full" />}
       {isError && <p className="text-sm text-destructive">Fees could not be loaded. Please try again.</p>}
       {invoices && invoices.length === 0 && (

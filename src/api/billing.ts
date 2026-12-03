@@ -17,8 +17,8 @@ export const billingApi = {
   topUp: (credits: number) => apiClient.post<ApiResponse<PlatformInvoice>>("/billing/top-ups", { credits }),
   pay: (invoiceId: string, callbackUrl: string) =>
     apiClient.post<ApiResponse<BillingCheckout>>(`/billing/invoices/${invoiceId}/pay`, { callbackUrl }),
-  verify: (invoiceId: string, reference: string) =>
-    apiClient.post<ApiResponse<PlatformInvoice>>(`/billing/invoices/${invoiceId}/verify`, { reference }),
+  verify: (invoiceId: string, checkoutId: string) =>
+    apiClient.post<ApiResponse<PlatformInvoice>>(`/billing/invoices/${invoiceId}/verify`, { checkoutId }),
 };
 
 const tenantBilling = (tenantId: string): string => `/tenants/${tenantId}/billing`;

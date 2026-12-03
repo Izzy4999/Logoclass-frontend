@@ -13,7 +13,7 @@ interface TopUpFormProps {
   onSubmit: (credits: number) => void;
 }
 
-/** Buys credits at the plan's credit price; payment happens on Paystack's page. */
+/** Buys credits at the plan's credit price; payment happens on Bachs's checkout page. */
 export const TopUpForm = ({ creditPriceMinor, currency, isPending, onSubmit }: TopUpFormProps) => {
   const { register, control, handleSubmit, formState: { errors } } = useForm<TopUpValues>({
     resolver: zodResolver(topUpSchema),

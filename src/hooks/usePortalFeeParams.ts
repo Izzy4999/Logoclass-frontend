@@ -1,12 +1,12 @@
 import { useSearchParams } from "react-router-dom";
 
 import { PORTAL_PARAM } from "@/lib/guardians";
-import { PROVIDER_REFERENCE_PARAMS } from "@/lib/fees";
+import { CHECKOUT_ID_PARAM } from "@/lib/fees";
 
-/** On the parent's fees tab, the URL carries an open receipt, or the reference the provider sent the parent back with. */
+/** On the parent's fees tab, the URL carries an open receipt, or the checkout Bachs sent the parent back from. */
 export const usePortalFeeParams = () => {
   const [params, setParams] = useSearchParams();
-  const reference = PROVIDER_REFERENCE_PARAMS.map((key) => params.get(key)).find(Boolean) ?? null;
+  const checkoutId = params.get(CHECKOUT_ID_PARAM);
   const receiptId = params.get(PORTAL_PARAM.RECEIPT);
 
   const change = (apply: (next: URLSearchParams) => void): void =>
@@ -20,7 +20,7 @@ export const usePortalFeeParams = () => {
     );
 
   return {
-    reference,
+    checkoutId,
     receiptId,
     receiptHref: (id: string): string => {
       const next = new URLSearchParams(params);
@@ -28,6 +28,6 @@ export const usePortalFeeParams = () => {
       return `?${next.toString()}`;
     },
     closeReceipt: () => change((next) => next.delete(PORTAL_PARAM.RECEIPT)),
-    clearReference: () => change((next) => PROVIDER_REFERENCE_PARAMS.forEach((key) => next.delete(key))),
+    clearCheckout: () => change((next) => next.delete(CHECKOUT_ID_PARAM)),
   };
 };

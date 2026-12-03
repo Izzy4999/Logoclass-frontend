@@ -1,19 +1,17 @@
-import { OwnKeysForm } from "@/components/super/OwnKeysForm";
+// import { OwnKeysForm } from "@/components/super/OwnKeysForm"; // own keys are switched off for now
 import { SettlementAccountForm } from "@/components/super/SettlementAccountForm";
+import { WalletSummary } from "@/components/wallet/WalletSummary";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Panel, PanelHeader } from "@/components/ui/Panel";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatusSeal } from "@/components/ui/StatusSeal";
 import { usePaymentCollection } from "@/hooks/usePaymentCollection";
-import { COLLECTION_MODE_LABEL } from "@/lib/fees";
-import type { CollectionMode } from "@/types/payment";
+import { useSchoolWallet } from "@/hooks/useSchoolWallet";
 
-const MODES: CollectionMode[] = ["PLATFORM", "OWN_KEYS"];
-
-/** Where this school's online fee payments settle. Saved keys and account numbers only ever come back masked. */
+/** How this school is paid: fees land in Logoclass's Bachs account, its share sits in its wallet, withdrawals go to this bank. */
 export const PaymentCollectionPanel = ({ tenantId }: { tenantId: string }) => {
-  const { collection, saveOwnKeys, saveSettlementAccount, setMode } = usePaymentCollection(tenantId);
+  const { collection, saveSettlementAccount } = usePaymentCollection(tenantId);
+  const wallet = useSchoolWallet(tenantId);
 
   if (collection.isLoading) return <Skeleton className="h-72 w-full" />;
   if (collection.isError || !collection.data) {
@@ -27,8 +25,8 @@ export const PaymentCollectionPanel = ({ tenantId }: { tenantId: string }) => {
         title="Fee collection"
         description={
           view.platformPercent === null
-            ? "Platform collection is not configured on this server (PLATFORM_PAYSTACK_SECRET_KEY and PLATFORM_COLLECTION_PERCENT)."
-            : `By default fees go through Logoclass's account, with ${view.platformPercent}% kept and the rest settled to the school's sub-account.`
+            ? "Bachs is not configured on this server (BACHS_SECRET_KEY and PLATFORM_COLLECTION_PERCENT)."
+            : `Fees are paid into Logoclass's Bachs account. Logoclass keeps ${view.platformPercent}%; the rest goes to the school's wallet.`
         }
         action={
           <span className="inline-flex items-center gap-2">
@@ -37,49 +35,29 @@ export const PaymentCollectionPanel = ({ tenantId }: { tenantId: string }) => {
           </span>
         }
       />
-      <div className="space-y-6 px-5 pb-6 pt-4 sm:px-6">
-        <div role="radiogroup" aria-label="Collection mode" className="flex flex-wrap gap-2">
-          {MODES.map((mode) => (
-            <Button
-              key={mode}
-              role="radio"
-              aria-checked={view.mode === mode}
-              variant={view.mode === mode ? "primary" : "secondary"}
-              size="sm"
-              disabled={setMode.isPending || view.mode === mode}
-              onClick={() => setMode.mutate(mode)}
-            >
-              {COLLECTION_MODE_LABEL[mode]}
-            </Button>
-          ))}
-        </div>
-
+      {wallet.data && <WalletSummary wallet={wallet.data} />}
+      <div className="space-y-6 border-t border-border px-5 pb-6 pt-5 sm:px-6">
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold">Settlement account (platform mode)</h3>
-            {view.settlementAccount && <Badge tone="success" dot="filled">Sub-account {view.settlementAccount.subaccountCode}</Badge>}
+            <h3 className="text-sm font-semibold">Payout bank</h3>
+            {view.settlementAccount && <Badge tone="success" dot="filled">Saved with Bachs</Badge>}
           </div>
-          {view.settlementAccount && (
+          {view.settlementAccount ? (
             <p className="text-sm text-muted-foreground">
               {view.settlementAccount.businessName} · account ending {view.settlementAccount.accountNumberLast4}
             </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">Online payment stays off for this school until a payout bank is saved.</p>
           )}
           <SettlementAccountForm isPending={saveSettlementAccount.isPending} onSubmit={(input) => saveSettlementAccount.mutate(input)} />
         </section>
 
+        {/* Own keys are switched off for now: every school collects through Logoclass's Bachs account.
         <section className="space-y-3 border-t border-border pt-5">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold">School's own keys</h3>
-            {view.ownKeys && <Badge tone="neutral">{view.ownKeys.provider}</Badge>}
-          </div>
-          {view.ownKeys && (
-            <p className="text-sm text-muted-foreground">
-              Secret key saved: <span className="font-mono">••••{view.ownKeys.secretKeyLast4}</span>
-              {view.ownKeys.hasWebhookSecret ? " · webhook hash saved" : ""}
-            </p>
-          )}
+          <h3 className="text-sm font-semibold">School's own keys</h3>
           <OwnKeysForm isPending={saveOwnKeys.isPending} onSubmit={(input) => saveOwnKeys.mutate(input)} />
         </section>
+        */}
       </div>
     </Panel>
   );

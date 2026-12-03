@@ -1,6 +1,6 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
-import type { Checkout, Invoice, Receipt } from "@/types/payment";
+import type { Checkout, Invoice, Receipt, VerifiedInvoice } from "@/types/payment";
 import type { ReportCard } from "@/types/result";
 import type {
   AcceptInviteInput,
@@ -74,6 +74,6 @@ export const parentPortalApi = {
   setAlertChannel: (studentId: string, channel: ParentAlertChannel) =>
     apiClient.put<ApiResponse<{ channel: ParentAlertChannel }>>(`${child(studentId)}/alert-channel`, { channel }),
 
-  verifyPayment: (studentId: string, reference: string) =>
-    apiClient.post<ApiResponse<Invoice>>(`${child(studentId)}/payments/verify/${encodeURIComponent(reference)}`),
+  verifyPayment: (studentId: string, checkoutId: string) =>
+    apiClient.post<ApiResponse<VerifiedInvoice>>(`${child(studentId)}/payments/verify/${encodeURIComponent(checkoutId)}`),
 };
