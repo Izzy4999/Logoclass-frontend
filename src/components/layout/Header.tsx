@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
-import { Bell, Menu, Moon, Search, Sun } from "lucide-react";
+import { Menu, Moon, Search, Sun } from "lucide-react";
 
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentTerm } from "@/hooks/useCurrentTerm";
 import { useTheme } from "@/hooks/useTheme";
-import { NAV_COUNT_CAP } from "@/lib/navigation";
 import { THEME } from "@/lib/theme";
 import { formatDate, getInitials } from "@/lib/utils";
 import { useUiStore } from "@/stores/uiStore";
@@ -17,7 +17,6 @@ export const Header = () => {
   const { user } = useAuth();
   const term = useCurrentTerm();
   const { theme, toggleTheme } = useTheme();
-  const unreadNotifications = useUiStore((s) => s.unreadNotifications);
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
   const setCommandOpen = useUiStore((s) => s.setCommandOpen);
   const ThemeIcon = theme === THEME.DARK ? Sun : Moon;
@@ -53,14 +52,7 @@ export const Header = () => {
           <ThemeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
 
-        <Link to="/notifications" aria-label={`Notifications, ${unreadNotifications} unread`} className={SHELL_ICON_BUTTON}>
-          <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
-          {unreadNotifications > 0 && (
-            <span className="absolute right-1 top-1 min-w-[18px] rounded-full bg-destructive px-1 text-center text-[10px] font-semibold leading-[18px] tabular-nums text-destructive-foreground">
-              {unreadNotifications > NAV_COUNT_CAP ? `${NAV_COUNT_CAP}+` : unreadNotifications}
-            </span>
-          )}
-        </Link>
+        <NotificationBell triggerClassName={SHELL_ICON_BUTTON} />
 
         <Link
           to="/profile"
