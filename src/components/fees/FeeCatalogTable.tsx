@@ -30,6 +30,7 @@ export const FeeCatalogTable = ({ page, onPage, onEdit, onRemove }: FeeCatalogTa
         <thead className="border-b border-border text-left text-xs text-muted-foreground">
           <tr>
             <th className="px-6 py-3 font-medium">Fee</th>
+            <th className="px-3 py-3 font-medium">Level</th>
             <th className="px-3 py-3 font-medium">Term</th>
             <th className="px-3 py-3 text-right font-medium">Amount</th>
             <th className="px-3 py-3 font-medium">Status</th>
@@ -40,6 +41,7 @@ export const FeeCatalogTable = ({ page, onPage, onEdit, onRemove }: FeeCatalogTa
           {data.data.map((fee) => (
             <tr key={fee.id}>
               <td className="px-6 py-3 font-medium">{fee.name}</td>
+              <td className="px-3 py-3 text-muted-foreground">{fee.gradeLevel?.name ?? "All levels"}</td>
               <td className="px-3 py-3 text-muted-foreground">{fee.term?.name ?? "Any term"}</td>
               <td className="px-3 py-3 text-right tabular-nums">{formatMinor(feeAmountToMinor(fee.amount), fee.currency)}</td>
               <td className="px-3 py-3">

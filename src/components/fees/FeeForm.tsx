@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/Button";
 import { useCurrentAcademicYear } from "@/hooks/useCurrentAcademicYear";
 import { useCurrentTerms } from "@/hooks/useCurrentTerms";
+import { useGradeLevels } from "@/hooks/useGradeLevels";
 import { useFeeMutations } from "@/hooks/useFeeCatalog";
 import { inputClass } from "@/lib/form-styles";
 import { majorToMinor, minorToMajorInput } from "@/lib/money";
@@ -16,6 +17,7 @@ const defaultsFor = (fee?: Fee): FeeValues => ({
   name: fee?.name ?? "",
   amount: fee ? minorToMajorInput(Math.round(fee.amount * MINOR_PER_MAJOR)) : "",
   category: fee?.category ?? "SCHOOL_FEES",
+  gradeLevelId: fee?.gradeLevelId ?? "",
   termId: fee?.termId ?? "",
   dueDate: fee?.dueDate?.slice(0, 10) ?? "",
   description: fee?.description ?? "",
@@ -32,6 +34,7 @@ export const FeeForm = ({ fee, onDone }: FeeFormProps) => {
   const { save } = useFeeMutations();
   const { currentYear } = useCurrentAcademicYear();
   const { data: terms = [] } = useCurrentTerms();
+  const { data: levels = [] } = useGradeLevels();
   const { register, handleSubmit, formState: { errors } } = useForm<FeeValues>({
     resolver: zodResolver(feeSchema),
     defaultValues: defaultsFor(fee),
@@ -42,6 +45,7 @@ export const FeeForm = ({ fee, onDone }: FeeFormProps) => {
       name: values.name,
       amount: (majorToMinor(values.amount) ?? 0) / MINOR_PER_MAJOR,
       category: values.category,
+      gradeLevelId: values.gradeLevelId || undefined,
       termId: values.termId || undefined,
       academicYearId: values.termId ? currentYear?.id : undefined,
       dueDate: values.dueDate || undefined,
@@ -67,6 +71,13 @@ export const FeeForm = ({ fee, onDone }: FeeFormProps) => {
         Category
         <select {...register("category")} className={inputClass(!!errors.category)}>
           {FEE_CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ").toLowerCase()}</option>)}
+        </select>
+      </label>
+      <label className="block text-[13px] font-medium">
+        Level
+        <select {...register("gradeLevelId")} className={inputClass(!!errors.gradeLevelId)}>
+          <option value="">All levels</option>
+          {levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
         </select>
       </label>
       <label className="block text-[13px] font-medium">

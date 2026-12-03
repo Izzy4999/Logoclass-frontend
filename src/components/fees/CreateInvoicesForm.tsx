@@ -4,15 +4,22 @@ import { Plus, Trash2 } from "lucide-react";
 
 import { StudentPicker } from "@/components/fees/StudentPicker";
 import { Button } from "@/components/ui/Button";
+import { useCurrentAcademicYear } from "@/hooks/useCurrentAcademicYear";
 import { useCurrentTerms } from "@/hooks/useCurrentTerms";
+import { useGradeLevels } from "@/hooks/useGradeLevels";
 import { useFeeOptions } from "@/hooks/useFeeOptions";
 import { useInvoiceMutations } from "@/hooks/useInvoiceMutations";
+import { useLevelStudents } from "@/hooks/useLevelStudents";
 import { inputClass } from "@/lib/form-styles";
 import { feeAmountToMinor, formatMinor, majorToMinor } from "@/lib/money";
 import { createInvoicesSchema, type CreateInvoicesForm as CreateInvoicesValues } from "@/schemas/fees";
-import type { CreateInvoicesInput } from "@/types/payment";
+import type { CreateInvoicesInput, Fee } from "@/types/payment";
 
 const EMPTY_LINE = { feeId: "", description: "", amount: "" };
+
+// A level's own fees only; "All levels" fees stay a manual pick so a JSS1 batch never gets another level's charges by accident.
+const levelFeeLines = (fees: Fee[], gradeLevelId: string): CreateInvoicesValues["lines"] =>
+  fees.filter((fee) => fee.gradeLevelId === gradeLevelId).map((fee) => ({ feeId: fee.id, description: "", amount: "" }));
 
 const toInput = (values: CreateInvoicesValues): CreateInvoicesInput => ({
   studentIds: values.students.map((s) => s.id),
@@ -30,12 +37,25 @@ const toInput = (values: CreateInvoicesValues): CreateInvoicesInput => ({
 export const CreateInvoicesForm = ({ onDone }: { onDone: () => void }) => {
   const { data: terms = [] } = useCurrentTerms();
   const { data: fees = [] } = useFeeOptions();
+  const { data: levels = [] } = useGradeLevels();
+  const { currentYear } = useCurrentAcademicYear();
+  const levelStudents = useLevelStudents();
   const { create } = useInvoiceMutations();
-  const { control, register, handleSubmit, formState: { errors } } = useForm<CreateInvoicesValues>({
+  const { control, register, handleSubmit, setValue, formState: { errors } } = useForm<CreateInvoicesValues>({
     resolver: zodResolver(createInvoicesSchema),
     defaultValues: { students: [], lines: [EMPTY_LINE] },
   });
   const lines = useFieldArray({ control, name: "lines" });
+  const billLevel = (gradeLevelId: string): void => {
+    if (!gradeLevelId || !currentYear) return;
+    levelStudents.mutate({ gradeLevelId, academicYearId: currentYear.id }, {
+      onSuccess: (students) => {
+        setValue("students", students, { shouldValidate: true });
+        const feeLines = levelFeeLines(fees, gradeLevelId);
+        lines.replace(feeLines.length > 0 ? feeLines : [EMPTY_LINE]);
+      },
+    });
+  };
   const watched = useWatch({ control, name: "lines" });
   const totalMinor = watched.reduce((sum, line) => {
     const fee = fees.find((f) => f.id === line.feeId);
@@ -44,6 +64,19 @@ export const CreateInvoicesForm = ({ onDone }: { onDone: () => void }) => {
 
   return (
     <form onSubmit={handleSubmit((values) => create.mutate(toInput(values), { onSuccess: onDone }))} className="space-y-5">
+      <label className="block text-[13px] font-medium">
+        Bill a whole level (loads its students and its fees, replacing what is below)
+        <select
+          value=""
+          disabled={!currentYear || levelStudents.isPending}
+          onChange={(e) => billLevel(e.target.value)}
+          className={inputClass(false)}
+        >
+          <option value="">{levelStudents.isPending ? "Loading students…" : "Choose a level…"}</option>
+          {levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
+        </select>
+      </label>
+
       <div>
         <p className="mb-1 text-[13px] font-medium">Students</p>
         <Controller
@@ -77,7 +110,7 @@ export const CreateInvoicesForm = ({ onDone }: { onDone: () => void }) => {
             <div key={field.id} className="grid items-start gap-2 sm:grid-cols-[1.2fr_1fr_0.7fr_auto]">
               <select {...register(`lines.${index}.feeId`)} aria-label="Fee" className={inputClass(false)}>
                 <option value="">Custom line…</option>
-                {fees.map((fee) => <option key={fee.id} value={fee.id}>{fee.name} · {formatMinor(feeAmountToMinor(fee.amount), fee.currency)}</option>)}
+                {fees.map((fee) => <option key={fee.id} value={fee.id}>{fee.name}{fee.gradeLevel ? ` (${fee.gradeLevel.name})` : ""} · {formatMinor(feeAmountToMinor(fee.amount), fee.currency)}</option>)}
               </select>
               <input {...register(`lines.${index}.description`)} disabled={fromFee} placeholder="Description" aria-label="Description" className={inputClass(!!lineError)} />
               <input {...register(`lines.${index}.amount`)} disabled={fromFee} inputMode="decimal" placeholder="Amount" aria-label="Amount" className={inputClass(!!lineError)} />
