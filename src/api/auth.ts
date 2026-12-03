@@ -3,6 +3,7 @@ import type { ApiResponse } from "@/types/api";
 import type { LoginDto, LoginResponse, RegisterDto, ForgotPasswordDto, ResetPasswordDto, ChangePasswordDto } from "@/types/auth";
 import type { User } from "@/types/user";
 import type { AdmissionLoginDto } from "@/types/school";
+import type { RegisterSchoolValues } from "@/schemas/register-school";
 
 export const authApi = {
   login: (dto: LoginDto) =>
@@ -13,6 +14,10 @@ export const authApi = {
 
   register: (dto: RegisterDto) =>
     apiClient.post<ApiResponse<{ message: string }>>("/auth/register", dto),
+
+  /** Super admin only: the school is ACTIVE at once and its admin's credentials are emailed. */
+  createSchool: (dto: RegisterSchoolValues) =>
+    apiClient.post<ApiResponse<{ tenantId: string }>>("/auth/schools", dto),
 
   refresh: () =>
     apiClient.post<ApiResponse<{ accessToken: string }>>("/auth/refresh"),

@@ -90,6 +90,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "/super/dashboard", element: L(() => import("@/pages/super/Dashboard")) },
               { path: "/super/tenants", element: L(() => import("@/pages/super/Tenants")) },
+              { path: "/super/tenants/new", element: L(() => import("@/pages/super/NewTenant")) },
               { path: "/super/tenants/:id", element: L(() => import("@/pages/super/TenantDetail")) },
               { path: "/super/users", element: L(() => import("@/pages/super/Users")) },
               { path: "/super/analytics", element: L(() => import("@/pages/super/Analytics")) },
