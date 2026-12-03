@@ -6,16 +6,26 @@ import PageHeader from "@/components/shared/PageHeader";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import { MyAssignmentsList } from "@/components/assignments/MyAssignmentsList";
+import { QueryErrorPanel } from "@/components/super/QueryErrorPanel";
+import { useAuth } from "@/hooks/useAuth";
+import { ASSIGNMENT_LOAD_FALLBACK, MANAGE_ASSIGNMENTS } from "@/lib/assignments";
 import { assignmentsApi } from "@/api/assignments";
 import { formatDate } from "@/lib/utils";
 import type { Assignment } from "@/types/assignment";
 
+/** Staff manage every assignment; students only see published work in their own classes (/assignments/mine). */
 export default function AssignmentsPage() {
+  const { can } = useAuth();
+  return can(MANAGE_ASSIGNMENTS) ? <StaffAssignments /> : <MyAssignmentsList />;
+}
+
+function StaffAssignments() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [deleteTarget, setDeleteTarget] = useState<Assignment | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["assignments"],
     queryFn: () => assignmentsApi.list(),
   });
@@ -46,7 +56,15 @@ export default function AssignmentsPage() {
       />
 
       {isLoading && <LoadingSpinner />}
-      {!isLoading && assignments.length === 0 && (
+      {isError && (
+        <QueryErrorPanel
+          title="Could not load assignments"
+          error={error}
+          onRetry={() => void refetch()}
+          fallback={ASSIGNMENT_LOAD_FALLBACK}
+        />
+      )}
+      {!isLoading && !isError && assignments.length === 0 && (
         <EmptyState title="No assignments found" description="Create your first assignment to give students work." />
       )}
 

@@ -1,6 +1,6 @@
 import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
-import type { Assignment, AssignmentSubmission } from "@/types/assignment";
+import type { Assignment, AssignmentSubmission, MyAssignment, MyAssignmentsParams, MySubmission } from "@/types/assignment";
 
 export const assignmentsApi = {
   list: (params?: PaginationParams & { classId?: string; status?: string }) =>
@@ -18,9 +18,21 @@ export const assignmentsApi = {
   delete: (id: string) =>
     apiClient.delete<ApiResponse<{ message: string }>>(`/assignments/${id}`),
 
-  // Submissions
-  submit: (assignmentId: string, dto: { studentId: string; fileUrls: string[] }) =>
-    apiClient.post<ApiResponse<AssignmentSubmission>>(`/assignments/${assignmentId}/submissions`, dto),
+  // Student: published assignments in the caller's own classes
+  mine: (params?: MyAssignmentsParams) =>
+    apiClient.get<PaginatedResponse<MyAssignment>>("/assignments/mine", { params }),
+
+  getMine: (id: string) =>
+    apiClient.get<ApiResponse<MyAssignment>>(`/assignments/mine/${id}`),
+
+  mySubmission: (assignmentId: string) =>
+    apiClient.get<ApiResponse<MySubmission | null>>(`/assignments/${assignmentId}/my-submission`),
+
+  /** Submits the caller's own work; the API takes the student from the token. */
+  submit: (assignmentId: string, dto: { fileUrls: string[] }) =>
+    apiClient.post<ApiResponse<MySubmission>>(`/assignments/${assignmentId}/submissions`, dto),
+
+  // Submissions (staff)
 
   listSubmissions: (assignmentId: string) =>
     apiClient.get<ApiResponse<AssignmentSubmission[]>>(`/assignments/${assignmentId}/submissions`),
