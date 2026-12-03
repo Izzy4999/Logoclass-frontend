@@ -30,4 +30,8 @@ export const authApi = {
 
   changePassword: (dto: ChangePasswordDto) =>
     apiClient.patch<ApiResponse<{ message: string }>>("/users/me/password", dto),
+
+  /** Forced first-login change: revokes other sign-ins but returns a fresh session for this device. */
+  changePasswordAndStay: (dto: ChangePasswordDto) =>
+    apiClient.post<ApiResponse<LoginResponse>>("/auth/change-password", dto),
 };
