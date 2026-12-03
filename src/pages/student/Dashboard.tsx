@@ -1,26 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { lessonsApi } from "@/api/lessons";
-import { assignmentsApi } from "@/api/assignments";
 import { attendanceApi } from "@/api/attendance";
 import { notificationsApi } from "@/api/notifications";
 import PageHeader from "@/components/shared/PageHeader";
 import StatsCard from "@/components/shared/StatsCard";
 import { useAuth } from "@/hooks/useAuth";
+import { useMyAssignments } from "@/hooks/useMyAssignments";
+import { MySubmissionBadge } from "@/components/assignments/MySubmissionBadge";
+import { ASSIGNMENT_LOAD_FALLBACK, DASHBOARD_ASSIGNMENT_LIMIT, MANAGE_ASSIGNMENTS } from "@/lib/assignments";
+import { apiErrorMessage } from "@/lib/api-error";
 import { BookOpen, ClipboardList, UserCheck, Bell } from "lucide-react";
 import { formatDate, formatRelative } from "@/lib/utils";
 
 export default function StudentDashboard() {
-  const { user } = useAuth();
+  const { user, can } = useAuth();
 
   const { data: lessons } = useQuery({
     queryKey: ["lessons", { limit: 1 }],
     queryFn: () => lessonsApi.list({ page: 1, limit: 1 }),
   });
 
-  const { data: assignments } = useQuery({
-    queryKey: ["assignments", { limit: 5 }],
-    queryFn: () => assignmentsApi.list({ page: 1, limit: 5, status: "PUBLISHED" }),
-  });
+  // Students can't call the staff list; /assignments/mine returns published work in their own classes.
+  const assignments = useMyAssignments({ page: 1, limit: DASHBOARD_ASSIGNMENT_LIMIT }, !can(MANAGE_ASSIGNMENTS));
 
   const { data: attendance } = useQuery({
     queryKey: ["attendance-summary", user?.id],
@@ -42,7 +44,7 @@ export default function StudentDashboard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatsCard title="Lessons Available" value={lessons?.data.meta?.total ?? "—"} icon={BookOpen} />
-        <StatsCard title="Pending Assignments" value={assignments?.data.meta?.total ?? "—"} icon={ClipboardList} iconColor="text-orange-500" />
+        <StatsCard title="Assignments" value={assignments.data?.meta?.total ?? 0} icon={ClipboardList} iconColor="text-orange-500" />
         <StatsCard
           title="Attendance %"
           value={attendance?.data.data?.attendancePercentage != null
@@ -59,26 +61,29 @@ export default function StudentDashboard() {
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
           <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
             <ClipboardList className="h-4 w-4 text-primary" />
-            Pending Assignments
+            My Assignments
           </h3>
-          {assignments?.data.data.length ? (
+          {assignments.isError && (
+            <p className="text-sm text-destructive" role="alert">
+              {apiErrorMessage(assignments.error, ASSIGNMENT_LOAD_FALLBACK)}
+            </p>
+          )}
+          {assignments.data?.data.length ? (
             <ul className="space-y-3">
               {assignments.data.data.map((a) => (
                 <li key={a.id} className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm font-medium text-foreground">{a.title}</p>
+                    <Link to={`/assignments/${a.id}`} className="text-sm font-medium text-foreground hover:text-primary hover:underline">{a.title}</Link>
                     {a.dueDate && (
                       <p className="text-xs text-muted-foreground">Due {formatDate(a.dueDate)}</p>
                     )}
                   </div>
-                  <span className="text-xs bg-orange-100 text-orange-700 font-semibold px-2 py-0.5 rounded-full">
-                    {a.status}
-                  </span>
+                  <MySubmissionBadge submission={a.mySubmission} totalMarks={a.totalMarks} />
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">No pending assignments.</p>
+          ) : assignments.isSuccess && (
+            <p className="text-sm text-muted-foreground">No assignments yet.</p>
           )}
         </div>
 

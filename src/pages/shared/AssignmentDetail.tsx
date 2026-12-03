@@ -5,28 +5,46 @@ import { AiHelpLevelPanel } from "@/components/ai/study-partner/AiHelpLevelPanel
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import EmptyState from "@/components/shared/EmptyState";
 import { assignmentsApi } from "@/api/assignments";
+import { MyAssignmentDetail } from "@/components/assignments/MyAssignmentDetail";
+import { QueryErrorPanel } from "@/components/super/QueryErrorPanel";
+import { useAuth } from "@/hooks/useAuth";
+import { ASSIGNMENT_LOAD_FALLBACK, MANAGE_ASSIGNMENTS } from "@/lib/assignments";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import type { AssignmentSubmission } from "@/types/assignment";
 
+/** Staff see the assignment and every submission; students see it with their own work (/assignments/mine/:id). */
 export default function AssignmentDetail() {
+  const { can } = useAuth();
+  return can(MANAGE_ASSIGNMENTS) ? <StaffAssignmentDetail /> : <MyAssignmentDetail />;
+}
+
+function StaffAssignmentDetail() {
   const { id } = useParams<{ id: string }>();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["assignments", id],
     queryFn: () => assignmentsApi.getById(id!),
     enabled: !!id,
   });
 
-  const { data: submissionsData, isLoading: subsLoading } = useQuery({
+  const submissionsQuery = useQuery({
     queryKey: ["assignments", id, "submissions"],
     queryFn: () => assignmentsApi.listSubmissions(id!),
     enabled: !!id,
   });
 
   const assignment = data?.data?.data;
-  const submissions: AssignmentSubmission[] = submissionsData?.data?.data ?? [];
+  const submissions: AssignmentSubmission[] = submissionsQuery.data?.data?.data ?? [];
+  const subsLoading = submissionsQuery.isLoading;
 
   if (isLoading) return <LoadingSpinner />;
+  if (isError) {
+    return (
+      <div className="p-6 max-w-3xl">
+        <QueryErrorPanel title="Could not open this assignment" error={error} onRetry={() => void refetch()} fallback={ASSIGNMENT_LOAD_FALLBACK} />
+      </div>
+    );
+  }
   if (!assignment) return <div className="p-6"><p className="text-muted-foreground">Assignment not found.</p></div>;
 
   const statusColors: Record<string, string> = {
@@ -60,10 +78,13 @@ export default function AssignmentDetail() {
       <div className="rounded-lg border p-6">
         <h2 className="text-lg font-semibold mb-4">Submissions ({submissions.length})</h2>
         {subsLoading && <LoadingSpinner />}
-        {!subsLoading && submissions.length === 0 && (
+        {submissionsQuery.isError && (
+          <QueryErrorPanel title="Could not load submissions" error={submissionsQuery.error} onRetry={() => void submissionsQuery.refetch()} fallback={ASSIGNMENT_LOAD_FALLBACK} />
+        )}
+        {submissionsQuery.isSuccess && submissions.length === 0 && (
           <EmptyState title="No submissions yet" description="Students haven't submitted yet." />
         )}
-        {!subsLoading && submissions.length > 0 && (
+        {submissions.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted text-muted-foreground">
