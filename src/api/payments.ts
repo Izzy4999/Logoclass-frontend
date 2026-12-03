@@ -61,6 +61,8 @@ export const feeGateApi = {
 
 export const paymentsApi = {
   collectionStatus: () => apiClient.get<ApiResponse<SchoolCollectionStatus>>("/payments/config"),
+  saveSettlementAccount: (input: SettlementAccountInput) =>
+    apiClient.put<ApiResponse<SchoolCollectionStatus>>("/payments/config/settlement-account", input),
   list: (params?: PaginationParams & { status?: PaymentStatus }) =>
     apiClient.get<PaginatedResponse<PaymentListItem>>("/payments", { params }),
   initiate: (input: { invoiceId: string; callbackUrl: string; amountMinor?: number }) =>

@@ -164,6 +164,8 @@ export interface FeeGateOverride {
 export interface SchoolCollectionStatus {
   mode: CollectionMode;
   ready: boolean;
+  /** Masked: only the account name and last four digits come back. */
+  settlementAccount: { businessName: string; accountNumberLast4: string } | null;
 }
 
 /** What the super-admin sees: bank details only ever masked. */
