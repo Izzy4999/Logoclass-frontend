@@ -14,7 +14,7 @@ interface BillingInvoiceListProps {
 
 export const BillingInvoiceList = ({ invoices, actions }: BillingInvoiceListProps) => {
   if (invoices.length === 0) {
-    return <p className="px-5 pb-6 text-sm text-muted-foreground sm:px-6">No invoices yet.</p>;
+    return <p className="px-5 py-5 text-sm text-muted-foreground sm:px-6">No invoices yet.</p>;
   }
   return (
     <ul className="divide-y divide-border">
