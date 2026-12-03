@@ -80,9 +80,6 @@ export default function Notifications() {
                   </p>
                 </div>
                 <p className="text-xs text-muted-foreground">{notif.body}</p>
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-muted text-muted-foreground mt-1">
-                  {notif.type.replace(/_/g, " ")}
-                </span>
               </div>
             </div>
           ))}

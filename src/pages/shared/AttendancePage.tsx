@@ -54,8 +54,9 @@ export default function AttendancePage() {
   const [editNote, setEditNote] = useState("");
 
   const { data, isLoading } = useQuery({
-    queryKey: ["attendance", page, classFilter, statusFilter, fromDate],
-    queryFn: () => attendanceApi.list({
+    queryKey: ["attendance", canMark, page, classFilter, statusFilter, fromDate],
+    // Students and parents may only read their own records, through /attendance/my.
+    queryFn: () => (canMark ? attendanceApi.list : attendanceApi.getMy)({
       page, limit: 20,
       classId: classFilter || undefined,
       status: statusFilter || undefined,
