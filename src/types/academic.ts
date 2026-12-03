@@ -18,12 +18,28 @@ export interface SchoolLabels {
   curriculum: string[];
 }
 
+export type SchoolStageKey = "NURSERY" | "PRIMARY" | "JUNIOR_SECONDARY" | "SENIOR_SECONDARY";
+
+/** A run of levels a school may offer, such as Primary 1 to 6. */
+export interface SchoolStage {
+  key: SchoolStageKey;
+  name: string;
+  levels: string[];
+}
+
 export interface InstitutionTemplate {
   type: InstitutionType;
   name: string;
   description: string;
   labels: SchoolLabels;
   levels: string[];
+  /** Only the school template has stages; its levels come from the ticked ones. */
+  stages?: SchoolStage[];
+}
+
+export interface ApplyTemplateInput {
+  type: InstitutionType;
+  stages?: SchoolStageKey[];
 }
 
 export interface AppliedTemplate {
@@ -96,3 +112,53 @@ export interface CurriculumLessonInput {
 
 /** A node of any tree with its children attached, for rendering. */
 export type TreeItem<T> = T & { depth: number; children: TreeItem<T>[] };
+
+export interface DefaultSubject {
+  name: string;
+  category: "CORE" | "ELECTIVE";
+}
+
+export interface GradeBandPreset {
+  key: string;
+  name: string;
+  bands: { grade: string; minScore: number; remark: string }[];
+}
+
+export interface AssessmentComponentInput {
+  name: string;
+  maxScore: number;
+  weight: number;
+}
+
+export interface QuickSetupDefaults {
+  stages: SchoolStage[];
+  subjects: Record<SchoolStageKey, DefaultSubject[]>;
+  gradePresets: GradeBandPreset[];
+  components: AssessmentComponentInput[];
+  arms: string[];
+  termNames: string[];
+}
+
+export interface QuickSetupInput {
+  stages: SchoolStageKey[];
+  arms: string[];
+  subjects: { stage: SchoolStageKey; name: string; category: "CORE" | "ELECTIVE" }[];
+  academicYear?: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    terms: { name: string; startDate: string; endDate: string }[];
+    currentTerm: number;
+  };
+  gradePreset?: string;
+  components?: AssessmentComponentInput[];
+}
+
+export interface QuickSetupResult {
+  levelsCreated: number;
+  classesCreated: number;
+  subjectsCreated: number;
+  termsCreated: number;
+  gradeBandsCreated: number;
+  componentsCreated: number;
+}

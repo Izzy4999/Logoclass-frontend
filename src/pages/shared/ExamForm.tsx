@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, ArrowLeft, Trash2, Plus, X } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
+import { ExamQuestionSheetActions } from "@/components/exams/ExamQuestionSheetActions";
 import { AiHelpLevelPanel } from "@/components/ai/study-partner/AiHelpLevelPanel";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
@@ -383,12 +384,15 @@ export default function ExamForm() {
             <h2 className="text-sm font-semibold text-foreground">
               Questions ({existingQuestions.length})
             </h2>
+            <div className="flex items-start gap-2">
+            <ExamQuestionSheetActions examId={id!} />
             <button
               onClick={() => setAddQOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-primary text-white rounded-lg hover:bg-primary/90"
             >
               <Plus className="h-3.5 w-3.5" /> Add Question
             </button>
+            </div>
           </div>
 
           {existingQuestions.length === 0 ? (

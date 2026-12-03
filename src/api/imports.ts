@@ -1,24 +1,13 @@
-import type { AxiosProgressEvent } from "axios";
-
 import apiClient from "./client";
-import type { ApiResponse } from "@/types/api";
-import type { ImportCheck, ImportKind, ImportResult } from "@/types/import";
+import { uploadFile as upload, type OnUploadProgress as OnProgress } from "./upload";
+import type { ImportCheck, ImportResult } from "@/types/import";
 
-type OnProgress = (event: AxiosProgressEvent) => void;
-
-const upload = <T>(path: string, file: File, onUploadProgress?: OnProgress) => {
-  const body = new FormData();
-  body.append("file", file);
-  // Without this the client's JSON default would serialise the form instead of sending it.
-  return apiClient.post<ApiResponse<T>>(path, body, {
-    headers: { "Content-Type": "multipart/form-data" },
-    onUploadProgress,
-  });
-};
-
+/** Paths come from importsPath, so the same calls serve a school and platform staff acting for one. */
 export const importsApi = {
-  check: (kind: ImportKind, file: File) => upload<ImportCheck>(`/imports/${kind}/check`, file),
+  check: (path: string, file: File) => upload<ImportCheck>(path, file),
 
-  run: (kind: ImportKind, file: File, onUploadProgress: OnProgress) =>
-    upload<ImportResult>(`/imports/${kind}`, file, onUploadProgress),
+  run: (path: string, file: File, onUploadProgress: OnProgress) => upload<ImportResult>(path, file, onUploadProgress),
+
+  /** An Excel template whose dropdowns hold the school's own classes, roles, levels and staff. */
+  template: (path: string) => apiClient.get<Blob>(path, { responseType: "blob" }),
 };

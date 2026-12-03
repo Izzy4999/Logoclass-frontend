@@ -11,7 +11,7 @@ import type { NavGroup, ResolvedNavGroup } from "@/types/navigation";
 /** The signed-in user's navigation, grouped, filtered by permission and school features, with live counts. */
 export const useNavGroups = (): ResolvedNavGroup[] => {
   const { user, isSuperAdmin, isStudent, isParent, isTeacher, can, canAny } = useAuth();
-  const { labels } = useSchoolLabels();
+  const { labels, institutionType, showAllFeatures } = useSchoolLabels();
   const platform = usePlatformRole();
   const unreadMessages = useUiStore((s) => s.unreadMessages);
   const unreadNotifications = useUiStore((s) => s.unreadNotifications);
@@ -37,7 +37,11 @@ export const useNavGroups = (): ResolvedNavGroup[] => {
         .filter(
           (item) =>
             (item.alwaysShow || (item.platformAction && platform.can(item.platformAction)) || (item.permission && can(item.permission)) || (item.anyPermission && canAny(item.anyPermission))) &&
-            (!item.feature || userHasFeature(user, item.feature)),
+            (!item.feature || userHasFeature(user, item.feature)) &&
+            // Hidden until the school's type loads, so a school never briefly sees another type's menus.
+            (!item.institutionTypes ||
+              showAllFeatures ||
+              (institutionType !== undefined && item.institutionTypes.includes(institutionType))),
         )
         .map((item) => ({ ...item, countValue: item.count ? counts[item.count] : 0 })),
     }))

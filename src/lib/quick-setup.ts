@@ -1,0 +1,72 @@
+import type { QuickSetupForm } from "@/schemas/quick-setup";
+import type { QuickSetupDefaults, QuickSetupInput, SchoolStageKey } from "@/types/academic";
+
+/** Nigerian sessions run September to July; terms are spaced across it and the school edits the dates. */
+const SESSION_START_MONTH = 8;
+const TERM_MONTHS = [
+  { start: [8, 7], end: [11, 18] },
+  { start: [0, 11], end: [3, 9] },
+  { start: [3, 26], end: [6, 23] },
+] as const;
+const DEFAULT_STAGES: SchoolStageKey[] = ["JUNIOR_SECONDARY", "SENIOR_SECONDARY"];
+const DEFAULT_GRADE_PRESET = "WAEC";
+
+const isoDate = (year: number, month: number, day: number): string =>
+  new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+
+/** The session running now, or the one about to start if the school year has ended. */
+const sessionStartYear = (today: Date): number =>
+  today.getMonth() >= SESSION_START_MONTH ? today.getFullYear() : today.getFullYear() - 1;
+
+export const initialSetupForm = (defaults: QuickSetupDefaults, today = new Date()): QuickSetupForm => {
+  const first = sessionStartYear(today);
+  return {
+    stages: DEFAULT_STAGES,
+    arms: defaults.arms.join(", "),
+    subjects: defaults.stages.flatMap((stage) =>
+      (defaults.subjects[stage.key] ?? []).map((subject) => ({
+        stage: stage.key,
+        name: subject.name,
+        category: subject.category,
+        selected: subject.category === "CORE",
+      })),
+    ),
+    year: {
+      name: `${first}/${first + 1}`,
+      startDate: isoDate(first, TERM_MONTHS[0].start[0], TERM_MONTHS[0].start[1]),
+      endDate: isoDate(first + 1, TERM_MONTHS[2].end[0], TERM_MONTHS[2].end[1]),
+      terms: TERM_MONTHS.map((term, index) => {
+        const year = index === 0 ? first : first + 1;
+        return {
+          name: defaults.termNames[index] ?? `Term ${index + 1}`,
+          startDate: isoDate(year, term.start[0], term.start[1]),
+          endDate: isoDate(year, term.end[0], term.end[1]),
+        };
+      }),
+      currentTerm: 0,
+    },
+    gradePreset: DEFAULT_GRADE_PRESET,
+    components: defaults.components.map((component) => ({ ...component })),
+  };
+};
+
+export const splitArms = (arms: string): string[] => [
+  ...new Set(
+    arms
+      .split(",")
+      .map((arm) => arm.trim().toUpperCase())
+      .filter(Boolean),
+  ),
+];
+
+/** Only ticked subjects of ticked stages are sent; an empty grade preset means keep the school's own. */
+export const toQuickSetupInput = (form: QuickSetupForm): QuickSetupInput => ({
+  stages: form.stages,
+  arms: splitArms(form.arms),
+  subjects: form.subjects
+    .filter((subject) => subject.selected && form.stages.includes(subject.stage))
+    .map(({ stage, name, category }) => ({ stage, name: name.trim(), category })),
+  academicYear: form.year,
+  gradePreset: form.gradePreset || undefined,
+  components: form.components,
+});

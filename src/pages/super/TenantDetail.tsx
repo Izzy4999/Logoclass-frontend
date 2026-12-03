@@ -13,6 +13,7 @@ import { SchoolActivityTab } from "@/components/super/school/SchoolActivityTab";
 import { SchoolOverviewTab } from "@/components/super/school/SchoolOverviewTab";
 import { SchoolStatusActions } from "@/components/super/school/SchoolStatusActions";
 import { SchoolTabs } from "@/components/super/school/SchoolTabs";
+import { SchoolSetupTab } from "@/components/super/school/SchoolSetupTab";
 import { SchoolUsersTab } from "@/components/super/school/SchoolUsersTab";
 import { Badge } from "@/components/ui/Badge";
 import { Panel } from "@/components/ui/Panel";
@@ -45,6 +46,8 @@ const TabBody = ({ tab, tenant }: { tab: SchoolTab; tenant: Tenant }) => {
       return <SchoolUsersTab tenantId={tenant.id} />;
     case "activity":
       return <SchoolActivityTab tenantId={tenant.id} />;
+    case "setup":
+      return <SchoolSetupTab tenantId={tenant.id} />;
     default:
       return <SchoolOverviewTab tenant={tenant} />;
   }

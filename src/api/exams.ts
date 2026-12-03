@@ -1,4 +1,5 @@
 import apiClient from "./client";
+import { uploadFile } from "./upload";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
 import type {
   AttemptIntegrity,
@@ -33,6 +34,12 @@ export const examsApi = {
 
   updateStatus: (id: string, status: string) =>
     apiClient.patch<ApiResponse<Exam>>(`/exams/${id}/status`, { status }),
+
+  /** The exam's questions as Excel in the upload format; blank when it has none. */
+  questionSheet: (id: string) => apiClient.get<Blob>(`/exams/${id}/questions/sheet`, { responseType: "blob" }),
+
+  /** Adds the sheet's questions after the existing ones; any bad row adds nothing. */
+  uploadQuestionSheet: (id: string, file: File) => uploadFile<{ created: number }>(`/exams/${id}/questions/sheet`, file),
 
   setQuestions: (id: string, questions: Partial<ExamQuestion>[]) =>
     apiClient.post<ApiResponse<{ questionCount: number; totalMarks: number }>>(`/exams/${id}/questions`, { questions }),

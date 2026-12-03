@@ -9,6 +9,7 @@ export const ACADEMIC_QUERY_KEY = {
   CLASSES: ["classes"],
   SUBJECTS: ["subjects"],
   LESSONS: ["lessons"],
+  QUICK_SETUP_DEFAULTS: ["quick-setup-defaults"],
 } as const;
 
 /** What every school saw before institution types existed; shown until the school's own labels load. */
@@ -20,6 +21,12 @@ export const DEFAULT_LABELS: SchoolLabels = {
   units: ["Section"],
   curriculum: ["Topic", "Sub-topic"],
 };
+
+export const INSTITUTION = {
+  SCHOOL: "SCHOOL",
+  UNIVERSITY: "UNIVERSITY",
+  ACADEMY: "ACADEMY",
+} as const satisfies Record<InstitutionType, InstitutionType>;
 
 export const INSTITUTION_TYPE_LABEL: Record<InstitutionType, string> = {
   SCHOOL: "School",

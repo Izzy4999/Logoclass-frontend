@@ -4,6 +4,7 @@ import { Building, Check, GraduationCap, Rocket, type LucideIcon } from "lucide-
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { SchoolStagesDialog } from "@/components/academic/SchoolStagesDialog";
 import { useApplyTemplate } from "@/hooks/useApplyTemplate";
 import { useInstitutionTemplates } from "@/hooks/useInstitutionTemplates";
 import { useSchoolLabels } from "@/hooks/useSchoolLabels";
@@ -87,10 +88,18 @@ export const InstitutionTemplatePicker = () => {
         })}
       </div>
 
+      {chosen?.stages && (
+        <SchoolStagesDialog
+          template={chosen}
+          isPending={apply.isPending}
+          onClose={() => setChosen(null)}
+          onApply={(stages) => apply.mutate({ type: chosen.type, stages }, { onSettled: () => setChosen(null) })}
+        />
+      )}
       <ConfirmDialog
-        open={chosen !== null}
+        open={chosen !== null && !chosen.stages}
         onClose={() => setChosen(null)}
-        onConfirm={() => chosen && apply.mutate(chosen.type, { onSettled: () => setChosen(null) })}
+        onConfirm={() => chosen && apply.mutate({ type: chosen.type }, { onSettled: () => setChosen(null) })}
         loading={apply.isPending}
         variant="warning"
         title={`Use the ${chosen?.name.toLowerCase() ?? ""} template?`}
