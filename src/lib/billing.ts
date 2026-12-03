@@ -15,8 +15,8 @@ import type {
 export const BILLING_ROUTE = "/billing";
 export const PLANS_ROUTE = "/super/plans";
 
-/** Query string Paystack's return trip carries back to the billing page. */
-export const BILLING_RETURN_PARAM = { INVOICE: "invoice", REFERENCE: "reference" } as const;
+/** Query string on the return trip from Bachs: our invoice, and the checkout_id Bachs appends. */
+export const BILLING_RETURN_PARAM = { INVOICE: "invoice", CHECKOUT_ID: "checkout_id" } as const;
 
 export const BILLING_QUERY_KEY = {
   MINE: ["billing"] as const,
@@ -79,7 +79,7 @@ export const notifyBillingLock = (error: AxiosError): void => {
   if (!alreadyShown) toast.error(BILLING_LOCK_TITLE, message ?? "Open Billing to see what is due.");
 };
 
-/** Where Paystack sends the school back: the billing page, told which invoice to check. */
+/** Where Bachs sends the school back: the billing page, told which invoice to check. */
 export const billingCallbackUrl = (invoiceId: string): string =>
   `${window.location.origin}${BILLING_ROUTE}?${new URLSearchParams({ [BILLING_RETURN_PARAM.INVOICE]: invoiceId }).toString()}`;
 

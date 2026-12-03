@@ -2,7 +2,7 @@ import {
   LayoutDashboard, FileUp, Users, Shield, School, BookOpen, Video, ClipboardList, PenTool, FileText,
   Calendar, UserCheck, Megaphone, CreditCard, Receipt, Wallet, ScrollText, Settings, MessageSquare, Bell,
   User, Building2, BarChart2, CalendarDays, GitBranch, ListTree, Award, SlidersHorizontal, Layers, Landmark,
-  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap, Route, ShieldCheck, Wand2,
+  MessageCircleQuestion, BellRing, BookOpenCheck, GraduationCap, Route, ShieldCheck, Wand2, PiggyBank,
 } from "lucide-react";
 
 import { INSTITUTION } from "@/lib/academic";
@@ -11,6 +11,7 @@ import { FEATURE } from "@/lib/features";
 import { IMPORT_ROUTE } from "@/lib/imports";
 import { SETUP_ROUTE } from "@/lib/setup-target";
 import { PLATFORM_ROUTE } from "@/lib/platform";
+import { WALLET_ROUTE } from "@/lib/wallet";
 import { PARENT_ALERTS_ROUTE } from "@/lib/parent-alerts";
 import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
@@ -91,6 +92,7 @@ export const adminNav = (labels: SchoolLabels): NavGroup[] => [
       { label: "Fees", path: "/fees", icon: CreditCard, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
       { label: "Invoices", path: "/invoices", icon: Receipt, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
       { label: "Payments", path: "/payments", icon: Wallet, permission: "MANAGE_PAYMENTS", feature: FEATURE.FEE_INVOICING },
+      { label: "Wallet", path: WALLET_ROUTE, icon: PiggyBank, permission: "MANAGE_PAYMENTS", feature: FEATURE.PAYMENTS },
       { label: "Action logs", path: "/action-logs", icon: ScrollText, permission: "VIEW_ACTION_LOGS" },
       { label: "Settings", path: "/settings", icon: Settings, permission: "MANAGE_TENANT_SETTINGS" },
       { label: "Billing", path: BILLING_ROUTE, icon: Landmark, permission: "MANAGE_TENANT_SETTINGS" },

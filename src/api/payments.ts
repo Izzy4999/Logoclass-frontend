@@ -2,7 +2,6 @@ import apiClient from "./client";
 import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api";
 import type {
   Checkout,
-  CollectionMode,
   CreateInvoicesInput,
   Fee,
   FeeGateOverride,
@@ -10,7 +9,6 @@ import type {
   FeeSettings,
   Invoice,
   InvoiceStatus,
-  OwnKeysInput,
   PaymentCollection,
   PaymentListItem,
   PaymentStatus,
@@ -18,6 +16,7 @@ import type {
   RecordPaymentInput,
   SchoolCollectionStatus,
   SettlementAccountInput,
+  VerifiedInvoice,
 } from "@/types/payment";
 
 export interface InvoiceListParams extends PaginationParams {
@@ -66,17 +65,19 @@ export const paymentsApi = {
     apiClient.get<PaginatedResponse<PaymentListItem>>("/payments", { params }),
   initiate: (input: { invoiceId: string; callbackUrl: string; amountMinor?: number }) =>
     apiClient.post<ApiResponse<Checkout>>("/payments/initiate", input),
-  verify: (reference: string) => apiClient.post<ApiResponse<Invoice>>(`/payments/verify/${encodeURIComponent(reference)}`),
+  verify: (checkoutId: string) =>
+    apiClient.post<ApiResponse<VerifiedInvoice>>(`/payments/verify/${encodeURIComponent(checkoutId)}`),
 };
 
 const collection = (tenantId: string): string => `/tenants/${tenantId}/payment-collection`;
 
 export const paymentCollectionApi = {
   get: (tenantId: string) => apiClient.get<ApiResponse<PaymentCollection>>(collection(tenantId)),
-  saveOwnKeys: (tenantId: string, input: OwnKeysInput) =>
-    apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/own-keys`, input),
+  // Own keys are switched off for now (the routes are commented out on the API too):
+  // saveOwnKeys: (tenantId: string, input: OwnKeysInput) =>
+  //   apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/own-keys`, input),
+  // setMode: (tenantId: string, mode: CollectionMode) =>
+  //   apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/mode`, { mode }),
   saveSettlementAccount: (tenantId: string, input: SettlementAccountInput) =>
     apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/settlement-account`, input),
-  setMode: (tenantId: string, mode: CollectionMode) =>
-    apiClient.put<ApiResponse<PaymentCollection>>(`${collection(tenantId)}/mode`, { mode }),
 };

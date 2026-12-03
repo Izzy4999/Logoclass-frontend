@@ -4,19 +4,19 @@ import type { UseMutationResult } from "@tanstack/react-query";
 
 import { BILLING_RETURN_PARAM } from "@/lib/billing";
 
-type Verify = UseMutationResult<unknown, unknown, { invoiceId: string; reference: string }>;
+type Verify = UseMutationResult<unknown, unknown, { invoiceId: string; checkoutId: string }>;
 
-/** Back from Paystack: checks the payment once, then clears the query string so a reload does not ask again. */
+/** Back from Bachs: checks the payment once, then clears the query string so a reload does not ask again. */
 export const useBillingReturn = (verify: Verify): void => {
   const [params, setParams] = useSearchParams();
   const checked = useRef(false);
   const invoiceId = params.get(BILLING_RETURN_PARAM.INVOICE);
-  const reference = params.get(BILLING_RETURN_PARAM.REFERENCE);
+  const checkoutId = params.get(BILLING_RETURN_PARAM.CHECKOUT_ID);
 
   useEffect(() => {
-    if (checked.current || !invoiceId || !reference) return;
+    if (checked.current || !invoiceId || !checkoutId) return;
     checked.current = true;
-    verify.mutate({ invoiceId, reference });
+    verify.mutate({ invoiceId, checkoutId });
     setParams({}, { replace: true });
-  }, [invoiceId, reference, verify, setParams]);
+  }, [invoiceId, checkoutId, verify, setParams]);
 };

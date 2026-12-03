@@ -16,6 +16,7 @@ import { COURSE_REGISTRATION_ROUTE } from "@/lib/course-registration";
 import { ACADEMIC_RECORDS_ROUTE } from "@/lib/academic-records";
 import { ACADEMY_ROUTE } from "@/lib/academy";
 import { PLATFORM_ROUTE } from "@/lib/platform";
+import { WALLET_ROUTE } from "@/lib/wallet";
 
 export const router = createBrowserRouter([
   // ─── Guest routes ────────────────────────────────────────────────────────────
@@ -292,7 +293,13 @@ export const router = createBrowserRouter([
           },
           {
             element: <FeatureRoute feature={FEATURE.PAYMENTS} />,
-            children: [{ path: "/payments/callback", element: L(() => import("@/pages/shared/PaymentCallback")) }],
+            children: [
+              { path: "/payments/callback", element: L(() => import("@/pages/shared/PaymentCallback")) },
+              {
+                element: <PermissionRoute permissions={["MANAGE_PAYMENTS"]} />,
+                children: [{ path: WALLET_ROUTE, element: L(() => import("@/pages/admin/WalletPage")) }],
+              },
+            ],
           },
 
           // Timetable

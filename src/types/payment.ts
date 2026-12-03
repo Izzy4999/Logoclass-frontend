@@ -1,8 +1,10 @@
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
 export type PaymentMethod = "ONLINE" | "CASH" | "BANK_TRANSFER";
 export type ManualPaymentMethod = Exclude<PaymentMethod, "ONLINE">;
-export type PaymentProvider = "PAYSTACK" | "FLUTTERWAVE" | "STRIPE";
-export type OwnKeyProvider = Exclude<PaymentProvider, "STRIPE">;
+/** PAYSTACK, FLUTTERWAVE and STRIPE appear only on payments made before the move to Bachs. */
+export type PaymentProvider = "BACHS" | "PAYSTACK" | "FLUTTERWAVE" | "STRIPE";
+/** Own keys are switched off for now; kept for when they come back. */
+export type OwnKeyProvider = "PAYSTACK" | "FLUTTERWAVE";
 export type FeeCategory = "SCHOOL_FEES" | "EXAM_FEES" | "UNIFORM" | "BOOK_FEES" | "OTHER";
 export type InvoiceStatus = "DRAFT" | "ISSUED" | "VOID";
 export type CollectionMode = "PLATFORM" | "OWN_KEYS";
@@ -164,21 +166,23 @@ export interface SchoolCollectionStatus {
   ready: boolean;
 }
 
-/** What the super-admin sees: keys and bank details only ever masked. */
+/** What the super-admin sees: bank details only ever masked. */
 export interface PaymentCollection {
   tenantId: string;
   mode: CollectionMode;
   ready: boolean;
-  ownKeys: {
-    provider: PaymentProvider;
-    secretKeyLast4: string;
-    publicKey: string | null;
-    hasWebhookSecret: boolean;
-  } | null;
+  // Own keys are switched off for now, so the API no longer returns them:
+  // ownKeys: {
+  //   provider: PaymentProvider;
+  //   secretKeyLast4: string;
+  //   publicKey: string | null;
+  //   hasWebhookSecret: boolean;
+  // } | null;
+  /** The school's bank, registered with Bachs as where its wallet withdrawals are paid. */
   settlementAccount: {
     businessName: string;
     accountNumberLast4: string;
-    subaccountCode: string;
+    payoutDestinationId: string;
   } | null;
   platformPercent: string | null;
 }
@@ -189,6 +193,9 @@ export interface OwnKeysInput {
   publicKey?: string;
   webhookSecret?: string;
 }
+
+/** A verify answer: the invoice, and the reference of the payment the Bachs checkout was for. */
+export type VerifiedInvoice = Invoice & { reference: string };
 
 export interface SettlementAccountInput {
   businessName: string;
