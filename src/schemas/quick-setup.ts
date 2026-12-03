@@ -19,6 +19,7 @@ export const quickSetupSchema = z
         stage: STAGE,
         name: z.string().trim().min(1, "Name the subject").max(100),
         category: z.enum(["CORE", "ELECTIVE"]),
+        levels: z.array(z.string()).optional(),
         selected: z.boolean(),
       }),
     ),
