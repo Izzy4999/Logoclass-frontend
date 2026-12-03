@@ -18,12 +18,28 @@ export interface SchoolLabels {
   curriculum: string[];
 }
 
+export type SchoolStageKey = "NURSERY" | "PRIMARY" | "JUNIOR_SECONDARY" | "SENIOR_SECONDARY";
+
+/** A run of levels a school may offer, such as Primary 1 to 6. */
+export interface SchoolStage {
+  key: SchoolStageKey;
+  name: string;
+  levels: string[];
+}
+
 export interface InstitutionTemplate {
   type: InstitutionType;
   name: string;
   description: string;
   labels: SchoolLabels;
   levels: string[];
+  /** Only the school template has stages; its levels come from the ticked ones. */
+  stages?: SchoolStage[];
+}
+
+export interface ApplyTemplateInput {
+  type: InstitutionType;
+  stages?: SchoolStageKey[];
 }
 
 export interface AppliedTemplate {

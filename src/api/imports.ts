@@ -21,4 +21,7 @@ export const importsApi = {
 
   run: (kind: ImportKind, file: File, onUploadProgress: OnProgress) =>
     upload<ImportResult>(`/imports/${kind}`, file, onUploadProgress),
+
+  /** An Excel template whose dropdowns hold this school's own classes, roles, levels and staff. */
+  template: (kind: ImportKind) => apiClient.get<Blob>(`/imports/${kind}/template`, { responseType: "blob" }),
 };

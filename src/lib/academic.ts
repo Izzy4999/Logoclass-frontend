@@ -21,6 +21,12 @@ export const DEFAULT_LABELS: SchoolLabels = {
   curriculum: ["Topic", "Sub-topic"],
 };
 
+export const INSTITUTION = {
+  SCHOOL: "SCHOOL",
+  UNIVERSITY: "UNIVERSITY",
+  ACADEMY: "ACADEMY",
+} as const satisfies Record<InstitutionType, InstitutionType>;
+
 export const INSTITUTION_TYPE_LABEL: Record<InstitutionType, string> = {
   SCHOOL: "School",
   UNIVERSITY: "University",

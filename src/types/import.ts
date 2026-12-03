@@ -1,4 +1,6 @@
-export type ImportKind = "students" | "staff" | "guardians";
+import type { Permission } from "@/types/role";
+
+export type ImportKind = "staff" | "subjects" | "classes" | "students" | "guardians";
 
 export interface ImportProblem {
   line: number;
@@ -24,4 +26,6 @@ export interface ImportKindSpec {
   description: string;
   required: readonly string[];
   optional: readonly string[];
+  /** Subjects and classes are academic setup, so they need the class-management permission instead of user management. */
+  permission: Permission;
 }
